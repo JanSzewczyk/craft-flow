@@ -10,8 +10,8 @@ process.env.STORYBOOK = "true";
 
 const tags: PresetValue<TagsOptions | undefined> = {
   "test-only": {
-    excludeFromDocsStories: true,
-    excludeFromSidebar: false
+    hideFromAutodocs: true,
+    hideFromSidebar: false
   }
 };
 
@@ -29,10 +29,6 @@ export default defineMain({
     "storybook-addon-tag-badges"
   ],
   framework: "@storybook/nextjs-vite",
-  typescript: {
-    reactDocgen: "react-docgen-typescript",
-    check: true
-  },
   tags,
   staticDirs: ["../public"],
   viteFinal: async (config) => {

@@ -116,8 +116,7 @@ export default defineConfig({
                 headless: true
               }
             ]
-          },
-          setupFiles: ["tests/integration/vitest.setup.ts"]
+          }
         }
       }
     ]

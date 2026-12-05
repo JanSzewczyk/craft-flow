@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-Craft Flow is an enterprise-ready Next.js 16.2.9 template with React 19.2.7, TypeScript 6.0.3, Tailwind CSS 4.3.1,
+Craft Flow is an enterprise-ready Next.js 16.5.0 template with React 19.3.1, TypeScript 6.0.3, Tailwind CSS 4.3.1,
 React Compiler, and comprehensive testing infrastructure (Vitest 4.1.9, Playwright 1.61.x).
 
 ## Commands

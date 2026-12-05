@@ -143,7 +143,6 @@ import { env } from "~/data/env/server";
 - **constants/**: Static data and configuration constants
 - **tests/e2e/**: Playwright E2E tests (\*.e2e.ts pattern)
 - **tests/unit/**: Vitest unit tests (\*.test.ts pattern)
-- **tests/integration/**: Storybook integration tests
 
 ### App Router Route Groups
 
@@ -336,7 +335,7 @@ Use React `cache()` for query optimization in server components.
 Vitest 4.1.9 is configured with two project modes:
 
 - **unit**: Node environment for unit tests (`*.test.ts` files), setup: `tests/unit/vitest.setup.ts`
-- **storybook**: Browser environment (Playwright/Chromium) for Storybook component tests, setup: `tests/integration/vitest.setup.ts`
+- **storybook**: Browser environment (Playwright/Chromium) for Storybook component tests
 
 **Storybook stories** use CSF Next format with `preview.meta()` / `meta.story()` and `.test()` method for interaction tests:
 

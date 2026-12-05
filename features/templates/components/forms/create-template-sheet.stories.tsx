@@ -104,7 +104,7 @@ SubmitSuccess.test("Calls onCreateAction and shows success toast on valid submit
 
 export const SubmitError = meta.story({
   args: {
-    onCreateAction: fn(async () => ({ success: false, error: "Nie udało się utworzyć szablonu" }))
+    onCreateAction: fn(async () => ({ success: false as const, error: "Nie udało się utworzyć szablonu" }))
   }
 });
 

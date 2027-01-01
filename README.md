@@ -128,9 +128,8 @@ Available only after assigning the `admin` role in Clerk:
   — E2E tests with accessibility checks via `@axe-core/playwright`
 - [![Storybook](https://img.shields.io/github/package-json/dependency-version/JanSzewczyk/craft-flow/dev/storybook?logo=storybook&logoColor=white&label=Storybook)](https://storybook.js.org/)
   — browser-rendered interaction tests in CSF Next format
-- [![ESLint](https://img.shields.io/github/package-json/dependency-version/JanSzewczyk/craft-flow/dev/eslint?logo=eslint&logoColor=white&label=ESLint)](https://eslint.org/) +
-  [![Prettier](https://img.shields.io/github/package-json/dependency-version/JanSzewczyk/craft-flow/dev/prettier?logo=prettier&logoColor=white&label=Prettier)](https://prettier.io/)
-  — pre-configured with [@szum-tech](https://www.npmjs.com/package/@szum-tech/eslint-config) shared configs
+- [![Biome](https://img.shields.io/github/package-json/dependency-version/JanSzewczyk/craft-flow/dev/@biomejs/biome?logo=biome&logoColor=white&label=Biome)](https://biomejs.dev/)
+  — linting and formatting (`biome.json`)
 - [![mimicry-js](https://img.shields.io/github/package-json/dependency-version/JanSzewczyk/craft-flow/dev/mimicry-js?label=mimicry-js)](https://www.npmjs.com/package/mimicry-js) +
   [![Faker](https://img.shields.io/github/package-json/dependency-version/JanSzewczyk/craft-flow/dev/@faker-js/faker?label=Faker)](https://fakerjs.dev/)
   — typed test data builders
@@ -273,13 +272,16 @@ Deploy to **Vercel** with a single click:
 
 ### 🧹 Code Quality
 
-| Script                   | Description           |
-| ------------------------ | --------------------- |
-| `npm run lint`           | ESLint check          |
-| `npm run lint:fix`       | ESLint auto-fix       |
-| `npm run prettier:check` | Prettier format check |
-| `npm run prettier:write` | Prettier auto-fix     |
-| `npm run type-check`     | TypeScript type check |
+| Script                     | Description                          |
+| -------------------------- | ------------------------------------ |
+| `npm run biome:check`      | Lint, format and import-order check  |
+| `npm run biome:ci`         | Same check with GitHub annotations   |
+| `npm run biome:fix`        | Apply formatting and safe fixes      |
+| `npm run biome:lint`       | Linter only                          |
+| `npm run biome:lint:fix`   | Apply safe lint fixes                |
+| `npm run biome:format`     | Formatting check only                |
+| `npm run biome:format:fix` | Apply formatting                     |
+| `npm run type-check`       | TypeScript type check                |
 
 ### 🧪 Testing
 
@@ -451,8 +453,7 @@ Runs on every pull request with the following jobs:
 
 - 🏗️ **Build** — Verifies the project builds successfully
 - 📖 **Build Storybook** — Verifies Storybook builds successfully
-- 🧹 **Prettier** — Code formatting check
-- ⬣ **ESLint** — Code quality and linting
+- 🌿 **Biome** — Linting and formatting check with GitHub inline annotations
 - 🛠️ **TypeScript** — Type checking
 - ♻️ **Prewarm Playwright Cache** — Installs Chromium once before the test matrix to prevent cache-save race conditions
 - 🧪 **Test (shard N/4)** — **4 parallel shards** using Vitest's native `--shard=N/4` mechanism. Each shard runs an

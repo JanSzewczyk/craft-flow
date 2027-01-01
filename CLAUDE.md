@@ -40,10 +40,13 @@ npm run db:studio    # Open Drizzle Studio GUI for database browsing
 ### Code Quality
 
 ```bash
-npm run lint         # ESLint check
-npm run lint:fix     # ESLint with auto-fix
-npm run prettier:check   # Prettier check
-npm run prettier:write   # Prettier with auto-fix
+npm run biome:check      # Biome check (lint + format + import order)
+npm run biome:ci         # Same with the GitHub reporter (CI mode)
+npm run biome:fix        # Apply formatting and safe fixes
+npm run biome:lint       # Lint only
+npm run biome:lint:fix   # Apply safe lint fixes
+npm run biome:format     # Formatting check only
+npm run biome:format:fix # Apply formatting
 npm run type-check   # TypeScript type checking
 ```
 
@@ -417,8 +420,7 @@ Uses `next-themes` for dark/light/system switching. `ThemeProvider` in `app/layo
 ## Conventions
 
 - Commits follow [Conventional Commits](https://www.conventionalcommits.org/) for semantic release
-- ESLint: Uses `@szum-tech/eslint-config`
-- Prettier: Uses `@szum-tech/prettier-config`
+- Linting and formatting: Biome (`biome.json`). It does not format Markdown or YAML
 - **TypeScript strict mode** with `noUncheckedIndexedAccess` — always handle undefined array/object access explicitly
 - **Server-only code protection**: Use `import "server-only"` in modules that must never run on the client
 - UI strings are in Polish
@@ -451,7 +453,7 @@ Before writing any `page.tsx`:
 2. **Understand the data fetching pattern**: does the page use a `loadData()` helper? How are errors and `notFound()` called? What does the logger receive on success vs. failure?
 3. **Check the route group layout** (`layout.tsx` if present): what chrome (header, footer, providers) is already provided so you don't duplicate it inline in the page.
 4. **Verify component placement before writing**: new components belong in `features/{domain}/components/`, not in the route folder. Confirm the barrel `index.tsx` will export them.
-5. **Run type-check and lint before reporting done** — never mark a task complete without a clean `npm run type-check`.
+5. **Run type-check and Biome before reporting done** — never mark a task complete without a clean `npm run type-check` and `npm run biome:ci`.
 
 ## New Feature Checklist
 

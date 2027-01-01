@@ -1,7 +1,6 @@
-import { build } from "mimicry-js";
-
 import { faker } from "@faker-js/faker";
-import { type EmailFormData } from "~/features/contractor/schemas/email-schema";
+import { build } from "mimicry-js";
+import type { EmailFormData } from "~/features/contractor/schemas/email-schema";
 
 /**
  * Builder for EmailFormData test data.
@@ -16,10 +15,10 @@ import { type EmailFormData } from "~/features/contractor/schemas/email-schema";
  */
 export const emailFormBuilder = build<EmailFormData>({
   fields: {
-    emailSubject: () => faker.lorem.sentence(),
-    emailBody: () => faker.lorem.paragraph() // min 10 chars required by schema
+    emailBody: () => faker.lorem.paragraph(), // min 10 chars required by schema
+    emailSubject: () => faker.lorem.sentence()
   },
   traits: {
-    empty: { overrides: { emailSubject: "", emailBody: "" } }
+    empty: { overrides: { emailBody: "", emailSubject: "" } }
   }
 });

@@ -4,7 +4,7 @@ import { useAuth, useSignUp } from "@clerk/nextjs";
 import { HandleSSOCallback } from "@clerk/react";
 import { toast } from "@szum-tech/design-system";
 import { useRouter } from "next/navigation";
-import { type ActionResponse } from "~/lib/action-types";
+import type { ActionResponse } from "~/lib/action-types";
 
 type SSOCallbackHandlerProps = {
   onCompleteSignUpAction(userId: string): ActionResponse<true>;

@@ -5,6 +5,6 @@ export { CompanyDetailsForm } from "./forms/company-details-form";
 export { EmailForm } from "./forms/email-form";
 export { TemplateForm } from "./forms/template-form";
 export { OnboardingStepper } from "./onboarding-stepper";
-export { OnboardingSummary } from "./onboarding-summary";
 export { OnboardingSuccess } from "./onboarding-success";
+export { OnboardingSummary } from "./onboarding-summary";
 export { PhoneMockup } from "./phone-mockup";

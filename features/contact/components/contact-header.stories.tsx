@@ -1,19 +1,17 @@
 import { expect } from "storybook/test";
-
+import preview from "~/.storybook/preview";
 import { ContactHeader } from "./contact-header";
 
-import preview from "~/.storybook/preview";
-
 const meta = preview.meta({
-  title: "Contact/Contact Header",
-  component: ContactHeader,
   args: {
-    title: "Skontaktuj się z nami",
-    description: "Masz pytania? Nasz zespół jest gotowy, aby Ci pomóc. Napisz do nas, a odpowiemy w ciągu 24 godzin."
+    description: "Masz pytania? Nasz zespół jest gotowy, aby Ci pomóc. Napisz do nas, a odpowiemy w ciągu 24 godzin.",
+    title: "Skontaktuj się z nami"
   },
+  component: ContactHeader,
   parameters: {
     layout: "fullscreen"
-  }
+  },
+  title: "Contact/Contact Header"
 });
 
 export const Header = meta.story({ name: "Contact Header" });

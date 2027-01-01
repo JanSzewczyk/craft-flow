@@ -1,11 +1,9 @@
 import { expect, type Mock, screen, waitFor } from "storybook/test";
+import preview from "~/.storybook/preview";
 import { updateCompanyProfileAction } from "~/features/contractor/server/actions/company/update-company-profile.action";
 import { getCompanyProfile } from "~/features/contractor/server/services/company-profile.service";
 import { companyProfileBuilder } from "~/features/contractor/test/builders";
-
 import CompanyEditPage from "./page";
-
-import preview from "~/.storybook/preview";
 
 /*
  * Test plan:
@@ -19,22 +17,22 @@ import preview from "~/.storybook/preview";
  */
 
 const meta = preview.meta({
-  title: "Pages/Craftman/Company Edit",
-  component: CompanyEditPage,
   args: {
     params: Promise.resolve({}),
     searchParams: Promise.resolve({})
   },
+  component: CompanyEditPage,
   parameters: {
     layout: "padded",
-    react: { rsc: true },
     nextjs: {
       appDirectory: true,
       navigation: {
         pathname: "/app/company/edit"
       }
-    }
-  }
+    },
+    react: { rsc: true }
+  },
+  title: "Pages/Craftman/Company Edit"
 });
 
 // ---------------------------------------------------------------------------
@@ -73,8 +71,8 @@ export const SubmitError = meta.story({
     (getCompanyProfile as unknown as Mock).mockResolvedValue([null, companyProfileBuilder.one()]);
 
     (updateCompanyProfileAction as unknown as Mock).mockResolvedValue({
-      success: false as const,
-      error: "Nie udało się zaktualizować danych firmy"
+      error: "Nie udało się zaktualizować danych firmy",
+      success: false as const
     } as unknown as never);
   }
 });

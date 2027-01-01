@@ -109,11 +109,11 @@ export const proxy = clerkMiddleware(async (auth, request) => {
       const onboardingComplete = sessionClaims?.metadata?.onboardingComplete;
       if (roles.includes(Role.CONTRACTOR)) {
         const destination = onboardingComplete ? "/app/dashboard" : "/onboarding";
-        requestLogger.info("Redirecting authenticated user from entrance route", { userId, destination });
+        requestLogger.info("Redirecting authenticated user from entrance route", { destination, userId });
         return NextResponse.redirect(new URL(destination, request.url));
       }
       if (roles.includes(Role.CLIENT)) {
-        requestLogger.info("Redirecting authenticated client from entrance route", { userId, destination: "/client" });
+        requestLogger.info("Redirecting authenticated client from entrance route", { destination: "/client", userId });
         return NextResponse.redirect(new URL("/client", request.url));
       }
     }

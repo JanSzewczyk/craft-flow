@@ -1,7 +1,5 @@
 "use client";
 
-import { ChevronRightIcon } from "lucide-react";
-
 import {
   Collapsible,
   CollapsibleContent,
@@ -20,6 +18,7 @@ import {
   SidebarMenuSubItem,
   SidebarSeparator
 } from "@szum-tech/design-system";
+import { ChevronRightIcon } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { CraftFlowLogo } from "~/components/ui/brand-logo";
@@ -44,7 +43,7 @@ export function AppSidebar({ plan }: AppSidebarProps) {
       <SidebarHeader>
         <SidebarMenu>
           <SidebarMenuItem>
-            <SidebarMenuButton size="lg" asChild>
+            <SidebarMenuButton asChild size="lg">
               <Link href="/app/dashboard">
                 <CraftFlowLogo />
                 <div className="flex flex-col leading-none">
@@ -65,14 +64,14 @@ export function AppSidebar({ plan }: AppSidebarProps) {
                 <SidebarMenuItem key={item.segment}>
                   <SidebarMenuButton asChild isActive={isActive(item.segment)} tooltip={item.label}>
                     <Link href={item.href}>
-                      <item.icon className="size-4" aria-hidden="true" />
+                      <item.icon aria-hidden="true" className="size-4" />
                       <span>{item.label}</span>
                     </Link>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
               ))}
             </SidebarMenu>
-            <Collapsible defaultOpen={isCompanyGroupActive} className="group/collapsible">
+            <Collapsible className="group/collapsible" defaultOpen={isCompanyGroupActive}>
               <SidebarMenuItem>
                 <CollapsibleTrigger asChild>
                   <SidebarMenuButton tooltip={COMPANY_NAV_GROUP.label}>
@@ -107,7 +106,7 @@ export function AppSidebar({ plan }: AppSidebarProps) {
             <SidebarMenuItem key={item.segment}>
               <SidebarMenuButton asChild isActive={isActive(item.segment)}>
                 <Link href={item.href}>
-                  <item.icon className="size-4" aria-hidden="true" />
+                  <item.icon aria-hidden="true" className="size-4" />
                   <span>{item.label}</span>
                 </Link>
               </SidebarMenuButton>

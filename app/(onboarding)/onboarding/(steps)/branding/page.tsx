@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { uploadLogoAction as uploadLogo } from "~/features/contractor/server/actions/branding/upload-logo.action";
 import { BrandingView } from "~/features/onboarding/components/branding-view";
 import { OnboardingStep } from "~/features/onboarding/constants/onboarding-steps";
-import { type BrandingFormData } from "~/features/onboarding/schemas";
+import type { BrandingFormData } from "~/features/onboarding/schemas";
 import { deleteLogo } from "~/features/onboarding/server/actions/delete-logo";
 import { submitBrandingAction } from "~/features/onboarding/server/actions/submit-branding";
 import { getCachedOnboardingState } from "~/features/onboarding/server/db";
@@ -26,7 +26,7 @@ async function loadData() {
     const config = await getOnboardingPlanConfig(OnboardingStep.BRANDING);
     if (!config) throw new Error("onboarding branding page data is missing");
     if (config.wasRedirected) {
-      log.info("Plan does not include branding, redirecting", { userId, planId: config.plan.id });
+      log.info("Plan does not include branding, redirecting", { planId: config.plan.id, userId });
       redirect(config.currentStep);
     }
 
@@ -37,16 +37,16 @@ async function loadData() {
         redirect(config.firstStep);
       } else {
         log.error("Failed to load onboarding data", {
-          userId,
           errorCode: onboardingError.code,
-          isRetryable: onboardingError.isRetryable
+          isRetryable: onboardingError.isRetryable,
+          userId
         });
         throw onboardingError;
       }
     }
 
     log.info("Successfully loaded branding page data", { userId });
-    return { onboardingState, config };
+    return { config, onboardingState };
   });
 }
 
@@ -72,10 +72,10 @@ export default async function BrandingPage() {
 
       <BrandingView
         defaultValues={onboardingState?.branding}
-        onContinueAction={handleSubmitBranding}
-        uploadLogoAction={uploadLogo}
         deleteLogoAction={deleteLogo}
         onBackAction={handleBack}
+        onContinueAction={handleSubmitBranding}
+        uploadLogoAction={uploadLogo}
       />
     </StepperContent>
   );

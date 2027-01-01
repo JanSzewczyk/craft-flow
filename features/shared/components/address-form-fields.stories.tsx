@@ -1,16 +1,13 @@
-import * as React from "react";
-
-import { useForm } from "react-hook-form";
-
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button } from "@szum-tech/design-system";
+import * as React from "react";
+import { useForm } from "react-hook-form";
 import { expect, waitFor } from "storybook/test";
-import {
-  companyDetailsSchema,
-  type CompanyDetailsFormData
-} from "~/features/contractor/schemas/company-details-schema";
-
 import preview from "~/.storybook/preview";
+import {
+  type CompanyDetailsFormData,
+  companyDetailsSchema
+} from "~/features/contractor/schemas/company-details-schema";
 
 import { AddressFormFields } from "./address-form-fields";
 
@@ -26,22 +23,22 @@ import { AddressFormFields } from "./address-form-fields";
 
 function FormWrapper({ defaultAddress }: { defaultAddress?: CompanyDetailsFormData["address"] }) {
   const form = useForm<CompanyDetailsFormData>({
-    resolver: zodResolver(companyDetailsSchema),
     defaultValues: {
+      address: defaultAddress ?? null,
       companyName: "",
-      industry: "",
-      phone: null,
       email: "",
+      industry: "",
       nip: null,
-      regon: null,
-      address: defaultAddress ?? null
-    }
+      phone: null,
+      regon: null
+    },
+    resolver: zodResolver(companyDetailsSchema)
   });
 
   return (
     <form noValidate>
       <AddressFormFields form={form} />
-      <Button type="submit" className="mt-4">
+      <Button className="mt-4" type="submit">
         Zapisz
       </Button>
     </form>
@@ -49,11 +46,11 @@ function FormWrapper({ defaultAddress }: { defaultAddress?: CompanyDetailsFormDa
 }
 
 const meta = preview.meta({
-  title: "Features/Shared/Address Form Fields",
   component: AddressFormFields,
   parameters: {
     layout: "padded"
-  }
+  },
+  title: "Features/Shared/Address Form Fields"
 });
 
 export const Empty = meta.story({
@@ -106,11 +103,11 @@ Empty.test("Can type into address fields", async ({ canvas, userEvent }) => {
 });
 
 const prefilledAddress: CompanyDetailsFormData["address"] = {
-  street: "ul. Główna 12",
-  postalCode: "00-001",
+  additionalInfo: null,
   city: "Warszawa",
   country: "Polska",
-  additionalInfo: null
+  postalCode: "00-001",
+  street: "ul. Główna 12"
 };
 
 export const Prefilled = meta.story({

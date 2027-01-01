@@ -1,23 +1,21 @@
 import { expect, fn, waitFor } from "storybook/test";
+import preview from "~/.storybook/preview";
 import { emailFormBuilder } from "~/features/contractor/test/builders";
 import { DEFAULT_EMAIL_SUBJECT } from "~/features/onboarding/constants";
-
 import { EmailForm } from "./email-form";
 
-import preview from "~/.storybook/preview";
-
 const meta = preview.meta({
-  title: "Features/Onboarding/Forms/Email Form",
   component: EmailForm,
   parameters: {
     layout: "padded"
-  }
+  },
+  title: "Features/Onboarding/Forms/Email Form"
 });
 
 export const DefaultValues = meta.story({
   args: {
-    onContinueAction: fn(async () => ({ success: true as const, data: null })) as never,
-    onBackAction: fn()
+    onBackAction: fn(),
+    onContinueAction: fn(async () => ({ data: null, success: true as const })) as never
   }
 });
 
@@ -44,8 +42,8 @@ DefaultValues.test("Calls onBackAction when back button is clicked", async ({ ca
 export const Empty = meta.story({
   args: {
     defaultValues: emailFormBuilder.one({ traits: "empty" }),
-    onContinueAction: fn(async () => ({ success: true as const, data: null })) as never,
-    onBackAction: fn()
+    onBackAction: fn(),
+    onContinueAction: fn(async () => ({ data: null, success: true as const })) as never
   }
 });
 
@@ -73,8 +71,8 @@ Empty.test("Does not call onContinueAction when form has validation errors", asy
 export const FilledValid = meta.story({
   args: {
     defaultValues: emailFormBuilder.one(),
-    onContinueAction: fn(async () => ({ success: true as const, data: null })) as never,
-    onBackAction: fn()
+    onBackAction: fn(),
+    onContinueAction: fn(async () => ({ data: null, success: true as const })) as never
   }
 });
 
@@ -102,8 +100,8 @@ FilledValid.test("Calls onContinueAction with correct form data", async ({ canva
   await waitFor(async () => {
     await expect(args.onContinueAction).toHaveBeenCalledWith(
       expect.objectContaining({
-        emailSubject: args.defaultValues!.emailSubject,
-        emailBody: args.defaultValues!.emailBody
+        emailBody: args.defaultValues!.emailBody,
+        emailSubject: args.defaultValues!.emailSubject
       })
     );
   });

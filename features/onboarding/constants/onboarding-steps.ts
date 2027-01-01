@@ -1,10 +1,10 @@
 export const OnboardingStep = {
-  PLANS: "/onboarding/plans",
-  COMPANY_DETAILS: "/onboarding/company-details",
   BRANDING: "/onboarding/branding",
-  TEMPLATE: "/onboarding/template",
+  COMPANY_DETAILS: "/onboarding/company-details",
   EMAIL: "/onboarding/email",
-  SUMMARY: "/onboarding/summary"
+  PLANS: "/onboarding/plans",
+  SUMMARY: "/onboarding/summary",
+  TEMPLATE: "/onboarding/template"
 } as const;
 
 export type OnboardingStep = (typeof OnboardingStep)[keyof typeof OnboardingStep];

@@ -1,6 +1,6 @@
 import { build } from "mimicry-js";
 
-import { type PaginationMeta } from "~/types/pagination";
+import type { PaginationMeta } from "~/types/pagination";
 
 /**
  * Builder for PaginationMeta test data.
@@ -16,43 +16,43 @@ import { type PaginationMeta } from "~/types/pagination";
  */
 export const paginationMetaBuilder = build<PaginationMeta>({
   fields: {
-    totalCount: 50,
-    totalPages: 5,
     currentPage: 2,
-    perPage: 10,
     hasNextPage: true,
-    hasPrevPage: true
+    hasPrevPage: true,
+    perPage: 10,
+    totalCount: 50,
+    totalPages: 5
   },
   traits: {
     firstPage: {
       overrides: {
         currentPage: 1,
-        hasPrevPage: false,
-        hasNextPage: true
-      }
-    },
-    middlePage: {
-      overrides: {
-        currentPage: 3,
-        hasPrevPage: true,
-        hasNextPage: true
+        hasNextPage: true,
+        hasPrevPage: false
       }
     },
     lastPage: {
       overrides: {
         currentPage: 5,
-        hasPrevPage: true,
-        hasNextPage: false
+        hasNextPage: false,
+        hasPrevPage: true
+      }
+    },
+    middlePage: {
+      overrides: {
+        currentPage: 3,
+        hasNextPage: true,
+        hasPrevPage: true
       }
     },
     singlePage: {
       overrides: {
-        totalCount: 5,
-        totalPages: 1,
         currentPage: 1,
-        perPage: 10,
         hasNextPage: false,
-        hasPrevPage: false
+        hasPrevPage: false,
+        perPage: 10,
+        totalCount: 5,
+        totalPages: 1
       }
     }
   }

@@ -1,7 +1,5 @@
 "use client";
 
-import * as React from "react";
-
 import {
   Badge,
   Card,
@@ -13,11 +11,12 @@ import {
   TabsList,
   TabsTrigger
 } from "@szum-tech/design-system";
+import * as React from "react";
 import { EMAIL_TEMPLATE_TABS } from "~/features/contractor/constants/email-template-tabs";
 import { EMAIL_VARIABLES } from "~/features/contractor/constants/email-variables";
-import { type EmailFormData } from "~/features/contractor/schemas/email-schema";
-import { type EmailTemplate } from "~/features/contractor/server";
-import { type ActionResponse } from "~/lib/action-types";
+import type { EmailFormData } from "~/features/contractor/schemas/email-schema";
+import type { EmailTemplate } from "~/features/contractor/server";
+import type { ActionResponse } from "~/lib/action-types";
 
 import { EmailTemplateForm } from "./form/email-template-form";
 
@@ -32,13 +31,13 @@ export function EmailNotificationsEditor({ defaultValues, onSaveAction }: EmailN
       <Tabs defaultValue="WELCOME">
         <TabsList>
           {EMAIL_TEMPLATE_TABS.map((tab) => (
-            <TabsTrigger key={tab.type} value={tab.type} disabled={!tab.enabled}>
+            <TabsTrigger disabled={!tab.enabled} key={tab.type} value={tab.type}>
               {tab.label}
             </TabsTrigger>
           ))}
         </TabsList>
 
-        <TabsContent value="WELCOME" className="mt-6">
+        <TabsContent className="mt-6" value="WELCOME">
           <EmailTemplateForm defaultValues={defaultValues} onSaveAction={onSaveAction} />
         </TabsContent>
       </Tabs>
@@ -50,8 +49,8 @@ export function EmailNotificationsEditor({ defaultValues, onSaveAction }: EmailN
         <CardContent>
           <div className="space-y-3">
             {EMAIL_VARIABLES.map((v) => (
-              <div key={v.placeholder} className="flex flex-col gap-0.5">
-                <Badge variant="outline" className="font-code w-fit">
+              <div className="flex flex-col gap-0.5" key={v.placeholder}>
+                <Badge className="font-code w-fit" variant="outline">
                   {v.placeholder}
                 </Badge>
                 <span className="text-body-xs text-muted-foreground">{v.description}</span>

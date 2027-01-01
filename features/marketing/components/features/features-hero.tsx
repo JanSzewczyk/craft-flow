@@ -1,6 +1,5 @@
-import { User, LayoutList, Palette } from "lucide-react";
-
 import { Status } from "@szum-tech/design-system";
+import { LayoutList, Palette, User } from "lucide-react";
 
 export function FeaturesHero() {
   return (
@@ -9,13 +8,13 @@ export function FeaturesHero() {
         <h1 className="text-display-lg text-foreground mx-auto max-w-200">Funkcje stworzone dla Twojego warsztatu.</h1>
         <div className="mt-8 flex flex-wrap justify-center gap-3 md:gap-6">
           <Status variant="primary">
-            <User className="size-4" aria-hidden="true" /> Portal Klienta
+            <User aria-hidden="true" className="size-4" /> Portal Klienta
           </Status>
           <Status variant="primary">
-            <LayoutList className="size-4" aria-hidden="true" /> Zarządzanie Projektami
+            <LayoutList aria-hidden="true" className="size-4" /> Zarządzanie Projektami
           </Status>
           <Status variant="primary">
-            <Palette className="size-4" aria-hidden="true" /> Branding Firmowy
+            <Palette aria-hidden="true" className="size-4" /> Branding Firmowy
           </Status>
         </div>
       </div>

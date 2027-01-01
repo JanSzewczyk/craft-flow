@@ -23,46 +23,46 @@ import {
   LegalPageHeader,
   LegalSection,
   LegalSidebar,
+  type LegalSidebarSection,
   PrivacyAdminCard,
   PrivacyDataItem,
   PrivacyPartnerItem,
-  PrivacyRightItem,
-  type LegalSidebarSection
+  PrivacyRightItem
 } from "~/features/marketing/components";
 
 const SECTIONS: readonly LegalSidebarSection[] = [
-  { id: "administrator-danych", number: 1, title: "Administrator danych", icon: <BuildingIcon className="size-4" /> },
+  { icon: <BuildingIcon className="size-4" />, id: "administrator-danych", number: 1, title: "Administrator danych" },
   {
+    icon: <DatabaseIcon className="size-4" />,
     id: "zakres-zbieranych-danych",
     number: 2,
-    title: "Zakres zbieranych danych",
-    icon: <DatabaseIcon className="size-4" />
+    title: "Zakres zbieranych danych"
   },
   {
+    icon: <ScaleIcon className="size-4" />,
     id: "cel-i-podstawa-przetwarzania",
     number: 3,
-    title: "Cel i podstawa przetwarzania",
-    icon: <ScaleIcon className="size-4" />
+    title: "Cel i podstawa przetwarzania"
   },
   {
+    icon: <Share2Icon className="size-4" />,
     id: "przekazywanie-danych",
     number: 4,
-    title: "Przekazywanie danych",
-    icon: <Share2Icon className="size-4" />
+    title: "Przekazywanie danych"
   },
   {
+    icon: <ClockIcon className="size-4" />,
     id: "okres-przechowywania",
     number: 5,
-    title: "Okres przechowywania danych",
-    icon: <ClockIcon className="size-4" />
+    title: "Okres przechowywania danych"
   },
   {
+    icon: <ShieldCheckIcon className="size-4" />,
     id: "prawa-uzytkownika",
     number: 6,
-    title: "Prawa użytkownika (RODO)",
-    icon: <ShieldCheckIcon className="size-4" />
+    title: "Prawa użytkownika (RODO)"
   },
-  { id: "pliki-cookie", number: 7, title: "Pliki cookie", icon: <CookieIcon className="size-4" /> }
+  { icon: <CookieIcon className="size-4" />, id: "pliki-cookie", number: 7, title: "Pliki cookie" }
 ] as const;
 
 export default function PrivacyPage() {
@@ -71,9 +71,9 @@ export default function PrivacyPage() {
       <div className="container">
         <LegalBreadcrumbs label="Polityka prywatności" />
         <div className="mt-8 flex flex-col gap-8 lg:flex-row lg:gap-12">
-          <LegalSidebar sections={SECTIONS} helpEmail="privacy@craftflow.pl" />
+          <LegalSidebar helpEmail="privacy@craftflow.pl" sections={SECTIONS} />
           <article className="min-w-0 flex-1">
-            <LegalPageHeader title="Polityka prywatności CraftFlow" lastUpdated="Ostatnia aktualizacja: marzec 2026" />
+            <LegalPageHeader lastUpdated="Ostatnia aktualizacja: marzec 2026" title="Polityka prywatności CraftFlow" />
 
             {/* Section 1 — Administrator danych */}
             <LegalSection id="administrator-danych" number={1} title="Administrator danych">
@@ -85,7 +85,7 @@ export default function PrivacyPage() {
               <p className="text-body-default text-muted-foreground mb-4">
                 We wszelkich sprawach dotyczących ochrony danych osobowych można kontaktować się z Administratorem pod
                 adresem e-mail:{" "}
-                <a href="mailto:privacy@craftflow.pl" className="text-primary underline underline-offset-4">
+                <a className="text-primary underline underline-offset-4" href="mailto:privacy@craftflow.pl">
                   privacy@craftflow.pl
                 </a>{" "}
                 lub pisemnie na adres siedziby.
@@ -97,10 +97,10 @@ export default function PrivacyPage() {
                 prawa.
               </p>
               <PrivacyAdminCard
-                companyName="CraftFlow sp. z o.o."
                 address="ul. Przykładowa 1, 50-000 Wrocław"
-                nip="000-000-00-00"
+                companyName="CraftFlow sp. z o.o."
                 email="privacy@craftflow.pl"
+                nip="000-000-00-00"
               />
             </LegalSection>
 
@@ -112,24 +112,24 @@ export default function PrivacyPage() {
               </p>
               <ul className="mt-4 list-none space-y-3 p-0">
                 <PrivacyDataItem
+                  description="adres e-mail, imię i nazwisko lub nazwa firmy, podawane przy rejestracji i zarządzane za pośrednictwem Clerk."
                   icon={<UserIcon className="size-4" />}
                   title="Dane konta"
-                  description="adres e-mail, imię i nazwisko lub nazwa firmy, podawane przy rejestracji i zarządzane za pośrednictwem Clerk."
                 />
                 <PrivacyDataItem
+                  description="historia transakcji, dane rozliczeniowe i status subskrypcji przetwarzane za pośrednictwem Stripe; dane kart płatniczych nie są przechowywane przez Administratora."
                   icon={<MailIcon className="size-4" />}
                   title="Dane subskrypcji i płatności"
-                  description="historia transakcji, dane rozliczeniowe i status subskrypcji przetwarzane za pośrednictwem Stripe; dane kart płatniczych nie są przechowywane przez Administratora."
                 />
                 <PrivacyDataItem
+                  description="wszelkie informacje o zleceniach, klientach i kontrahentach wprowadzone do Usługi przez Użytkownika; Administrator przetwarza te dane wyłącznie na polecenie Użytkownika, który jest odrębnym administratorem tych danych."
                   icon={<FolderIcon className="size-4" />}
                   title="Dane projektów i klientów"
-                  description="wszelkie informacje o zleceniach, klientach i kontrahentach wprowadzone do Usługi przez Użytkownika; Administrator przetwarza te dane wyłącznie na polecenie Użytkownika, który jest odrębnym administratorem tych danych."
                 />
                 <PrivacyDataItem
+                  description="adres IP, user-agent przeglądarki, znacznik czasu (timestamp) żądania, kody odpowiedzi HTTP — zbierane automatycznie w celach diagnostycznych i bezpieczeństwa."
                   icon={<ServerIcon className="size-4" />}
                   title="Logi techniczne"
-                  description="adres IP, user-agent przeglądarki, znacznik czasu (timestamp) żądania, kody odpowiedzi HTTP — zbierane automatycznie w celach diagnostycznych i bezpieczeństwa."
                 />
               </ul>
             </LegalSection>
@@ -169,11 +169,11 @@ export default function PrivacyPage() {
                 zawarta jest umowa powierzenia przetwarzania danych (DPA):
               </p>
               <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <PrivacyPartnerItem name="Clerk" category="Autentykacja" />
-                <PrivacyPartnerItem name="Stripe" category="Płatności" />
-                <PrivacyPartnerItem name="Firebase / Google Cloud" category="Baza danych" />
-                <PrivacyPartnerItem name="Resend" category="E-mail" />
-                <PrivacyPartnerItem name="Vercel" category="Hosting" />
+                <PrivacyPartnerItem category="Autentykacja" name="Clerk" />
+                <PrivacyPartnerItem category="Płatności" name="Stripe" />
+                <PrivacyPartnerItem category="Baza danych" name="Firebase / Google Cloud" />
+                <PrivacyPartnerItem category="E-mail" name="Resend" />
+                <PrivacyPartnerItem category="Hosting" name="Vercel" />
               </div>
               <p className="text-body-default text-muted-foreground mt-4 mb-4">
                 Niektórzy z wymienionych podprocesorów mają siedziby poza Europejskim Obszarem Gospodarczym (EOG), w
@@ -216,39 +216,39 @@ export default function PrivacyPage() {
               </p>
               <div className="mt-6 grid grid-cols-1 gap-6 md:grid-cols-2">
                 <PrivacyRightItem
+                  description="prawo do uzyskania potwierdzenia, czy dane są przetwarzane, oraz uzyskania ich kopii."
                   icon={<EyeIcon className="size-4" />}
                   title="Prawo dostępu (art. 15 RODO)"
-                  description="prawo do uzyskania potwierdzenia, czy dane są przetwarzane, oraz uzyskania ich kopii."
                 />
                 <PrivacyRightItem
+                  description="prawo do niezwłocznego poprawienia nieprawidłowych lub uzupełnienia niekompletnych danych."
                   icon={<PencilIcon className="size-4" />}
                   title="Prawo sprostowania (art. 16 RODO)"
-                  description="prawo do niezwłocznego poprawienia nieprawidłowych lub uzupełnienia niekompletnych danych."
                 />
                 <PrivacyRightItem
+                  description="prawo do żądania usunięcia danych w przypadkach określonych w RODO (prawo do bycia zapomnianym)."
                   icon={<Trash2Icon className="size-4" />}
                   title="Prawo do usunięcia (art. 17 RODO)"
-                  description="prawo do żądania usunięcia danych w przypadkach określonych w RODO (prawo do bycia zapomnianym)."
                 />
                 <PrivacyRightItem
+                  description="prawo do żądania wstrzymania przetwarzania danych w określonych przypadkach."
                   icon={<PauseCircleIcon className="size-4" />}
                   title="Prawo do ograniczenia przetwarzania (art. 18 RODO)"
-                  description="prawo do żądania wstrzymania przetwarzania danych w określonych przypadkach."
                 />
                 <PrivacyRightItem
+                  description="prawo do otrzymania swoich danych w ustrukturyzowanym, powszechnie używanym formacie i przesłania ich innemu administratorowi."
                   icon={<ArrowRightLeftIcon className="size-4" />}
                   title="Prawo do przenoszenia danych (art. 20 RODO)"
-                  description="prawo do otrzymania swoich danych w ustrukturyzowanym, powszechnie używanym formacie i przesłania ich innemu administratorowi."
                 />
                 <PrivacyRightItem
+                  description="prawo do wniesienia sprzeciwu wobec przetwarzania danych opartego na prawnie uzasadnionym interesie Administratora."
                   icon={<MessageSquareWarningIcon className="size-4" />}
                   title="Prawo sprzeciwu (art. 21 RODO)"
-                  description="prawo do wniesienia sprzeciwu wobec przetwarzania danych opartego na prawnie uzasadnionym interesie Administratora."
                 />
               </div>
               <p className="text-body-default text-muted-foreground mt-6 mb-4">
                 Aby skorzystać z przysługujących praw, prosimy o kontakt pod adresem:{" "}
-                <a href="mailto:privacy@craftflow.pl" className="text-primary underline underline-offset-4">
+                <a className="text-primary underline underline-offset-4" href="mailto:privacy@craftflow.pl">
                   privacy@craftflow.pl
                 </a>
                 . Administrator odpowie na żądanie bez zbędnej zwłoki, nie później niż w ciągu 30 dni od jego

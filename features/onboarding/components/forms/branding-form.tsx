@@ -1,16 +1,14 @@
 "use client";
 
-import * as React from "react";
-
-import { ArrowLeftIcon, ArrowRightIcon } from "lucide-react";
-import { type DefaultValues, useForm } from "react-hook-form";
-
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button, FieldGroup, toast } from "@szum-tech/design-system";
+import { ArrowLeftIcon, ArrowRightIcon } from "lucide-react";
+import * as React from "react";
+import { type DefaultValues, useForm } from "react-hook-form";
 import { BrandingFormFields, type LogoState } from "~/features/contractor/components";
-import { brandingSchema, type BrandingFormData } from "~/features/contractor/schemas/branding-schema";
+import { type BrandingFormData, brandingSchema } from "~/features/contractor/schemas/branding-schema";
 import { DEFAULT_BRAND_COLOR } from "~/features/onboarding/constants/branding-colors";
-import { type ActionResponse, type RedirectAction } from "~/lib/action-types";
+import type { ActionResponse, RedirectAction } from "~/lib/action-types";
 
 function getInitialLogoState(defaultValues?: DefaultValues<BrandingFormData> | null): LogoState {
   if (defaultValues?.logoUrl) {
@@ -40,8 +38,8 @@ export function BrandingForm({
   const [files, setFiles] = React.useState<File[]>([]);
 
   const form = useForm<BrandingFormData>({
-    resolver: zodResolver(brandingSchema),
-    defaultValues: defaultValues ?? { brandColor: DEFAULT_BRAND_COLOR }
+    defaultValues: defaultValues ?? { brandColor: DEFAULT_BRAND_COLOR },
+    resolver: zodResolver(brandingSchema)
   });
 
   React.useEffect(() => {
@@ -73,7 +71,7 @@ export function BrandingForm({
       options.onProgress(file, 100);
       options.onSuccess(file);
       form.setValue("logoUrl", result.data.url);
-      setLogoState({ mode: "file", file });
+      setLogoState({ file, mode: "file" });
       toast.success("Logo przesłane");
     } else {
       options.onError(file, new Error(result.error));
@@ -106,24 +104,24 @@ export function BrandingForm({
   }, []);
 
   return (
-    <form onSubmit={form.handleSubmit(handleSubmit)} noValidate className="flex flex-col gap-6">
+    <form className="flex flex-col gap-6" noValidate onSubmit={form.handleSubmit(handleSubmit)}>
       <FieldGroup className="container-xl">
         <BrandingFormFields
+          files={files}
           form={form}
           logoState={logoState}
-          files={files}
-          onFilesChange={setFiles}
-          onUpload={handleUpload}
-          onRemoveLogo={handleRemoveLogo}
           onFileReject={handleFileReject}
+          onFilesChange={setFiles}
+          onRemoveLogo={handleRemoveLogo}
+          onUpload={handleUpload}
         />
       </FieldGroup>
 
       <div className="flex justify-between gap-4 pt-6">
-        <Button variant="outline" startIcon={<ArrowLeftIcon />} onClick={onBackAction}>
+        <Button onClick={onBackAction} startIcon={<ArrowLeftIcon />} variant="outline">
           Wróć
         </Button>
-        <Button type="submit" loading={form.formState.isSubmitting} endIcon={<ArrowRightIcon />}>
+        <Button endIcon={<ArrowRightIcon />} loading={form.formState.isSubmitting} type="submit">
           Dalej
         </Button>
       </div>

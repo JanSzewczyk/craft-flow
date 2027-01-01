@@ -1,10 +1,10 @@
 import { contactFormSchema } from "./contact-schema";
 
 const VALID_CONTACT = {
-  name: "Jan Kowalski",
   email: "jan@example.com",
-  subject: "demo" as const,
-  message: "To jest przykładowa wiadomość testowa z co najmniej 20 znakami."
+  message: "To jest przykładowa wiadomość testowa z co najmniej 20 znakami.",
+  name: "Jan Kowalski",
+  subject: "demo" as const
 };
 
 describe("contactFormSchema", () => {

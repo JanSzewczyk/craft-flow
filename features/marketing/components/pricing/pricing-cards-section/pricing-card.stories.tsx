@@ -1,9 +1,7 @@
 import { expect, fn } from "storybook/test";
-import { PLANS } from "~/features/billing/constants";
-
-import { PricingCard } from "./pricing-card";
-
 import preview from "~/.storybook/preview";
+import { PLANS } from "~/features/billing/constants";
+import { PricingCard } from "./pricing-card";
 
 const mockSelectPlan = fn();
 
@@ -11,15 +9,15 @@ const basicPlan = PLANS[0]!;
 const standardPlan = PLANS[1]!;
 
 const meta = preview.meta({
-  title: "Marketing/Pricing/Pricing Card",
+  args: {
+    onSelectAction: mockSelectPlan
+  },
   component: PricingCard,
-  tags: ["autodocs"],
   parameters: {
     layout: "centered"
   },
-  args: {
-    onSelectAction: mockSelectPlan
-  }
+  tags: ["autodocs"],
+  title: "Marketing/Pricing/Pricing Card"
 });
 
 /**

@@ -1,7 +1,3 @@
-import * as React from "react";
-
-import { type Metadata } from "next";
-
 import { auth } from "@clerk/nextjs/server";
 import { getLogger } from "@logtape/logtape";
 import {
@@ -12,8 +8,10 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator
 } from "@szum-tech/design-system";
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
+import * as React from "react";
 import { ContractorDetailsContent } from "~/features/crm/components";
 import { getClientContractor } from "~/features/projects/server/services/projects.service";
 import { withRequestContext } from "~/lib/request-context";
@@ -29,13 +27,13 @@ async function loadData({ contractorId }: { contractorId: string }) {
       redirect("/sign-in");
     }
 
-    const [err, contractor] = await getClientContractor({ userId, contractorId });
+    const [err, contractor] = await getClientContractor({ contractorId, userId });
     if (err) {
-      log.error("Failed to load contractor detail", { userId, contractorId, errorCode: err.code });
+      log.error("Failed to load contractor detail", { contractorId, errorCode: err.code, userId });
       notFound();
     }
 
-    log.info("Successfully loaded contractor page data", { userId, contractorId });
+    log.info("Successfully loaded contractor page data", { contractorId, userId });
     return { contractor };
   });
 }
@@ -46,7 +44,7 @@ export async function generateMetadata({ params }: PageProps<"/client/contractor
     const { isAuthenticated, userId } = await auth();
     if (!isAuthenticated || !userId) return { title: "Wykonawca" };
 
-    const [, contractor] = await getClientContractor({ userId, contractorId });
+    const [, contractor] = await getClientContractor({ contractorId, userId });
     return { title: contractor?.companyName ?? "Wykonawca" };
   });
 }

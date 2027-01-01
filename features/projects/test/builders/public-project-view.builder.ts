@@ -1,23 +1,22 @@
-import { build } from "mimicry-js";
-
 import { faker } from "@faker-js/faker";
+import { build } from "mimicry-js";
 import { ProjectStatus, type PublicProjectView } from "~/features/projects/types/project";
 
 function buildStep(overrides: Partial<PublicProjectView["steps"][0]> = {}): PublicProjectView["steps"][0] {
   return {
-    id: faker.string.uuid(),
-    title: faker.lorem.words(3),
-    description: null,
-    isCompleted: false,
     completedAt: null,
     createdAt: faker.date.past(),
+    description: null,
+    id: faker.string.uuid(),
+    isCompleted: false,
     orderIndex: 0,
+    title: faker.lorem.words(3),
     ...overrides
   };
 }
 
 function buildCompletedStep(orderIndex: number): PublicProjectView["steps"][0] {
-  return buildStep({ isCompleted: true, completedAt: faker.date.past(), orderIndex });
+  return buildStep({ completedAt: faker.date.past(), isCompleted: true, orderIndex });
 }
 
 function buildPendingStep(orderIndex: number): PublicProjectView["steps"][0] {
@@ -26,34 +25,34 @@ function buildPendingStep(orderIndex: number): PublicProjectView["steps"][0] {
 
 export const publicProjectViewBuilder = build<PublicProjectView>({
   fields: {
-    id: () => faker.string.uuid(),
     client: () => ({
+      email: faker.internet.email(),
       id: faker.string.uuid(),
-      name: faker.person.fullName(),
-      email: faker.internet.email()
+      name: faker.person.fullName()
     }),
+    clientName: () => faker.person.fullName(),
+    contractor: () => ({
+      brandColor: null,
+      companyName: faker.company.name(),
+      logoUrl: null
+    }),
+    id: () => faker.string.uuid(),
     name: () => faker.lorem.words(3),
     status: ProjectStatus.ACTIVE,
-    clientName: () => faker.person.fullName(),
-    steps: () => [],
-    contractor: () => ({
-      companyName: faker.company.name(),
-      brandColor: null,
-      logoUrl: null
-    })
+    steps: () => []
   },
   traits: {
     active: {
       overrides: { status: ProjectStatus.ACTIVE }
-    },
-    completed: {
-      overrides: { status: ProjectStatus.COMPLETED }
     },
     activeWithMixedSteps: {
       overrides: {
         status: ProjectStatus.ACTIVE,
         steps: () => [buildCompletedStep(0), buildCompletedStep(1), buildPendingStep(2), buildPendingStep(3)]
       }
+    },
+    completed: {
+      overrides: { status: ProjectStatus.COMPLETED }
     },
     completedWithSteps: {
       overrides: {

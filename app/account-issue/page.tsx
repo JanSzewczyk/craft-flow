@@ -1,8 +1,7 @@
-import { AlertTriangleIcon } from "lucide-react";
-import { type Metadata } from "next";
-
 import { SignOutButton } from "@clerk/nextjs";
 import { Button, Card, CardContent, CardDescription, CardHeader, CardTitle, Header } from "@szum-tech/design-system";
+import { AlertTriangleIcon } from "lucide-react";
+import type { Metadata } from "next";
 import { ThemeToggle } from "~/components/ui/theme-toggle";
 
 export const metadata: Metadata = {

@@ -2,7 +2,7 @@ import "server-only";
 
 import { clerkClient } from "@clerk/nextjs/server";
 import { getLogger } from "@logtape/logtape";
-import { categorizeClerkError, type ClerkServiceResult } from "~/lib/clerk/errors";
+import { type ClerkServiceResult, categorizeClerkError } from "~/lib/clerk/errors";
 
 const log = getLogger(["app", "auth", "api"]);
 
@@ -21,7 +21,7 @@ export async function setUserMetadata(userId: string, metadata: UserMetadata): P
     return [null, undefined];
   } catch (error) {
     const serviceError = categorizeClerkError(error, "User metadata");
-    log.error("Failed to set user metadata", { userId, errorCode: serviceError.code });
+    log.error("Failed to set user metadata", { errorCode: serviceError.code, userId });
     return [serviceError, null];
   }
 }

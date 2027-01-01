@@ -26,7 +26,7 @@ export function TimelineIllustration() {
             {/* Completed step with images */}
             <div className="relative flex gap-4">
               <div className="z-10 flex size-6 shrink-0 items-center justify-center rounded-full bg-green-500 text-white">
-                <Check className="size-3" aria-hidden="true" />
+                <Check aria-hidden="true" className="size-3" />
               </div>
               <div className="flex-1 rounded-lg border border-slate-100 bg-slate-50 p-3 dark:border-slate-700 dark:bg-slate-800/50">
                 <div className="flex items-center justify-between">
@@ -35,10 +35,10 @@ export function TimelineIllustration() {
                 </div>
                 <div className="mt-3 flex items-center gap-3">
                   <div className="rounded-lg border border-slate-200 bg-white p-2 dark:border-slate-700 dark:bg-slate-900">
-                    <Settings2 className="size-8 text-slate-400" aria-hidden="true" />
+                    <Settings2 aria-hidden="true" className="size-8 text-slate-400" />
                   </div>
                   <div className="rounded-lg border border-slate-200 bg-white p-2 dark:border-slate-700 dark:bg-slate-900">
-                    <CheckCircle2 className="size-8 text-slate-300" aria-hidden="true" />
+                    <CheckCircle2 aria-hidden="true" className="size-8 text-slate-300" />
                   </div>
                 </div>
               </div>
@@ -52,7 +52,7 @@ export function TimelineIllustration() {
                 <div className="flex justify-between">
                   <p className="text-foreground text-sm font-bold">Nakładanie bejcy (W trakcie)</p>
                   <div className="text-primary">
-                    <Settings2 className="size-4" aria-hidden="true" />
+                    <Settings2 aria-hidden="true" className="size-4" />
                   </div>
                 </div>
                 <p className="text-muted-foreground mt-1 text-xs">Status: Klient oczekuje na zdjęcia</p>

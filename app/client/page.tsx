@@ -1,8 +1,3 @@
-import * as React from "react";
-
-import { InfoIcon } from "lucide-react";
-import { type Metadata } from "next";
-
 import { auth } from "@clerk/nextjs/server";
 import { getLogger } from "@logtape/logtape";
 import {
@@ -12,7 +7,10 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator
 } from "@szum-tech/design-system";
+import { InfoIcon } from "lucide-react";
+import type { Metadata } from "next";
 import { redirect } from "next/navigation";
+import * as React from "react";
 import { ClientProjectCard, ClientProjectsEmptyState, ClientProjectsNav } from "~/features/crm/components";
 import { getClientProjects } from "~/features/projects/server/services/projects.service";
 import { ProjectStatus } from "~/features/projects/types/project";
@@ -31,13 +29,13 @@ async function loadData() {
       redirect("/sign-in");
     }
 
-    const [projErr, projects] = await getClientProjects({ userId, statuses: [ProjectStatus.ACTIVE] });
+    const [projErr, projects] = await getClientProjects({ statuses: [ProjectStatus.ACTIVE], userId });
     if (projErr) {
-      log.error("Failed to load active projects", { userId, errorCode: projErr.code });
+      log.error("Failed to load active projects", { errorCode: projErr.code, userId });
       throw projErr;
     }
 
-    log.info("Successfully loaded active projects", { userId, projectCount: projects.length });
+    log.info("Successfully loaded active projects", { projectCount: projects.length, userId });
     return { projects };
   });
 }
@@ -77,7 +75,7 @@ export default async function ClientPortalPage() {
       </div>
 
       <div className="border-border flex items-start gap-3 border-t pt-6">
-        <InfoIcon className="text-muted-foreground mt-0.5 size-4 shrink-0" aria-hidden="true" />
+        <InfoIcon aria-hidden="true" className="text-muted-foreground mt-0.5 size-4 shrink-0" />
         <p className="text-body-sm text-muted-foreground">
           Nowe projekty mogą być inicjowane wyłącznie przez wykonawców. Skontaktuj się bezpośrednio ze swoim fachowcem,
           aby założyć nową realizację w systemie CraftFlow.

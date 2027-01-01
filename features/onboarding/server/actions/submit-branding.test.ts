@@ -1,6 +1,6 @@
 const mocks = vi.hoisted(() => ({
-  redirect: vi.fn(),
   getOnboardingPlanConfig: vi.fn(),
+  redirect: vi.fn(),
   updateStepData: vi.fn()
 }));
 
@@ -11,6 +11,7 @@ vi.mock("~/features/onboarding/server/services/step-service", () => ({
 vi.mock("~/features/onboarding/server/db", () => ({
   updateStepData: mocks.updateStepData
 }));
+
 import { submitBrandingAction } from "~/features/onboarding/server/actions/submit-branding";
 import { brandingFormBuilder, onboardingStateBuilder } from "~/features/onboarding/test/builders";
 
@@ -31,7 +32,7 @@ describe("submitBrandingAction", () => {
 
     const result = await submitBrandingAction(brandingData, mockState);
 
-    expect(result).toEqual({ success: false, error: "Nie znaleziono aktywnego planu" });
+    expect(result).toEqual({ error: "Nie znaleziono aktywnego planu", success: false });
     expect(mocks.updateStepData).not.toHaveBeenCalled();
   });
 
@@ -40,7 +41,7 @@ describe("submitBrandingAction", () => {
 
     const result = await submitBrandingAction(brandingData, mockState);
 
-    expect(result).toEqual({ success: false, error: "Nie udało się zapisać danych brandingu" });
+    expect(result).toEqual({ error: "Nie udało się zapisać danych brandingu", success: false });
   });
 
   test("redirects to next step on success", async () => {

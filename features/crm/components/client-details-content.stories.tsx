@@ -1,29 +1,27 @@
 import { expect, fn, waitFor } from "storybook/test";
-import { type Client } from "~/features/crm/types/client";
+import preview from "~/.storybook/preview";
 import { clientBuilder } from "~/features/crm/test/builders";
-import { type ActionResponse } from "~/lib/action-types";
-
+import type { Client } from "~/features/crm/types/client";
+import type { ActionResponse } from "~/lib/action-types";
 import { ClientDetailsContent } from "./client-details-content";
 
-import preview from "~/.storybook/preview";
-
 const meta = preview.meta({
-  title: "Features/CRM/Client Details Content",
-  component: ClientDetailsContent,
-  parameters: {
-    layout: "padded"
-  },
   args: {
     client: clientBuilder.one(),
     onUpdateAction: fn(
       async () =>
         ({
-          success: true,
           data: clientBuilder.one(),
-          message: "Dane klienta zostały zaktualizowane"
+          message: "Dane klienta zostały zaktualizowane",
+          success: true
         }) as unknown as ActionResponse<Client>
     )
-  }
+  },
+  component: ClientDetailsContent,
+  parameters: {
+    layout: "padded"
+  },
+  title: "Features/CRM/Client Details Content"
 });
 
 export const GuestClient = meta.story({});

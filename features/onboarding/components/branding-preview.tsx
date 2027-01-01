@@ -1,10 +1,9 @@
 "use client";
 
-import React from "react";
+import { Avatar, AvatarFallback, AvatarImage, Button } from "@szum-tech/design-system";
 
 import { BarChart3Icon, HomeIcon, LayoutDashboardIcon, SettingsIcon, UsersIcon } from "lucide-react";
-
-import { Avatar, AvatarFallback, AvatarImage, Button } from "@szum-tech/design-system";
+import type React from "react";
 import { PhoneMockup } from "~/features/onboarding/components/phone-mockup";
 
 type BrandingPreviewProps = {
@@ -19,7 +18,7 @@ export function BrandingPreview({ brandColor, logoUrl }: BrandingPreviewProps) {
         {/* Header */}
         <div className="bg-primary flex items-center gap-2 px-4 pt-8 pb-2">
           <Avatar>
-            <AvatarImage src={logoUrl || undefined} alt="Logo" />
+            <AvatarImage alt="Logo" src={logoUrl || undefined} />
             <AvatarFallback>CF</AvatarFallback>
           </Avatar>
           <span className="text-primary-foreground text-sm font-semibold">Craft Flow</span>
@@ -49,7 +48,7 @@ export function BrandingPreview({ brandColor, logoUrl }: BrandingPreviewProps) {
 
         {/* Bottom tab bar */}
         <div className="flex items-center justify-around border-t border-gray-100 px-2 py-2 dark:border-gray-700">
-          <TabIcon icon={<HomeIcon className="size-5" />} active brandColor={brandColor} />
+          <TabIcon active brandColor={brandColor} icon={<HomeIcon className="size-5" />} />
           <TabIcon icon={<LayoutDashboardIcon className="size-5" />} />
           <TabIcon icon={<UsersIcon className="size-5" />} />
           <TabIcon icon={<SettingsIcon className="size-5" />} />

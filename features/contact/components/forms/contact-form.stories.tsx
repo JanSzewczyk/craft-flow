@@ -1,20 +1,18 @@
 import { expect, fn, screen, waitFor } from "storybook/test";
-
+import preview from "~/.storybook/preview";
 import { ContactForm } from "./contact-form";
 
-import preview from "~/.storybook/preview";
-
 const meta = preview.meta({
-  title: "Contact/Forms/Contact Form",
   component: ContactForm,
   parameters: {
     layout: "padded"
-  }
+  },
+  title: "Contact/Forms/Contact Form"
 });
 
 export const EmptyForm = meta.story({
   args: {
-    onSubmitAction: fn(async () => ({ success: true as const, data: null }))
+    onSubmitAction: fn(async () => ({ data: null, success: true as const }))
   }
 });
 
@@ -79,8 +77,8 @@ EmptyForm.test(
 export const SubmitErrorForm = meta.story({
   args: {
     onSubmitAction: fn(async () => ({
-      success: false as const,
-      error: "Nie udało się wysłać wiadomości. Spróbuj ponownie."
+      error: "Nie udało się wysłać wiadomości. Spróbuj ponownie.",
+      success: false as const
     }))
   }
 });

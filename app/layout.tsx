@@ -1,10 +1,8 @@
-import * as React from "react";
-
-import { type Metadata } from "next";
-
 import { ClerkProvider } from "@clerk/nextjs";
 import { Toaster } from "@szum-tech/design-system";
+import type { Metadata } from "next";
 import { cookies } from "next/headers";
+import * as React from "react";
 import { CookieBanner } from "~/components/cookie-banner";
 import { ThemeProvider } from "~/components/providers/theme-provider";
 import { ToastHandler } from "~/lib/toast/components/toast-handler";
@@ -12,10 +10,10 @@ import { ToastHandler } from "~/lib/toast/components/toast-handler";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: { default: "CraftFlow", template: "%s | CraftFlow" },
   description:
     "CraftFlow – portal dla rzemieślników. Daj klientom dostęp do statusu projektu w czasie rzeczywistym. Koniec z telefonami.",
-  metadataBase: new URL(process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : "http://localhost:3000")
+  metadataBase: new URL(process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : "http://localhost:3000"),
+  title: { default: "CraftFlow", template: "%s | CraftFlow" }
 };
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
@@ -27,7 +25,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
     <ClerkProvider>
       <html lang="pl" suppressHydrationWarning>
         <body>
-          <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
+          <ThemeProvider attribute="class" defaultTheme="system" disableTransitionOnChange enableSystem>
             {children}
             <Toaster />
             <ToastHandler />

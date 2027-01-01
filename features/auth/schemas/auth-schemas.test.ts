@@ -1,7 +1,10 @@
-import { emailVerificationSchema } from "~/features/auth";
-import { forgotPasswordSchema, forgotPasswordVerifySchema } from "~/features/auth";
+import {
+  emailVerificationSchema,
+  forgotPasswordSchema,
+  forgotPasswordVerifySchema,
+  signUpSchema
+} from "~/features/auth";
 import { signInSchema } from "./sign-in-schema";
-import { signUpSchema } from "~/features/auth";
 
 // ─── signInSchema ─────────────────────────────────────────────────────────────
 
@@ -50,11 +53,11 @@ describe("signInSchema", () => {
 
 describe("signUpSchema", () => {
   const VALID = {
+    confirmPassword: "haslo12345",
+    email: "jan@example.com",
     firstName: "Jan",
     lastName: "Kowalski",
-    email: "jan@example.com",
-    password: "haslo12345",
-    confirmPassword: "haslo12345"
+    password: "haslo12345"
   };
 
   test("accepts a fully valid object", () => {
@@ -101,13 +104,13 @@ describe("signUpSchema", () => {
 
   describe("password", () => {
     test("accepts exactly 8 characters (min boundary)", () => {
-      expect(signUpSchema.safeParse({ ...VALID, password: "12345678", confirmPassword: "12345678" }).success).toBe(
+      expect(signUpSchema.safeParse({ ...VALID, confirmPassword: "12345678", password: "12345678" }).success).toBe(
         true
       );
     });
 
     test("rejects password shorter than 8 characters", () => {
-      const result = signUpSchema.safeParse({ ...VALID, password: "1234567", confirmPassword: "1234567" });
+      const result = signUpSchema.safeParse({ ...VALID, confirmPassword: "1234567", password: "1234567" });
       expect(result.success).toBe(false);
       if (!result.success) {
         expect(result.error.issues[0]?.message).toBe("Hasło musi mieć co najmniej 8 znaków");
@@ -127,7 +130,7 @@ describe("signUpSchema", () => {
 
   describe("password cross-field validation", () => {
     test("rejects when password and confirmPassword do not match", () => {
-      const result = signUpSchema.safeParse({ ...VALID, password: "haslo12345", confirmPassword: "innehashlo" });
+      const result = signUpSchema.safeParse({ ...VALID, confirmPassword: "innehashlo", password: "haslo12345" });
       expect(result.success).toBe(false);
       if (!result.success) {
         const confirmError = result.error.issues.find((i) => i.path.includes("confirmPassword"));
@@ -136,7 +139,7 @@ describe("signUpSchema", () => {
     });
 
     test("accepts when password and confirmPassword match", () => {
-      expect(signUpSchema.safeParse({ ...VALID, password: "haslo12345", confirmPassword: "haslo12345" }).success).toBe(
+      expect(signUpSchema.safeParse({ ...VALID, confirmPassword: "haslo12345", password: "haslo12345" }).success).toBe(
         true
       );
     });
@@ -169,8 +172,8 @@ describe("forgotPasswordSchema", () => {
 describe("forgotPasswordVerifySchema", () => {
   const VALID = {
     code: "123456",
-    password: "nowehaslo123",
-    confirmPassword: "nowehaslo123"
+    confirmPassword: "nowehaslo123",
+    password: "nowehaslo123"
   };
 
   test("accepts a fully valid object", () => {
@@ -210,15 +213,15 @@ describe("forgotPasswordVerifySchema", () => {
   describe("password", () => {
     test("accepts exactly 8 characters (min boundary)", () => {
       expect(
-        forgotPasswordVerifySchema.safeParse({ ...VALID, password: "12345678", confirmPassword: "12345678" }).success
+        forgotPasswordVerifySchema.safeParse({ ...VALID, confirmPassword: "12345678", password: "12345678" }).success
       ).toBe(true);
     });
 
     test("rejects password shorter than 8 characters", () => {
       const result = forgotPasswordVerifySchema.safeParse({
         ...VALID,
-        password: "1234567",
-        confirmPassword: "1234567"
+        confirmPassword: "1234567",
+        password: "1234567"
       });
       expect(result.success).toBe(false);
       if (!result.success) {
@@ -231,8 +234,8 @@ describe("forgotPasswordVerifySchema", () => {
     test("rejects when passwords do not match", () => {
       const result = forgotPasswordVerifySchema.safeParse({
         ...VALID,
-        password: "nowehaslo123",
-        confirmPassword: "innehashlo"
+        confirmPassword: "innehashlo",
+        password: "nowehaslo123"
       });
       expect(result.success).toBe(false);
       if (!result.success) {
@@ -245,8 +248,8 @@ describe("forgotPasswordVerifySchema", () => {
       expect(
         forgotPasswordVerifySchema.safeParse({
           ...VALID,
-          password: "nowehaslo123",
-          confirmPassword: "nowehaslo123"
+          confirmPassword: "nowehaslo123",
+          password: "nowehaslo123"
         }).success
       ).toBe(true);
     });

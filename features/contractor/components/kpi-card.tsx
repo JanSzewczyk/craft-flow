@@ -1,6 +1,5 @@
-import { type LucideIcon } from "lucide-react";
-
 import { Card, CardContent, CardHeader, CardTitle } from "@szum-tech/design-system";
+import type { LucideIcon } from "lucide-react";
 
 type KpiCardProps = {
   title: string;
@@ -18,7 +17,7 @@ export function KpiCard({ title, value, icon: Icon, variant = "default" }: KpiCa
             variant === "warning" ? "bg-error/10 text-error" : "bg-primary/10 text-primary"
           }`}
         >
-          <Icon className="size-6" aria-hidden="true" />
+          <Icon aria-hidden="true" className="size-6" />
         </div>
         <CardTitle>{title}</CardTitle>
       </CardHeader>

@@ -1,4 +1,4 @@
-import { type Metadata } from "next";
+import type { Metadata } from "next";
 
 import {
   BottomCtaSection,
@@ -8,14 +8,14 @@ import {
 } from "~/features/marketing/components";
 
 export const metadata: Metadata = {
-  title: "Strona główna",
   description:
     "CraftFlow – koniec z telefonami od klientów. Portal dla rzemieślników, który pokazuje klientom postęp projektu w czasie rzeczywistym.",
   openGraph: {
-    title: "CraftFlow – Portal dla rzemieślników",
     description: "Daj klientom link, nie numer telefonu. Pierwsze 14 dni za darmo.",
+    title: "CraftFlow – Portal dla rzemieślników",
     type: "website"
-  }
+  },
+  title: "Strona główna"
 };
 
 export default function HomePage() {
@@ -25,15 +25,15 @@ export default function HomePage() {
       <WhyCraftFlowSection />
       <TestimonialsSection />
       <BottomCtaSection
-        heading="Gotowy na rewolucję w swoim warsztacie?"
-        subheading="Zacznij korzystać z CraftFlow już dzisiaj. Pierwsze 14 dni za darmo."
-        ctaLabel="Załóż darmowe konto"
         ctaHref="/pricing"
-        secondaryCtaLabel="Skontaktuj się z nami"
+        ctaLabel="Załóż darmowe konto"
+        heading="Gotowy na rewolucję w swoim warsztacie?"
         secondaryCtaHref="/contact"
-        urgencyMessage="Tylko 10 miejsc w tym miesiącu"
+        secondaryCtaLabel="Skontaktuj się z nami"
         socialProofCount="500+"
         socialProofLabel="warsztatów już korzysta"
+        subheading="Zacznij korzystać z CraftFlow już dzisiaj. Pierwsze 14 dni za darmo."
+        urgencyMessage="Tylko 10 miejsc w tym miesiącu"
       />
     </>
   );

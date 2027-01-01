@@ -1,25 +1,23 @@
 import { expect, fn } from "storybook/test";
-import { type Project } from "~/features/projects/server/db/schema";
+import preview from "~/.storybook/preview";
+import type { Project } from "~/features/projects/server/db/schema";
 import { projectBuilder } from "~/features/projects/test/builders";
-
 import { ProjectTimeline } from "./project-timeline";
 
-import preview from "~/.storybook/preview";
-
 const meta = preview.meta({
-  title: "Features/Projects/Project Timeline",
-  component: ProjectTimeline,
   args: {
-    onUpdateStepAction: fn().mockResolvedValue({ success: true, data: undefined })
+    onUpdateStepAction: fn().mockResolvedValue({ data: undefined, success: true })
   },
-  parameters: { layout: "padded" },
+  component: ProjectTimeline,
   decorators: [
     (Story) => (
       <div className="max-w-xl">
         <Story />
       </div>
     )
-  ]
+  ],
+  parameters: { layout: "padded" },
+  title: "Features/Projects/Project Timeline"
 });
 
 export const EmptyTimeline = meta.story({

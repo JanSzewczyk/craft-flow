@@ -1,19 +1,17 @@
 import { expect } from "storybook/test";
-
+import preview from "~/.storybook/preview";
 import { PrivacyPartnerItem } from "./privacy-partner-item";
 
-import preview from "~/.storybook/preview";
-
 const meta = preview.meta({
-  title: "Marketing/Legal/Privacy Partner Item",
-  component: PrivacyPartnerItem,
   args: {
-    name: "Clerk",
-    category: "Autentykacja"
+    category: "Autentykacja",
+    name: "Clerk"
   },
+  component: PrivacyPartnerItem,
   parameters: {
     layout: "padded"
-  }
+  },
+  title: "Marketing/Legal/Privacy Partner Item"
 });
 
 export const PrivacyPartnerItemStory = meta.story({ name: "Privacy Partner Item" });

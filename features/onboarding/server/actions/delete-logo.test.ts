@@ -10,6 +10,7 @@ vi.mock("~/lib/supabase/storage", () => ({
   deleteFile: mocks.deleteFile,
   getPathFromPublicUrl: mocks.getPathFromPublicUrl
 }));
+
 import { deleteLogo } from "~/features/onboarding/server/actions/delete-logo";
 
 // ─── Fixtures ─────────────────────────────────────────────────────────────────
@@ -22,17 +23,17 @@ const FILE_PATH = "user-123/logo.png";
 describe("deleteLogo", () => {
   beforeEach(() => {
     vi.resetAllMocks();
-    mocks.auth.mockResolvedValue({ userId: "user-123", isAuthenticated: true });
+    mocks.auth.mockResolvedValue({ isAuthenticated: true, userId: "user-123" });
     mocks.getPathFromPublicUrl.mockReturnValue(FILE_PATH);
     mocks.deleteFile.mockResolvedValue([null, undefined]);
   });
 
   test("returns error when unauthenticated", async () => {
-    mocks.auth.mockResolvedValue({ userId: null, isAuthenticated: false });
+    mocks.auth.mockResolvedValue({ isAuthenticated: false, userId: null });
 
     const result = await deleteLogo(LOGO_URL);
 
-    expect(result).toEqual({ success: false, error: "Nie jesteś zalogowany" });
+    expect(result).toEqual({ error: "Nie jesteś zalogowany", success: false });
     expect(mocks.deleteFile).not.toHaveBeenCalled();
   });
 
@@ -41,7 +42,7 @@ describe("deleteLogo", () => {
 
     const result = await deleteLogo("not-a-valid-url");
 
-    expect(result).toEqual({ success: false, error: "Nieprawidłowy URL logo" });
+    expect(result).toEqual({ error: "Nieprawidłowy URL logo", success: false });
     expect(mocks.deleteFile).not.toHaveBeenCalled();
   });
 
@@ -50,13 +51,13 @@ describe("deleteLogo", () => {
 
     const result = await deleteLogo(LOGO_URL);
 
-    expect(result).toEqual({ success: false, error: "Nie udało się usunąć logo" });
+    expect(result).toEqual({ error: "Nie udało się usunąć logo", success: false });
   });
 
   test("returns success on happy path", async () => {
     const result = await deleteLogo(LOGO_URL);
 
-    expect(result).toEqual({ success: true, data: undefined });
+    expect(result).toEqual({ data: undefined, success: true });
   });
 
   test("calls getPathFromPublicUrl with the given URL and 'logos' bucket", async () => {

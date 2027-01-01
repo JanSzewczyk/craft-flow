@@ -1,6 +1,5 @@
-import * as React from "react";
-
 import { Header } from "@szum-tech/design-system";
+import * as React from "react";
 import { ThemeToggle } from "~/components/ui/theme-toggle";
 import { BrandLogo } from "~/features/marketing/components/brand-logo";
 

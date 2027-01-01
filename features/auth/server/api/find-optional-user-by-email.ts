@@ -2,7 +2,7 @@ import "server-only";
 
 import { clerkClient } from "@clerk/nextjs/server";
 import { getLogger } from "@logtape/logtape";
-import { categorizeClerkError, type ClerkServiceResult } from "~/lib/clerk/errors";
+import { type ClerkServiceResult, categorizeClerkError } from "~/lib/clerk/errors";
 
 const log = getLogger(["app", "auth", "api"]);
 

@@ -1,14 +1,12 @@
 import { expect } from "storybook/test";
+import preview from "~/.storybook/preview";
 import { projectListItemBuilder } from "~/features/projects/test/builders";
-
 import { ProjectsTable } from "./projects-table";
 
-import preview from "~/.storybook/preview";
-
 const meta = preview.meta({
-  title: "Features/Projects/Projects Table",
   component: ProjectsTable,
-  parameters: { layout: "padded" }
+  parameters: { layout: "padded" },
+  title: "Features/Projects/Projects Table"
 });
 
 export const EmptyTable = meta.story({

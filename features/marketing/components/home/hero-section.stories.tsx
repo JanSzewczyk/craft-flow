@@ -1,16 +1,14 @@
 import { expect } from "storybook/test";
-
+import preview from "~/.storybook/preview";
 import { HeroSection } from "./hero-section";
 
-import preview from "~/.storybook/preview";
-
 const meta = preview.meta({
-  title: "Marketing/Home/Hero Section",
   component: HeroSection,
-  tags: ["autodocs"],
   parameters: {
     layout: "fullscreen"
-  }
+  },
+  tags: ["autodocs"],
+  title: "Marketing/Home/Hero Section"
 });
 
 export const HeroSectionStory = meta.story({ name: "Hero Section" });

@@ -1,6 +1,5 @@
-import { FolderOpenIcon, HistoryIcon } from "lucide-react";
-
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@szum-tech/design-system";
+import { FolderOpenIcon, HistoryIcon } from "lucide-react";
 
 type ClientProjectsEmptyStateProps = {
   context: "active" | "history";

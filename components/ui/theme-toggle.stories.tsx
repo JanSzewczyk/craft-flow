@@ -1,11 +1,8 @@
-import { expect, waitFor, screen } from "storybook/test";
-
+import { expect, screen, waitFor } from "storybook/test";
+import preview from "~/.storybook/preview";
 import { ThemeToggle } from "./theme-toggle";
 
-import preview from "~/.storybook/preview";
-
 const meta = preview.meta({
-  title: "Components/UI/Theme Toggle",
   component: ThemeToggle,
   decorators: [
     (Story) => (
@@ -16,7 +13,8 @@ const meta = preview.meta({
   ],
   parameters: {
     layout: "centered"
-  }
+  },
+  title: "Components/UI/Theme Toggle"
 });
 
 /**
@@ -93,7 +91,6 @@ Default.test("Button Has Correct Role", async ({ canvas, step }) => {
  * Note: The actual theme depends on Storybook's dark mode setting.
  */
 export const InitialState = meta.story({
-  tags: ["test-only"],
   play: async ({ canvas, step }) => {
     await step("Verify button is visible and enabled", async () => {
       const button = canvas.getByRole("button");
@@ -113,7 +110,8 @@ export const InitialState = meta.story({
       await expect(ariaLabel).toMatch(/Current: (System|Light|Dark) theme/);
       await expect(ariaLabel).toMatch(/Click to switch to (System|Light|Dark) theme/);
     });
-  }
+  },
+  tags: ["test-only"]
 });
 
 /**
@@ -121,7 +119,6 @@ export const InitialState = meta.story({
  * Verifies complete cycle: initial -> second -> third -> initial
  */
 export const FullThemeCycle = meta.story({
-  tags: ["test-only"],
   play: async ({ canvas, step, userEvent }) => {
     const button = canvas.getByRole("button");
     const themesVisited: string[] = [];
@@ -169,7 +166,8 @@ export const FullThemeCycle = meta.story({
       await expect(themesVisited).toContain("Light");
       await expect(themesVisited).toContain("Dark");
     });
-  }
+  },
+  tags: ["test-only"]
 });
 
 /**
@@ -177,7 +175,6 @@ export const FullThemeCycle = meta.story({
  * Verifies Enter key press cycles through themes.
  */
 export const KeyboardAccessibilityEnter = meta.story({
-  tags: ["test-only"],
   play: async ({ canvas, step, userEvent }) => {
     const button = canvas.getByRole("button");
 
@@ -211,7 +208,8 @@ export const KeyboardAccessibilityEnter = meta.story({
         await expect(newTheme).not.toBe(secondTheme);
       });
     });
-  }
+  },
+  tags: ["test-only"]
 });
 
 /**
@@ -219,7 +217,6 @@ export const KeyboardAccessibilityEnter = meta.story({
  * Verifies Space key press cycles through themes.
  */
 export const KeyboardAccessibilitySpace = meta.story({
-  tags: ["test-only"],
   play: async ({ canvas, step, userEvent }) => {
     const button = canvas.getByRole("button");
 
@@ -253,7 +250,8 @@ export const KeyboardAccessibilitySpace = meta.story({
         await expect(newTheme).not.toBe(secondTheme);
       });
     });
-  }
+  },
+  tags: ["test-only"]
 });
 
 /**
@@ -261,7 +259,6 @@ export const KeyboardAccessibilitySpace = meta.story({
  * Verifies tooltip appears when hovering over the button.
  */
 export const TooltipDisplayOnHover = meta.story({
-  tags: ["test-only"],
   play: async ({ canvas, step, userEvent }) => {
     const button = canvas.getByRole("button");
 
@@ -288,7 +285,8 @@ export const TooltipDisplayOnHover = meta.story({
         }
       });
     });
-  }
+  },
+  tags: ["test-only"]
 });
 
 /**
@@ -296,7 +294,6 @@ export const TooltipDisplayOnHover = meta.story({
  * Verifies tooltip content is consistent with button state.
  */
 export const TooltipShowsThemeName = meta.story({
-  tags: ["test-only"],
   play: async ({ canvas, step, userEvent }) => {
     const button = canvas.getByRole("button");
 
@@ -345,7 +342,8 @@ export const TooltipShowsThemeName = meta.story({
         await expect(tooltip).toHaveTextContent(`${currentTheme} theme`);
       });
     });
-  }
+  },
+  tags: ["test-only"]
 });
 
 /**
@@ -353,7 +351,6 @@ export const TooltipShowsThemeName = meta.story({
  * Verifies aria-label includes current theme and next theme information.
  */
 export const AccessibleAriaLabels = meta.story({
-  tags: ["test-only"],
   play: async ({ canvas, step, userEvent }) => {
     const button = canvas.getByRole("button");
 
@@ -396,7 +393,8 @@ export const AccessibleAriaLabels = meta.story({
         await expect(afterClick.current).toBe(beforeClick.next);
       });
     });
-  }
+  },
+  tags: ["test-only"]
 });
 
 /**
@@ -404,7 +402,6 @@ export const AccessibleAriaLabels = meta.story({
  * Verifies visual feedback updates with theme state.
  */
 export const IconChangesWithTheme = meta.story({
-  tags: ["test-only"],
   play: async ({ canvas, step, userEvent }) => {
     const button = canvas.getByRole("button");
 
@@ -424,5 +421,6 @@ export const IconChangesWithTheme = meta.story({
         await expect(newIcon).not.toBe(initialIcon);
       });
     });
-  }
+  },
+  tags: ["test-only"]
 });

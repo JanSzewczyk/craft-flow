@@ -1,29 +1,29 @@
 import { projectSchema } from "./project-schema";
 
 const VALID_CLIENT_EXISTING = {
-  mode: "existing" as const,
-  clientId: "client-uuid-123"
+  clientId: "client-uuid-123",
+  mode: "existing" as const
 };
 
 const VALID_CLIENT_NEW = {
+  email: "jan@example.com",
   mode: "new" as const,
   name: "Jan Kowalski",
-  email: "jan@example.com",
   phone: null
 };
 
 const VALID_PROJECT_EXISTING_CLIENT = {
-  name: "Projekt remontowy",
+  client: VALID_CLIENT_EXISTING,
   description: null,
-  templateId: "template-uuid-123",
-  client: VALID_CLIENT_EXISTING
+  name: "Projekt remontowy",
+  templateId: "template-uuid-123"
 };
 
 const VALID_PROJECT_NEW_CLIENT = {
-  name: "Projekt remontowy",
+  client: VALID_CLIENT_NEW,
   description: null,
-  templateId: "template-uuid-123",
-  client: VALID_CLIENT_NEW
+  name: "Projekt remontowy",
+  templateId: "template-uuid-123"
 };
 
 describe("projectSchema", () => {
@@ -106,7 +106,7 @@ describe("projectSchema", () => {
         expect(
           projectSchema.safeParse({
             ...VALID_PROJECT_EXISTING_CLIENT,
-            client: { mode: "existing", clientId: "valid-id" }
+            client: { clientId: "valid-id", mode: "existing" }
           }).success
         ).toBe(true);
       });
@@ -114,7 +114,7 @@ describe("projectSchema", () => {
       test("rejects existing client with empty clientId", () => {
         const result = projectSchema.safeParse({
           ...VALID_PROJECT_EXISTING_CLIENT,
-          client: { mode: "existing", clientId: "" }
+          client: { clientId: "", mode: "existing" }
         });
         expect(result.success).toBe(false);
         if (!result.success) {

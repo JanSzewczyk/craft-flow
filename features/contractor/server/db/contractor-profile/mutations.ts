@@ -1,10 +1,9 @@
-import { eq } from "drizzle-orm";
-
 import { getLogger } from "@logtape/logtape";
-import { db, type DbClient } from "~/lib/supabase/db";
+import { eq } from "drizzle-orm";
+import { type DbClient, db } from "~/lib/supabase/db";
 import { categorizeSupabaseError, SupabaseServiceError, type SupabaseServiceResult } from "~/lib/supabase/errors";
 
-import { contractorProfile, type ContractorProfileRow } from "./schema";
+import { type ContractorProfileRow, contractorProfile } from "./schema";
 
 const log = getLogger(["app", "contractor", "db"]);
 const RESOURCE_NAME = "ContractorProfile";
@@ -26,8 +25,8 @@ export async function upsertContractorProfile({
       .insert(contractorProfile)
       .values({ id: contractorId, ...data, updatedAt: new Date() })
       .onConflictDoUpdate({
-        target: contractorProfile.id,
-        set: { ...data, updatedAt: new Date() }
+        set: { ...data, updatedAt: new Date() },
+        target: contractorProfile.id
       })
       .returning();
 

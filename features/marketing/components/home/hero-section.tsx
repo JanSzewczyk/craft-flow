@@ -1,9 +1,8 @@
-import React from "react";
+import { Avatar, AvatarFallback, Badge, Button, Card, Separator } from "@szum-tech/design-system";
 
 import { ArrowRight, Menu, Smartphone, Zap } from "lucide-react";
-
-import { Avatar, AvatarFallback, Badge, Button, Card, Separator } from "@szum-tech/design-system";
 import Link from "next/link";
+import React from "react";
 
 export function HeroSection() {
   return (
@@ -30,7 +29,7 @@ export function HeroSection() {
               <Button asChild size="lg">
                 <Link href="/pricing">Rozpocznij 14-dniowy okres próbny</Link>
               </Button>
-              <Button asChild variant="outline" size="lg" className="gap-2">
+              <Button asChild className="gap-2" size="lg" variant="outline">
                 <Link href="/features">
                   Zobacz jak to działa
                   <ArrowRight className="h-4 w-4" />
@@ -84,7 +83,7 @@ export function HeroSection() {
                   </div>
 
                   <div className="flex items-center gap-2">
-                    <Badge variant="primary" className="text-body-xs">
+                    <Badge className="text-body-xs" variant="primary">
                       W TRAKCIE
                     </Badge>
                   </div>

@@ -1,11 +1,8 @@
 import { expect } from "storybook/test";
-
+import preview from "~/.storybook/preview";
 import { SearchInput } from "./search-input";
 
-import preview from "~/.storybook/preview";
-
 const meta = preview.meta({
-  title: "Components/UI/Search Input",
   component: SearchInput,
   parameters: {
     layout: "centered",
@@ -14,7 +11,8 @@ const meta = preview.meta({
         pathname: "/app/projects"
       }
     }
-  }
+  },
+  title: "Components/UI/Search Input"
 });
 
 export const Empty = meta.story({

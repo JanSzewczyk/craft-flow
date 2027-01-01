@@ -1,9 +1,8 @@
-import { FolderOpenIcon } from "lucide-react";
-import { type Metadata } from "next";
-
 import { auth } from "@clerk/nextjs/server";
 import { getLogger } from "@logtape/logtape";
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@szum-tech/design-system";
+import { FolderOpenIcon } from "lucide-react";
+import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { getContractorProject } from "~/features/projects/server/services/projects.service";
 import { withRequestContext } from "~/lib/request-context";
@@ -24,11 +23,11 @@ async function loadData({ projectId }: { projectId: string }) {
 
     const [error] = await getContractorProject({ contractorId: userId, projectId });
     if (error) {
-      log.error("Failed to load project files page", { userId, projectId, errorCode: error.code });
+      log.error("Failed to load project files page", { errorCode: error.code, projectId, userId });
       notFound();
     }
 
-    log.info("Successfully loaded project files page", { userId, projectId });
+    log.info("Successfully loaded project files page", { projectId, userId });
   });
 }
 

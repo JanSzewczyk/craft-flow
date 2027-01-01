@@ -1,9 +1,8 @@
-import { BuildingIcon, CalendarIcon } from "lucide-react";
-
 import { Button, Card, CardContent, Separator } from "@szum-tech/design-system";
+import { BuildingIcon, CalendarIcon } from "lucide-react";
 import Link from "next/link";
 import { ProjectProgressBar, ProjectStatusBadge } from "~/features/projects/components";
-import { ProjectStatus, type ClientProjectListItem } from "~/features/projects/types/project";
+import { type ClientProjectListItem, ProjectStatus } from "~/features/projects/types/project";
 import { formatDate } from "~/utils/date";
 
 type ClientProjectCardProps = {
@@ -21,9 +20,9 @@ export function ClientProjectCard({ project }: ClientProjectCardProps) {
   const accentClass = STATUS_ACCENT[project.status] ?? "border-l-border";
 
   const dateInfo = project.completedAt
-    ? { label: "Zakończono", date: project.completedAt }
+    ? { date: project.completedAt, label: "Zakończono" }
     : project.startedAt
-      ? { label: "Rozpoczęto", date: project.startedAt }
+      ? { date: project.startedAt, label: "Rozpoczęto" }
       : null;
 
   return (
@@ -37,24 +36,24 @@ export function ClientProjectCard({ project }: ClientProjectCardProps) {
         </div>
 
         <div className="flex items-center gap-1.5">
-          <BuildingIcon className="text-muted-foreground size-3.5 shrink-0" aria-hidden="true" />
+          <BuildingIcon aria-hidden="true" className="text-muted-foreground size-3.5 shrink-0" />
           <span className="text-body-sm truncate">{project.contractorCompanyName}</span>
         </div>
 
         <Separator />
 
-        <ProjectProgressBar totalSteps={project.totalSteps} completedSteps={project.completedSteps} />
+        <ProjectProgressBar completedSteps={project.completedSteps} totalSteps={project.totalSteps} />
 
         {dateInfo ? (
           <div className="flex items-center gap-1.5">
-            <CalendarIcon className="text-muted-foreground size-3.5 shrink-0" aria-hidden="true" />
+            <CalendarIcon aria-hidden="true" className="text-muted-foreground size-3.5 shrink-0" />
             <span className="text-body-xs text-muted-foreground">
               {dateInfo.label}: <time dateTime={dateInfo.date.toISOString()}>{formatDate(dateInfo.date)}</time>
             </span>
           </div>
         ) : null}
 
-        <Button asChild variant="outline" size="sm" className="mt-auto">
+        <Button asChild className="mt-auto" size="sm" variant="outline">
           <Link href={`/client/projects/${project.id}`}>Szczegóły</Link>
         </Button>
       </CardContent>

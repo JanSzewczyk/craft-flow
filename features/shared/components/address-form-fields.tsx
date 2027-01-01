@@ -1,12 +1,11 @@
 "use client";
 
-import { type UseFormReturn } from "react-hook-form";
-import { type z } from "zod";
-
 import { Field, FieldError, FieldGroup, FieldLabel, Input, Textarea } from "@szum-tech/design-system";
-import {
-  type companyDetailsSchema,
-  type CompanyDetailsFormData
+import type { UseFormReturn } from "react-hook-form";
+import type { z } from "zod";
+import type {
+  CompanyDetailsFormData,
+  companyDetailsSchema
 } from "~/features/contractor/schemas/company-details-schema";
 
 type CompanyDetailsFormInput = z.input<typeof companyDetailsSchema>;
@@ -26,9 +25,9 @@ export function AddressFormFields({ form }: AddressFormFieldsProps) {
             Ulica i numer <span className="text-muted-foreground">(opcjonalna)</span>
           </FieldLabel>
           <Input
+            aria-invalid={!!errors?.street}
             id="address-street"
             placeholder="np. ul. Główna 1"
-            aria-invalid={!!errors?.street}
             {...form.register("address.street")}
           />
           <FieldError errors={[errors?.street]} />
@@ -39,9 +38,9 @@ export function AddressFormFields({ form }: AddressFormFieldsProps) {
             Kod pocztowy <span className="text-muted-foreground">(opcjonalny)</span>
           </FieldLabel>
           <Input
+            aria-invalid={!!errors?.postalCode}
             id="address-postalCode"
             placeholder="np. 00-001"
-            aria-invalid={!!errors?.postalCode}
             {...form.register("address.postalCode")}
           />
           <FieldError errors={[errors?.postalCode]} />
@@ -54,9 +53,9 @@ export function AddressFormFields({ form }: AddressFormFieldsProps) {
             Miasto <span className="text-muted-foreground">(opcjonalne)</span>
           </FieldLabel>
           <Input
+            aria-invalid={!!errors?.city}
             id="address-city"
             placeholder="np. Warszawa"
-            aria-invalid={!!errors?.city}
             {...form.register("address.city")}
           />
           <FieldError errors={[errors?.city]} />
@@ -65,9 +64,9 @@ export function AddressFormFields({ form }: AddressFormFieldsProps) {
         <Field data-invalid={!!errors?.country}>
           <FieldLabel htmlFor="address-country">Kraj</FieldLabel>
           <Input
+            aria-invalid={!!errors?.country}
             id="address-country"
             placeholder="np. Polska"
-            aria-invalid={!!errors?.country}
             {...form.register("address.country")}
           />
           <FieldError errors={[errors?.country]} />
@@ -79,9 +78,9 @@ export function AddressFormFields({ form }: AddressFormFieldsProps) {
           Informacje dodatkowe <span className="text-muted-foreground">(opcjonalne)</span>
         </FieldLabel>
         <Textarea
+          aria-invalid={!!errors?.additionalInfo}
           id="address-additionalInfo"
           placeholder="np. piętro 3, biuro 12"
-          aria-invalid={!!errors?.additionalInfo}
           {...form.register("address.additionalInfo", { setValueAs: (val) => val || null })}
         />
         <FieldError errors={[errors?.additionalInfo]} />

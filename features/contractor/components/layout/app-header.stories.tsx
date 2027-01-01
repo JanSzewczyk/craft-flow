@@ -1,9 +1,7 @@
 import { SidebarProvider } from "@szum-tech/design-system";
 import { expect } from "storybook/test";
-
-import { AppHeader } from "./app-header";
-
 import preview from "~/.storybook/preview";
+import { AppHeader } from "./app-header";
 
 /*
  * Test plan:
@@ -13,18 +11,18 @@ import preview from "~/.storybook/preview";
  */
 
 const meta = preview.meta({
-  title: "Features/Contractor/App Header",
   component: AppHeader,
-  parameters: {
-    layout: "fullscreen"
-  },
   decorators: [
     (Story) => (
       <SidebarProvider>
         <Story />
       </SidebarProvider>
     )
-  ]
+  ],
+  parameters: {
+    layout: "fullscreen"
+  },
+  title: "Features/Contractor/App Header"
 });
 
 export const AppHeaderStory = meta.story({

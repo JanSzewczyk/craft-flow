@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { SignUpCard, completeSignUp } from "~/features/auth";
+import { completeSignUp, SignUpCard } from "~/features/auth";
 import { completeClientSignUp } from "~/features/auth/server/actions/complete-client-sign-up";
 
 export default async function SignUpPage({ searchParams }: PageProps<"/sign-up">) {
@@ -16,10 +16,10 @@ export default async function SignUpPage({ searchParams }: PageProps<"/sign-up">
 
     return (
       <SignUpCard
+        defaultEmail={rawEmail}
         onCompleteSignUpAction={completeClientSignUpAction}
         redirectTo="/client"
         variant="client"
-        defaultEmail={rawEmail}
       />
     );
   }

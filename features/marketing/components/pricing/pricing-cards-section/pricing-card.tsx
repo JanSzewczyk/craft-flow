@@ -1,13 +1,11 @@
 "use client";
 
-import * as React from "react";
-
-import { CheckCircle2 } from "lucide-react";
-
 import { Badge, Button, Card } from "@szum-tech/design-system";
 import { cn } from "@szum-tech/design-system/utils";
-import { type Plan } from "~/features/billing/constants";
-import { type RedirectAction } from "~/lib/action-types";
+import { CheckCircle2 } from "lucide-react";
+import * as React from "react";
+import type { Plan } from "~/features/billing/constants";
+import type { RedirectAction } from "~/lib/action-types";
 
 export type PricingCardProps = {
   plan: Plan;
@@ -17,12 +15,12 @@ export type PricingCardProps = {
 export function PricingCard({ plan, onSelectAction }: PricingCardProps) {
   return (
     <Card
-      data-slot="pricing-card"
       className={cn(
         "relative h-full",
         "border transition-all hover:shadow-xl",
         plan.featured ? "border-primary shadow-2xl md:scale-110" : "hover:shadow-lg"
       )}
+      data-slot="pricing-card"
     >
       {plan.featured ? (
         <div className="absolute -top-3 left-1/2 z-10 -translate-x-1/2">
@@ -44,17 +42,17 @@ export function PricingCard({ plan, onSelectAction }: PricingCardProps) {
         {/* CTA Button */}
         <Button
           fullWidth
+          onClick={() => onSelectAction(plan.id)}
           size="lg"
           variant={plan.featured ? "default" : plan.trial ? "outline" : "secondary"}
-          onClick={() => onSelectAction(plan.id)}
         >
           {plan.trial ? `Wyprubuje 14-dniowy trial ${plan.name}` : `Wybieram ${plan.name}`}
         </Button>
 
         {/* Features List */}
-        <ul className="mt-8 grow space-y-4" aria-label={`${plan.name} plan features`}>
+        <ul aria-label={`${plan.name} plan features`} className="mt-8 grow space-y-4">
           {plan.features.map((feature, index) => (
-            <li key={`${plan.id}-feature-${index}`} className="flex items-center gap-3 text-sm">
+            <li className="flex items-center gap-3 text-sm" key={`${plan.id}-feature-${index}`}>
               <CheckCircle2 aria-hidden="true" className="text-success size-5 shrink-0" />
               <span className="text-foreground">{feature}</span>
             </li>

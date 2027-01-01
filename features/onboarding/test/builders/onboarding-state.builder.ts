@@ -1,8 +1,7 @@
-import { build, oneOf, sequence } from "mimicry-js";
-
 import { faker } from "@faker-js/faker";
+import { build, oneOf, sequence } from "mimicry-js";
 import { OnboardingStep } from "~/features/onboarding/constants/onboarding-steps";
-import { type OnboardingState } from "~/features/onboarding/server/db/schema";
+import type { OnboardingState } from "~/features/onboarding/server/db/schema";
 import { templateFormBuilder } from "~/features/templates/test/builders";
 
 import { brandingFormBuilder } from "./branding-form.builder";
@@ -30,30 +29,30 @@ const ONBOARDING_STEPS = Object.values(OnboardingStep);
  */
 export const onboardingStateBuilder = build<OnboardingState>({
   fields: {
-    contractorId: sequence((n) => `user-${n}`),
-    currentStep: oneOf(...ONBOARDING_STEPS),
-    companyDetails: null,
     branding: null,
-    templateConfig: null,
-    emailConfig: null,
+    companyDetails: null,
     completed: false,
     completedAt: null,
-    updatedAt: () => faker.date.recent(),
-    createdAt: () => faker.date.past()
+    contractorId: sequence((n) => `user-${n}`),
+    createdAt: () => faker.date.past(),
+    currentStep: oneOf(...ONBOARDING_STEPS),
+    emailConfig: null,
+    templateConfig: null,
+    updatedAt: () => faker.date.recent()
   },
   traits: {
-    withAllData: {
-      overrides: {
-        companyDetails: () => companyDetailsFormBuilder.one(),
-        branding: () => brandingFormBuilder.one(),
-        templateConfig: () => templateFormBuilder.one(),
-        emailConfig: () => emailFormBuilder.one()
-      }
-    },
     completed: {
       overrides: {
         completed: true,
         completedAt: () => faker.date.recent()
+      }
+    },
+    withAllData: {
+      overrides: {
+        branding: () => brandingFormBuilder.one(),
+        companyDetails: () => companyDetailsFormBuilder.one(),
+        emailConfig: () => emailFormBuilder.one(),
+        templateConfig: () => templateFormBuilder.one()
       }
     }
   }

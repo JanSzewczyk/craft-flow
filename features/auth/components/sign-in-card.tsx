@@ -1,14 +1,13 @@
 "use client";
 
-import * as React from "react";
-
 import { useSignIn } from "@clerk/nextjs";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@szum-tech/design-system";
 import { useRouter } from "next/navigation";
+import * as React from "react";
 import { EmailVerificationForm } from "~/features/auth/components/forms/email-verification-form";
 import { SignInForm } from "~/features/auth/components/forms/sign-in-form";
-import { type EmailVerificationFormData } from "~/features/auth/schemas/email-verification-schema";
-import { type SignInFormData } from "~/features/auth/schemas/sign-in-schema";
+import type { EmailVerificationFormData } from "~/features/auth/schemas/email-verification-schema";
+import type { SignInFormData } from "~/features/auth/schemas/sign-in-schema";
 
 export function SignInCard() {
   const { signIn } = useSignIn();
@@ -63,9 +62,9 @@ export function SignInCard() {
 
   function handleGoogleSignIn() {
     void signIn.sso({
-      strategy: "oauth_google",
+      redirectCallbackUrl: "",
       redirectUrl: "/sso-callback",
-      redirectCallbackUrl: ""
+      strategy: "oauth_google"
     });
   }
 
@@ -118,7 +117,7 @@ export function SignInCard() {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <EmailVerificationForm onVerify={handleVerify} onResend={handleResend} onReset={handleReset} />
+          <EmailVerificationForm onResend={handleResend} onReset={handleReset} onVerify={handleVerify} />
         </CardContent>
       </Card>
     );

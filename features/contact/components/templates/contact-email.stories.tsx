@@ -1,23 +1,21 @@
 import { expect } from "storybook/test";
-
+import preview from "~/.storybook/preview";
 import { ContactEmail } from "./contact-email";
 
-import preview from "~/.storybook/preview";
-
 const meta = preview.meta({
-  title: "Contact/Templates/Contact Email",
-  component: ContactEmail,
   args: {
     data: {
-      name: "Jan Kowalski",
       email: "jan@firma.pl",
-      subject: "demo",
-      message: "Chciałbym umówić się na prezentację systemu CraftFlow dla mojego warsztatu samochodowego."
+      message: "Chciałbym umówić się na prezentację systemu CraftFlow dla mojego warsztatu samochodowego.",
+      name: "Jan Kowalski",
+      subject: "demo"
     }
   },
+  component: ContactEmail,
   parameters: {
     layout: "padded"
-  }
+  },
+  title: "Contact/Templates/Contact Email"
 });
 
 export const Email = meta.story({ name: "Contact Email" });

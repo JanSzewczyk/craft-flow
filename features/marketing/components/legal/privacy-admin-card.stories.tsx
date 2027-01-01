@@ -1,21 +1,19 @@
 import { expect } from "storybook/test";
-
+import preview from "~/.storybook/preview";
 import { PrivacyAdminCard } from "./privacy-admin-card";
 
-import preview from "~/.storybook/preview";
-
 const meta = preview.meta({
-  title: "Marketing/Legal/Privacy Admin Card",
-  component: PrivacyAdminCard,
   args: {
-    companyName: "Craft Flow Sp. z o.o.",
     address: "ul. Przykładowa 1, 00-001 Warszawa",
-    nip: "123-456-78-90",
-    email: "privacy@craftflow.pl"
+    companyName: "Craft Flow Sp. z o.o.",
+    email: "privacy@craftflow.pl",
+    nip: "123-456-78-90"
   },
+  component: PrivacyAdminCard,
   parameters: {
     layout: "padded"
-  }
+  },
+  title: "Marketing/Legal/Privacy Admin Card"
 });
 
 export const PrivacyAdminCardStory = meta.story({ name: "Privacy Admin Card" });

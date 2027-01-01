@@ -1,14 +1,12 @@
 import { expect } from "storybook/test";
+import preview from "~/.storybook/preview";
 import { ProjectStatus } from "~/features/projects/types/project";
-
 import { ProjectStatusBadge } from "./project-status-badge";
 
-import preview from "~/.storybook/preview";
-
 const meta = preview.meta({
-  title: "Features/Projects/Project Status Badge",
   component: ProjectStatusBadge,
-  parameters: { layout: "centered" }
+  parameters: { layout: "centered" },
+  title: "Features/Projects/Project Status Badge"
 });
 
 export const Draft = meta.story({

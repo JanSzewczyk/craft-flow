@@ -1,9 +1,5 @@
 "use client";
 
-import * as React from "react";
-
-import { EyeIcon, MoreHorizontalIcon, Trash2Icon, TriangleAlertIcon } from "lucide-react";
-
 import {
   AlertDialog,
   AlertDialogAction,
@@ -22,9 +18,12 @@ import {
   DropdownMenuTrigger,
   toast
 } from "@szum-tech/design-system";
+
+import { EyeIcon, MoreHorizontalIcon, Trash2Icon, TriangleAlertIcon } from "lucide-react";
 import Link from "next/link";
-import { type ClientListItem } from "~/features/crm/server/db/queries";
-import { type ActionResponse } from "~/lib/action-types";
+import * as React from "react";
+import type { ClientListItem } from "~/features/crm/server/db/queries";
+import type { ActionResponse } from "~/lib/action-types";
 
 type ClientRowActionsProps = {
   client: ClientListItem;
@@ -59,8 +58,8 @@ export function ClientRowActions({ client, onDeleteAction }: ClientRowActionsPro
     <React.Fragment>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button variant="ghost" size="icon" className="size-7" aria-label="Więcej opcji">
-            <MoreHorizontalIcon className="size-4" aria-hidden="true" />
+          <Button aria-label="Więcej opcji" className="size-7" size="icon" variant="ghost">
+            <MoreHorizontalIcon aria-hidden="true" className="size-4" />
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
@@ -71,7 +70,7 @@ export function ClientRowActions({ client, onDeleteAction }: ClientRowActionsPro
             </Link>
           </DropdownMenuItem>
           <DropdownMenuSeparator />
-          <DropdownMenuItem variant="error" onClick={handleDeleteClick}>
+          <DropdownMenuItem onClick={handleDeleteClick} variant="error">
             <Trash2Icon aria-hidden="true" />
             Usuń
           </DropdownMenuItem>
@@ -79,7 +78,7 @@ export function ClientRowActions({ client, onDeleteAction }: ClientRowActionsPro
       </DropdownMenu>
 
       {/* Confirmation dialog — client without projects */}
-      <AlertDialog open={deleteOpen} onOpenChange={setDeleteOpen}>
+      <AlertDialog onOpenChange={setDeleteOpen} open={deleteOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Usuń klienta</AlertDialogTitle>
@@ -103,7 +102,7 @@ export function ClientRowActions({ client, onDeleteAction }: ClientRowActionsPro
       </AlertDialog>
 
       {/* Warning dialog — client has projects */}
-      <AlertDialog open={warningOpen} onOpenChange={setWarningOpen}>
+      <AlertDialog onOpenChange={setWarningOpen} open={warningOpen}>
         <AlertDialogContent size="sm">
           <AlertDialogHeader>
             <AlertDialogMedia className="bg-error/10 text-error dark:bg-error/20 dark:text-error">

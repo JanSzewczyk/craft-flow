@@ -1,12 +1,11 @@
-import { cache } from "react";
+import { getLogger } from "@logtape/logtape";
 
 import { eq } from "drizzle-orm";
-
-import { getLogger } from "@logtape/logtape";
-import { db, type DbClient } from "~/lib/supabase/db";
+import { cache } from "react";
+import { type DbClient, db } from "~/lib/supabase/db";
 import { categorizeSupabaseError, SupabaseServiceError, type SupabaseServiceResult } from "~/lib/supabase/errors";
 
-import { onboardingState, type OnboardingState } from "./schema";
+import { type OnboardingState, onboardingState } from "./schema";
 
 const log = getLogger(["app", "onboarding", "db"]);
 const RESOURCE_NAME = "OnboardingState";

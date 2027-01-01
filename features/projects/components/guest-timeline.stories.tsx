@@ -1,21 +1,19 @@
 import { expect } from "storybook/test";
+import preview from "~/.storybook/preview";
 import { publicProjectViewBuilder } from "~/features/projects/test/builders";
-
 import { GuestTimeline } from "./guest-timeline";
 
-import preview from "~/.storybook/preview";
-
 const meta = preview.meta({
-  title: "Features/Projects/Guest Timeline",
   component: GuestTimeline,
-  parameters: { layout: "padded" },
   decorators: [
     (Story) => (
       <div className="max-w-xl">
         <Story />
       </div>
     )
-  ]
+  ],
+  parameters: { layout: "padded" },
+  title: "Features/Projects/Guest Timeline"
 });
 
 export const EmptyGuestTimeline = meta.story({

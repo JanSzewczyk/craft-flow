@@ -1,27 +1,25 @@
 import { expect, fn, screen, waitFor } from "storybook/test";
+import preview from "~/.storybook/preview";
 import { clientBuilder } from "~/features/crm/test/builders";
-import { type Project } from "~/features/projects/server/db/schema";
+import type { Project } from "~/features/projects/server/db/schema";
 import { projectBuilder } from "~/features/projects/test/builders";
-
 import { ProjectSidebar } from "./project-sidebar";
 
-import preview from "~/.storybook/preview";
-
 const meta = preview.meta({
-  title: "Features/Projects/Project Sidebar",
-  component: ProjectSidebar,
   args: {
-    onUpdateStatusAction: fn().mockResolvedValue({ success: true, data: undefined }),
-    onDeleteAction: fn().mockResolvedValue(undefined)
+    onDeleteAction: fn().mockResolvedValue(undefined),
+    onUpdateStatusAction: fn().mockResolvedValue({ data: undefined, success: true })
   },
-  parameters: { layout: "padded" },
+  component: ProjectSidebar,
   decorators: [
     (Story) => (
       <div className="w-80">
         <Story />
       </div>
     )
-  ]
+  ],
+  parameters: { layout: "padded" },
+  title: "Features/Projects/Project Sidebar"
 });
 
 export const DraftProject = meta.story({
@@ -112,8 +110,8 @@ CompletedProject.test("Shows copy link button for completed project", async ({ c
 export const ProjectWithoutPhone = meta.story({
   args: {
     project: projectBuilder.one({
-      traits: "activeWithSteps",
-      overrides: { client: clientBuilder.one({ traits: "noPhone" }) }
+      overrides: { client: clientBuilder.one({ traits: "noPhone" }) },
+      traits: "activeWithSteps"
     }) as Project
   }
 });

@@ -1,9 +1,5 @@
 "use client";
 
-import * as React from "react";
-
-import { ArrowRightIcon, CheckCircle2Icon, CheckIcon, SparklesIcon } from "lucide-react";
-
 import {
   Badge,
   Button,
@@ -11,13 +7,16 @@ import {
   CardContent,
   Item,
   ItemContent,
+  ItemDescription,
   ItemMedia,
-  ItemTitle,
-  ItemDescription
+  ItemTitle
 } from "@szum-tech/design-system";
+
+import { ArrowRightIcon, CheckCircle2Icon, CheckIcon, SparklesIcon } from "lucide-react";
 import Link from "next/link";
-import { type Plan } from "~/features/billing/constants";
-import { type PlanFeatureFlags } from "~/features/billing/server";
+import * as React from "react";
+import type { Plan } from "~/features/billing/constants";
+import type { PlanFeatureFlags } from "~/features/billing/server";
 
 type OnboardingSuccessProps = {
   plan: Plan;
@@ -45,29 +44,29 @@ export function OnboardingSuccess({
   const confetti = React.useMemo(
     () =>
       Array.from({ length: 50 }, (_, i) => ({
-        id: i,
-        left: `${Math.random() * 100}%`,
         color: CONFETTI_COLORS[Math.floor(Math.random() * CONFETTI_COLORS.length)],
         delay: `${Math.random() * 3}s`,
-        duration: `${2 + Math.random() * 3}s`
+        duration: `${2 + Math.random() * 3}s`,
+        id: i,
+        left: `${Math.random() * 100}%`
       })),
     []
   );
 
   const steps = [
-    { label: "Firma", value: companyName, show: true },
+    { label: "Firma", show: true, value: companyName },
     {
-      label: "Branding",
-      value: hasBranding ? "Skonfigurowano" : "Pominięto",
       done: hasBranding,
-      show: features.branding
+      label: "Branding",
+      show: features.branding,
+      value: hasBranding ? "Skonfigurowano" : "Pominięto"
     },
-    { label: "Szablony", value: `${templateCount} etapów gotowych`, show: true },
+    { label: "Szablony", show: true, value: `${templateCount} etapów gotowych` },
     {
-      label: "E-mail",
-      value: hasEmail ? "Szablon zapisany" : "Pominięto",
       done: hasEmail,
-      show: features.whitelabelEmails
+      label: "E-mail",
+      show: features.whitelabelEmails,
+      value: hasEmail ? "Szablon zapisany" : "Pominięto"
     }
   ].filter((s) => s.show);
 
@@ -76,14 +75,14 @@ export function OnboardingSuccess({
       <div className="pointer-events-none fixed inset-0 overflow-hidden">
         {confetti.map((piece) => (
           <div
-            key={piece.id}
             className="animate-confetti absolute top-0 h-3 w-2 rounded-sm opacity-0"
+            key={piece.id}
             style={
               {
-                left: piece.left,
-                backgroundColor: piece.color,
                 "--delay": piece.delay,
-                "--duration": piece.duration
+                "--duration": piece.duration,
+                backgroundColor: piece.color,
+                left: piece.left
               } as React.CSSProperties
             }
           />
@@ -137,7 +136,7 @@ export function OnboardingSuccess({
               <span className="text-muted-foreground text-small mb-6 block uppercase">Konfiguracja zakończona</span>
               <div className="flex flex-col gap-4">
                 {steps.map((step) => (
-                  <div key={step.label} className="flex items-center gap-3">
+                  <div className="flex items-center gap-3" key={step.label}>
                     <CheckCircle2Icon
                       className={`size-5 shrink-0 ${step.done === false ? "text-muted-foreground" : "text-primary"}`}
                     />
@@ -154,10 +153,10 @@ export function OnboardingSuccess({
 
         {/* Actions */}
         <div className="animate-pop-in flex w-full max-w-sm flex-col gap-3">
-          <Button size="lg" endIcon={<ArrowRightIcon />} asChild>
+          <Button asChild endIcon={<ArrowRightIcon />} size="lg">
             <Link href="/app/dashboard">Otwórz Dashboard</Link>
           </Button>
-          <Button variant="ghost" asChild>
+          <Button asChild variant="ghost">
             <Link href="/app/settings">Przejdź do konfiguracji warsztatu</Link>
           </Button>
         </div>

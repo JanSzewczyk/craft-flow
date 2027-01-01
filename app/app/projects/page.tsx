@@ -1,8 +1,3 @@
-import { Suspense } from "react";
-
-import { PlusIcon } from "lucide-react";
-import { type Metadata } from "next";
-
 import { auth } from "@clerk/nextjs/server";
 import { getLogger } from "@logtape/logtape";
 import {
@@ -15,8 +10,11 @@ import {
   Button,
   Skeleton
 } from "@szum-tech/design-system";
+import { PlusIcon } from "lucide-react";
+import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { Suspense } from "react";
 import { SearchInput } from "~/components/ui/search-input";
 import { ProjectsPagination } from "~/features/projects/components/projects-pagination";
 import { ProjectsTable } from "~/features/projects/components/projects-table";
@@ -45,7 +43,7 @@ function parseProjectSearchParams(raw: Record<string, string | string[] | undefi
   const perPageRaw = typeof raw.perPage === "string" ? Number.parseInt(raw.perPage, 10) : 10;
   const perPage = VALID_PER_PAGE.has(perPageRaw) ? perPageRaw : 10;
 
-  return { status, search, page, perPage };
+  return { page, perPage, search, status };
 }
 
 async function loadData(searchParams: PageProps<"/app/projects">["searchParams"]) {
@@ -59,14 +57,14 @@ async function loadData(searchParams: PageProps<"/app/projects">["searchParams"]
     const params = await searchParams;
     const { status, search, page, perPage } = parseProjectSearchParams(params);
 
-    const [error, result] = await getCachedProjectList(userId, { status, search, page, perPage });
+    const [error, result] = await getCachedProjectList(userId, { page, perPage, search, status });
     if (error) {
-      log.error("Failed to load project list", { userId, errorCode: error.code });
+      log.error("Failed to load project list", { errorCode: error.code, userId });
       throw error;
     }
 
     log.info("Successfully loaded projects page data", { userId });
-    return { userId, status, search, result };
+    return { result, search, status, userId };
   });
 }
 
@@ -104,24 +102,24 @@ export default async function ProjectsPage({ searchParams }: PageProps<"/app/pro
         <ProjectsTabsNav
           activeTab={activeTab}
           countBadges={{
-            DRAFT: (
-              <Suspense fallback={<Skeleton className="size-5.5 rounded" />}>
-                <TabCount userId={userId} status="DRAFT" />
-              </Suspense>
-            ),
             ACTIVE: (
               <Suspense fallback={<Skeleton className="size-5.5 rounded" />}>
-                <TabCount userId={userId} status="ACTIVE" />
-              </Suspense>
-            ),
-            COMPLETED: (
-              <Suspense fallback={<Skeleton className="size-5.5 rounded" />}>
-                <TabCount userId={userId} status="COMPLETED" />
+                <TabCount status="ACTIVE" userId={userId} />
               </Suspense>
             ),
             ARCHIVED: (
               <Suspense fallback={<Skeleton className="size-5.5 rounded" />}>
-                <TabCount userId={userId} status="ARCHIVED" />
+                <TabCount status="ARCHIVED" userId={userId} />
+              </Suspense>
+            ),
+            COMPLETED: (
+              <Suspense fallback={<Skeleton className="size-5.5 rounded" />}>
+                <TabCount status="COMPLETED" userId={userId} />
+              </Suspense>
+            ),
+            DRAFT: (
+              <Suspense fallback={<Skeleton className="size-5.5 rounded" />}>
+                <TabCount status="DRAFT" userId={userId} />
               </Suspense>
             )
           }}

@@ -5,7 +5,7 @@ import { FAQ_ITEMS } from "~/features/marketing/constants";
 
 export function PricingFAQ() {
   return (
-    <Accordion type="single" collapsible className="w-full">
+    <Accordion className="w-full" collapsible type="single">
       {FAQ_ITEMS.map((item, index) => (
         <AccordionItem key={index} value={`faq-${index}`}>
           <AccordionTrigger>{item.question}</AccordionTrigger>

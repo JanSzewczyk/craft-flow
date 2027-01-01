@@ -1,7 +1,3 @@
-import * as React from "react";
-
-import { Controller, useFormState, type UseFormReturn } from "react-hook-form";
-
 import {
   Checkbox,
   Field,
@@ -17,7 +13,9 @@ import {
   SelectContent,
   SelectItem
 } from "@szum-tech/design-system";
-import { type CompanyDetailsFormData } from "~/features/contractor/schemas";
+import * as React from "react";
+import { Controller, type UseFormReturn, useFormState } from "react-hook-form";
+import type { CompanyDetailsFormData } from "~/features/contractor/schemas";
 import { INDUSTRIES } from "~/features/onboarding/constants/industries";
 
 type CompanyProfileFormFieldsProps = {
@@ -33,7 +31,7 @@ export function CompanyProfileFormFields({ form }: CompanyProfileFormFieldsProps
     if (checked) {
       form.setValue(
         "address",
-        { street: "", postalCode: "", city: "", country: "Polska", additionalInfo: null },
+        { additionalInfo: null, city: "", country: "Polska", postalCode: "", street: "" },
         { shouldDirty: true }
       );
     } else {
@@ -54,10 +52,10 @@ export function CompanyProfileFormFields({ form }: CompanyProfileFormFieldsProps
           <Field data-invalid={!!errors.companyName}>
             <FieldLabel htmlFor="companyName">Nazwa firmy</FieldLabel>
             <Input
-              id="companyName"
-              placeholder="np. Stolarnia u Jana"
               autoComplete="organization"
+              id="companyName"
               invalid={!!errors.companyName}
+              placeholder="np. Stolarnia u Jana"
               {...form.register("companyName")}
             />
             <FieldError errors={[errors.companyName]} />
@@ -70,10 +68,10 @@ export function CompanyProfileFormFields({ form }: CompanyProfileFormFieldsProps
               <Field data-invalid={fieldState.invalid}>
                 <FieldLabel htmlFor="industry">Branża</FieldLabel>
                 <Select
-                  placeholder="Wybierz branżę"
+                  className="w-full"
                   invalid={fieldState.invalid}
                   onValueChange={onChange}
-                  className="w-full"
+                  placeholder="Wybierz branżę"
                   {...fieldProps}
                 >
                   <SelectContent>
@@ -95,8 +93,8 @@ export function CompanyProfileFormFields({ form }: CompanyProfileFormFieldsProps
             </FieldLabel>
             <Input
               id="nip"
-              placeholder="np. 1234567890"
               invalid={!!errors.nip}
+              placeholder="np. 1234567890"
               {...form.register("nip", { setValueAs: (val) => val || null })}
             />
             <FieldError errors={[errors.nip]} />
@@ -108,8 +106,8 @@ export function CompanyProfileFormFields({ form }: CompanyProfileFormFieldsProps
             </FieldLabel>
             <Input
               id="regon"
-              placeholder="np. 123456789"
               invalid={!!errors.regon}
+              placeholder="np. 123456789"
               {...form.register("regon", { setValueAs: (val) => val || null })}
             />
             <FieldError errors={[errors.regon]} />
@@ -127,11 +125,11 @@ export function CompanyProfileFormFields({ form }: CompanyProfileFormFieldsProps
           <Field data-invalid={!!errors.email}>
             <FieldLabel htmlFor="email">Publiczny e-mail</FieldLabel>
             <Input
-              id="email"
-              type="email"
-              placeholder="np. kontakt@firma.pl"
               autoComplete="email"
+              id="email"
               invalid={!!errors.email}
+              placeholder="np. kontakt@firma.pl"
+              type="email"
               {...form.register("email")}
             />
             <FieldError errors={[errors.email]} />
@@ -142,11 +140,11 @@ export function CompanyProfileFormFields({ form }: CompanyProfileFormFieldsProps
               Telefon <span className="text-muted-foreground">(opcjonalny)</span>
             </FieldLabel>
             <Input
-              id="phone"
-              type="tel"
-              placeholder="np. +48 123 456 789"
               autoComplete="tel"
+              id="phone"
               invalid={!!errors.phone}
+              placeholder="np. +48 123 456 789"
+              type="tel"
               {...form.register("phone", { setValueAs: (val) => val || null })}
             />
             <FieldError errors={[errors.phone]} />
@@ -159,7 +157,7 @@ export function CompanyProfileFormFields({ form }: CompanyProfileFormFieldsProps
 
         <FieldGroup>
           <Field orientation="horizontal">
-            <Checkbox id="show-address" checked={showAddress} onCheckedChange={handleAddressToggle} />
+            <Checkbox checked={showAddress} id="show-address" onCheckedChange={handleAddressToggle} />
             <FieldContent>
               <FieldLabel htmlFor="show-address">Chcę podać adres siedziby firmy</FieldLabel>
               <FieldDescription>
@@ -175,8 +173,8 @@ export function CompanyProfileFormFields({ form }: CompanyProfileFormFieldsProps
                 <FieldLabel htmlFor="address-street">Ulica i numer</FieldLabel>
                 <Input
                   id="address-street"
-                  placeholder="np. ul. Główna 1"
                   invalid={!!errors.address?.street}
+                  placeholder="np. ul. Główna 1"
                   {...form.register("address.street")}
                 />
                 <FieldError errors={[errors.address?.street]} />
@@ -188,8 +186,8 @@ export function CompanyProfileFormFields({ form }: CompanyProfileFormFieldsProps
                 </FieldLabel>
                 <Input
                   id="address-additionalInfo"
-                  placeholder="np. piętro 3, biuro 12"
                   invalid={!!errors.address?.additionalInfo}
+                  placeholder="np. piętro 3, biuro 12"
                   {...form.register("address.additionalInfo", { setValueAs: (val) => val || null })}
                 />
                 <FieldError errors={[errors.address?.additionalInfo]} />
@@ -200,8 +198,8 @@ export function CompanyProfileFormFields({ form }: CompanyProfileFormFieldsProps
                   <FieldLabel htmlFor="address-city">Miasto</FieldLabel>
                   <Input
                     id="address-city"
-                    placeholder="np. Warszawa"
                     invalid={!!errors.address?.city}
+                    placeholder="np. Warszawa"
                     {...form.register("address.city")}
                   />
                   <FieldError errors={[errors.address?.city]} />
@@ -210,8 +208,8 @@ export function CompanyProfileFormFields({ form }: CompanyProfileFormFieldsProps
                   <FieldLabel htmlFor="address-postalCode">Kod pocztowy</FieldLabel>
                   <Input
                     id="address-postalCode"
-                    placeholder="np. 00-001"
                     invalid={!!errors.address?.postalCode}
+                    placeholder="np. 00-001"
                     {...form.register("address.postalCode")}
                   />
                   <FieldError errors={[errors.address?.postalCode]} />
@@ -220,8 +218,8 @@ export function CompanyProfileFormFields({ form }: CompanyProfileFormFieldsProps
                   <FieldLabel htmlFor="address-country">Kraj</FieldLabel>
                   <Input
                     id="address-country"
-                    placeholder="np. Polska"
                     invalid={!!errors.address?.country}
+                    placeholder="np. Polska"
                     {...form.register("address.country")}
                   />
                   <FieldError errors={[errors.address?.country]} />

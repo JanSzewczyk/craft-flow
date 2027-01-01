@@ -1,11 +1,8 @@
 import { expect } from "storybook/test";
-
+import preview from "~/.storybook/preview";
 import { ProjectsPagination } from "./projects-pagination";
 
-import preview from "~/.storybook/preview";
-
 const meta = preview.meta({
-  title: "Features/Projects/Projects Pagination",
   component: ProjectsPagination,
   parameters: {
     layout: "padded",
@@ -14,18 +11,19 @@ const meta = preview.meta({
         pathname: "/app/projects"
       }
     }
-  }
+  },
+  title: "Features/Projects/Projects Pagination"
 });
 
 export const FirstPage = meta.story({
   args: {
     pagination: {
       currentPage: 1,
-      perPage: 10,
-      totalPages: 5,
-      totalCount: 50,
       hasNextPage: true,
-      hasPrevPage: false
+      hasPrevPage: false,
+      perPage: 10,
+      totalCount: 50,
+      totalPages: 5
     }
   }
 });
@@ -48,11 +46,11 @@ export const MiddlePage = meta.story({
   args: {
     pagination: {
       currentPage: 3,
-      perPage: 10,
-      totalPages: 5,
-      totalCount: 50,
       hasNextPage: true,
-      hasPrevPage: true
+      hasPrevPage: true,
+      perPage: 10,
+      totalCount: 50,
+      totalPages: 5
     }
   }
 });
@@ -77,11 +75,11 @@ export const LastPage = meta.story({
   args: {
     pagination: {
       currentPage: 5,
-      perPage: 10,
-      totalPages: 5,
-      totalCount: 50,
       hasNextPage: false,
-      hasPrevPage: true
+      hasPrevPage: true,
+      perPage: 10,
+      totalCount: 50,
+      totalPages: 5
     }
   }
 });
@@ -104,11 +102,11 @@ export const SinglePage = meta.story({
   args: {
     pagination: {
       currentPage: 1,
-      perPage: 10,
-      totalPages: 1,
-      totalCount: 5,
       hasNextPage: false,
-      hasPrevPage: false
+      hasPrevPage: false,
+      perPage: 10,
+      totalCount: 5,
+      totalPages: 1
     }
   }
 });

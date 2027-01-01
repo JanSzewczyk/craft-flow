@@ -1,11 +1,10 @@
 "use client";
 
-import * as React from "react";
-
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@szum-tech/design-system";
 import { useRouter } from "next/navigation";
+import * as React from "react";
 import { ContractorDetailsContent } from "~/features/crm/components/portal/contractor-details-content";
-import { type ClientContractorListItem } from "~/features/projects/types/contractor";
+import type { ClientContractorListItem } from "~/features/projects/types/contractor";
 
 type ContractorDetailsSheetProps = {
   contractor: ClientContractorListItem;
@@ -24,7 +23,7 @@ export function ContractorDetailsSheet({ contractor }: ContractorDetailsSheetPro
 
   return (
     <Sheet defaultOpen onOpenChange={handleOpenChange}>
-      <SheetContent side="right" className="overflow-y-auto sm:max-w-150">
+      <SheetContent className="overflow-y-auto sm:max-w-150" side="right">
         <SheetHeader>
           <SheetTitle>{contractor.companyName}</SheetTitle>
           <SheetDescription>ID Wykonawcy: {contractor.id.slice(0, 8)}</SheetDescription>

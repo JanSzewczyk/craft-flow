@@ -1,8 +1,7 @@
-import { Clock, Mail } from "lucide-react";
-
 import { Card, CardContent, Separator } from "@szum-tech/design-system";
-import { type ContactFormData } from "~/features/contact/schemas/contact-schema";
-import { type ActionResponse } from "~/lib/action-types";
+import { Clock, Mail } from "lucide-react";
+import type { ContactFormData } from "~/features/contact/schemas/contact-schema";
+import type { ActionResponse } from "~/lib/action-types";
 
 import { ContactFAQ } from "./contact-faq";
 import { ContactForm } from "./forms/contact-form";

@@ -1,92 +1,90 @@
 import { expect, fn, waitFor } from "storybook/test";
-import { PlanId, PLANS } from "~/features/billing/constants";
-
-import { OnboardingSummary } from "./onboarding-summary";
-
 import preview from "~/.storybook/preview";
+import { PLANS, PlanId } from "~/features/billing/constants";
+import { OnboardingSummary } from "./onboarding-summary";
 
 const premiumPlan = PLANS.find((p) => p.id === PlanId.PREMIUM)!;
 const basicPlan = PLANS.find((p) => p.id === PlanId.BASIC)!;
 
 const baseOnboardingState = {
-  contractorId: "contractor-1",
-  currentStep: "/onboarding/summary",
   completed: false,
   completedAt: null,
-  updatedAt: new Date("2024-01-15T10:00:00Z"),
-  createdAt: new Date("2024-01-15T09:00:00Z")
+  contractorId: "contractor-1",
+  createdAt: new Date("2024-01-15T09:00:00Z"),
+  currentStep: "/onboarding/summary",
+  updatedAt: new Date("2024-01-15T10:00:00Z")
 };
 
 const fullOnboardingState = {
   ...baseOnboardingState,
-  companyDetails: {
-    companyName: "Stolarnia u Jana",
-    industry: "stolarstwo",
-    phone: "+48 123 456 789",
-    email: "jan@stolarnia.pl",
-    nip: null,
-    regon: null,
-    address: null
-  },
   branding: {
     brandColor: "#2563EB",
     logoUrl: null
   },
-  templateConfig: {
-    name: "Mój szablon",
-    description: null,
-    steps: [
-      { title: "Wycena", description: null },
-      { title: "Pomiary", description: null },
-      { title: "Realizacja", description: null }
-    ]
+  companyDetails: {
+    address: null,
+    companyName: "Stolarnia u Jana",
+    email: "jan@stolarnia.pl",
+    industry: "stolarstwo",
+    nip: null,
+    phone: "+48 123 456 789",
+    regon: null
   },
   emailConfig: {
-    emailSubject: "Witamy w naszym portalu",
-    emailBody: "Drogi kliencie, witamy w systemie."
+    emailBody: "Drogi kliencie, witamy w systemie.",
+    emailSubject: "Witamy w naszym portalu"
+  },
+  templateConfig: {
+    description: null,
+    name: "Mój szablon",
+    steps: [
+      { description: null, title: "Wycena" },
+      { description: null, title: "Pomiary" },
+      { description: null, title: "Realizacja" }
+    ]
   }
 };
 
 const basicOnboardingState = {
   ...baseOnboardingState,
-  companyDetails: {
-    companyName: "Mała Firma",
-    industry: "remonty",
-    phone: "+48 987 654 321",
-    email: "kontakt@malafirma.pl",
-    nip: null,
-    regon: null,
-    address: null
-  },
   branding: null,
-  templateConfig: {
-    name: "Standardowy szablon",
-    description: null,
-    steps: [
-      { title: "Wycena", description: null },
-      { title: "Realizacja", description: null }
-    ]
+  companyDetails: {
+    address: null,
+    companyName: "Mała Firma",
+    email: "kontakt@malafirma.pl",
+    industry: "remonty",
+    nip: null,
+    phone: "+48 987 654 321",
+    regon: null
   },
-  emailConfig: null
+  emailConfig: null,
+  templateConfig: {
+    description: null,
+    name: "Standardowy szablon",
+    steps: [
+      { description: null, title: "Wycena" },
+      { description: null, title: "Realizacja" }
+    ]
+  }
 };
 
 const meta = preview.meta({
-  title: "Features/Onboarding/Onboarding Summary",
+  args: {
+    onBackAction: fn(),
+    onFinalizeAction: fn(async () => ({ data: null, success: true as const })) as never
+  },
   component: OnboardingSummary,
   parameters: {
     layout: "padded"
   },
-  args: {
-    onFinalizeAction: fn(async () => ({ success: true as const, data: null })) as never,
-    onBackAction: fn()
-  }
+  title: "Features/Onboarding/Onboarding Summary"
 });
 
 export const AllFeatures = meta.story({
   args: {
+    onboardingState: fullOnboardingState,
     plan: premiumPlan,
-    planFeatures: { branding: true, whitelabelEmails: true },
-    onboardingState: fullOnboardingState
+    planFeatures: { branding: true, whitelabelEmails: true }
   }
 });
 
@@ -126,9 +124,9 @@ AllFeatures.test("Clicking Wróć calls onBackAction", async ({ canvas, userEven
 
 export const BasicPlan = meta.story({
   args: {
+    onboardingState: basicOnboardingState,
     plan: basicPlan,
-    planFeatures: { branding: false, whitelabelEmails: false },
-    onboardingState: basicOnboardingState
+    planFeatures: { branding: false, whitelabelEmails: false }
   }
 });
 

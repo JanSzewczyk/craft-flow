@@ -2,9 +2,9 @@
 
 import { getLogger } from "@logtape/logtape";
 import { redirect } from "next/navigation";
-import { type PlanId, PLANS } from "~/features/billing/constants";
+import { PLANS, type PlanId } from "~/features/billing/constants";
 import { getVisibleBillingPlans } from "~/features/billing/server";
-import { type RedirectAction } from "~/lib/action-types";
+import type { RedirectAction } from "~/lib/action-types";
 import { withRequestContext } from "~/lib/request-context";
 
 const log = getLogger(["app", "marketing", "actions"]);
@@ -22,10 +22,10 @@ export async function selectPlan(planId: string): RedirectAction {
     const [clerkError, clerkPlansResult] = await getVisibleBillingPlans();
 
     if (clerkError) {
-      log.error("Error fetching billing plans from Clerk during plan selection", { planId, error: clerkError });
+      log.error("Error fetching billing plans from Clerk during plan selection", { error: clerkError, planId });
       return {
-        success: false,
-        error: "Invalid plan selected. Please choose a valid plan."
+        error: "Invalid plan selected. Please choose a valid plan.",
+        success: false
       };
     }
 
@@ -36,22 +36,22 @@ export async function selectPlan(planId: string): RedirectAction {
     const isValidLocalPlan = localPlanIds.includes(planId as PlanId);
 
     if (!isValidLocalPlan) {
-      log.warn("Invalid plan ID provided - not in local plans list", { planId, localPlanIds, clerkPlanIds });
+      log.warn("Invalid plan ID provided - not in local plans list", { clerkPlanIds, localPlanIds, planId });
       return {
-        success: false,
-        error: "Invalid plan selected. Please choose a valid plan."
+        error: "Invalid plan selected. Please choose a valid plan.",
+        success: false
       };
     }
 
     if (!isValidClerkPlan && isValidLocalPlan && !clerkError) {
       log.warn("Plan ID valid in local config but not found in Clerk billing plans - using local config", {
-        planId,
+        clerkPlanIds,
         localPlanIds,
-        clerkPlanIds
+        planId
       });
     }
 
-    log.info("Plan selected, redirecting to sign-up", { planId, isValidClerkPlan, isValidLocalPlan });
+    log.info("Plan selected, redirecting to sign-up", { isValidClerkPlan, isValidLocalPlan, planId });
 
     redirect(`/sign-up?plan=${planId}`);
   });

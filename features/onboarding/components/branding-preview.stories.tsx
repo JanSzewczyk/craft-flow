@@ -1,23 +1,21 @@
 import { expect, waitFor } from "storybook/test";
-
+import preview from "~/.storybook/preview";
 import { BrandingPreview } from "./branding-preview";
 
-import preview from "~/.storybook/preview";
-
 const meta = preview.meta({
-  title: "Features/Onboarding/Branding Preview",
   component: BrandingPreview,
   parameters: {
     layout: "centered"
-  }
+  },
+  title: "Features/Onboarding/Branding Preview"
 });
 
 export const DefaultBlue = meta.story({
-  name: "Default Blue",
   args: {
     brandColor: "#2563EB",
     logoUrl: null
-  }
+  },
+  name: "Default Blue"
 });
 
 DefaultBlue.test("Renders all expected content", async ({ canvas }) => {
@@ -35,27 +33,27 @@ DefaultBlue.test("Shows avatar fallback when no logo is provided", async ({ canv
 });
 
 export const CustomPurple = meta.story({
-  name: "Custom Purple",
   args: {
     brandColor: "#7C3AED",
     logoUrl: null
-  }
+  },
+  name: "Custom Purple"
 });
 
 export const WithoutLogo = meta.story({
-  name: "Without Logo",
-  args: {}
+  args: {},
+  name: "Without Logo"
 });
 
 // Using a data URL ensures the image loads immediately without network dependency
 const LOGO_DATA_URL = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
 
 export const WithLogoUrl = meta.story({
-  name: "With Logo URL",
   args: {
     brandColor: "#2563EB",
     logoUrl: LOGO_DATA_URL
-  }
+  },
+  name: "With Logo URL"
 });
 
 WithLogoUrl.test("Renders logo image and activity feed items", async ({ canvas }) => {

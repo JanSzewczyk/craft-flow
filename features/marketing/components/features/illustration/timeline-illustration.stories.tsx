@@ -1,16 +1,14 @@
 import { expect } from "storybook/test";
-
+import preview from "~/.storybook/preview";
 import { TimelineIllustration } from "./timeline-illustration";
 
-import preview from "~/.storybook/preview";
-
 const meta = preview.meta({
-  title: "Marketing/Features/Timeline Illustration",
   component: TimelineIllustration,
-  tags: ["autodocs"],
   parameters: {
     layout: "centered"
-  }
+  },
+  tags: ["autodocs"],
+  title: "Marketing/Features/Timeline Illustration"
 });
 
 export const TimelineIllustrationStory = meta.story({ name: "Timeline" });

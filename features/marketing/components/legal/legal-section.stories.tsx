@@ -1,25 +1,23 @@
 import { expect } from "storybook/test";
-
+import preview from "~/.storybook/preview";
 import { LegalSection } from "./legal-section";
 
-import preview from "~/.storybook/preview";
-
 const meta = preview.meta({
-  title: "Marketing/Legal/LegalSection",
-  component: LegalSection,
   args: {
-    id: "postanowienia-ogolne",
-    number: 1,
-    title: "Postanowienia ogólne",
     children: (
       <p className="text-body-default text-muted-foreground mb-4 leading-relaxed">
         Niniejszy Regulamin określa zasady korzystania z usługi CraftFlow.
       </p>
-    )
+    ),
+    id: "postanowienia-ogolne",
+    number: 1,
+    title: "Postanowienia ogólne"
   },
+  component: LegalSection,
   parameters: {
     layout: "padded"
-  }
+  },
+  title: "Marketing/Legal/LegalSection"
 });
 
 export const Default = meta.story({ name: "Default" });

@@ -1,16 +1,14 @@
 import { expect } from "storybook/test";
-
+import preview from "~/.storybook/preview";
 import { TemplatesEmptyState } from "./templates-empty-state";
 
-import preview from "~/.storybook/preview";
-
 const meta = preview.meta({
-  title: "Features/Templates/Templates Empty State",
   component: TemplatesEmptyState,
   parameters: {
     layout: "centered",
     nextjs: { appDirectory: true }
-  }
+  },
+  title: "Features/Templates/Templates Empty State"
 });
 
 export const TemplatesEmptyStateStory = meta.story({ name: "Templates Empty State" });

@@ -237,14 +237,14 @@ describe("database error logging", () => {
   test("logs the driver error of a failed query without its SQL, parameters and row values", () => {
     const driverError = Object.assign(new Error('duplicate key value violates unique constraint "clients_email"'), {
       code: "23505",
-      detail: "Key (email)=(jan@example.com) already exists.",
-      constraint_name: "clients_email"
+      constraint_name: "clients_email",
+      detail: "Key (email)=(jan@example.com) already exists."
     });
     const queryError = Object.assign(
       new Error("Failed query: insert into clients\nparams: jan@example.com", { cause: driverError }),
       {
-        query: "insert into clients",
-        params: ["jan@example.com"]
+        params: ["jan@example.com"],
+        query: "insert into clients"
       }
     );
 

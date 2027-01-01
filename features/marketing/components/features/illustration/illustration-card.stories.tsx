@@ -1,24 +1,22 @@
 import { Settings2 } from "lucide-react";
 
 import { expect } from "storybook/test";
-
+import preview from "~/.storybook/preview";
 import { IllustrationCard } from "./illustration-card";
 
-import preview from "~/.storybook/preview";
-
 const meta = preview.meta({
-  title: "Marketing/Features/Illustration Card",
+  args: {
+    cardTitle: "Przykładowy tytuł karty",
+    children: <p className="text-body-sm text-muted-foreground">Treść karty ilustracyjnej</p>,
+    gradientClass: "from-blue-50 to-indigo-100 dark:from-blue-950 dark:to-indigo-900",
+    icon: <Settings2 aria-hidden="true" className="size-24 text-blue-200 dark:text-blue-800" />
+  },
   component: IllustrationCard,
-  tags: ["autodocs"],
   parameters: {
     layout: "centered"
   },
-  args: {
-    gradientClass: "from-blue-50 to-indigo-100 dark:from-blue-950 dark:to-indigo-900",
-    icon: <Settings2 className="size-24 text-blue-200 dark:text-blue-800" aria-hidden="true" />,
-    cardTitle: "Przykładowy tytuł karty",
-    children: <p className="text-body-sm text-muted-foreground">Treść karty ilustracyjnej</p>
-  }
+  tags: ["autodocs"],
+  title: "Marketing/Features/Illustration Card"
 });
 
 export const Default = meta.story({});

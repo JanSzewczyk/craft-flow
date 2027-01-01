@@ -60,8 +60,8 @@ describe("configureLogging", () => {
       () =>
         log.error("Call failed", {
           accessToken: "s3cr3t",
-          inviteToken: "s3cr3t",
           error,
+          inviteToken: "s3cr3t",
           request: { body: { user: { password: "s3cr3t" } }, headers: { cookie: "session=s3cr3t" } }
         }),
       "error"

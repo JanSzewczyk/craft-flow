@@ -1,16 +1,14 @@
 "use client";
 
-import * as React from "react";
-
-import { ArrowLeftIcon, ArrowRightIcon } from "lucide-react";
-import { type DefaultValues, useForm } from "react-hook-form";
-
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button, toast } from "@szum-tech/design-system";
+import { ArrowLeftIcon, ArrowRightIcon } from "lucide-react";
+import * as React from "react";
+import { type DefaultValues, useForm } from "react-hook-form";
 import { DEFAULT_TEMPLATE_NAME, DEFAULT_TEMPLATE_STEPS } from "~/features/onboarding/constants/defaults";
 import { TemplateFormFields } from "~/features/templates/components/forms/template-form-fields";
-import { templateSchema, type TemplateFormData } from "~/features/templates/schemas/template-schema";
-import { type RedirectAction } from "~/lib/action-types";
+import { type TemplateFormData, templateSchema } from "~/features/templates/schemas/template-schema";
+import type { RedirectAction } from "~/lib/action-types";
 
 type TemplateFormProps = {
   defaultValues?: DefaultValues<TemplateFormData> | null;
@@ -20,12 +18,12 @@ type TemplateFormProps = {
 
 export function TemplateForm({ defaultValues, onContinueAction, onBackAction }: TemplateFormProps) {
   const form = useForm<TemplateFormData>({
-    resolver: zodResolver(templateSchema),
     defaultValues: defaultValues ?? {
-      name: DEFAULT_TEMPLATE_NAME,
       description: null,
+      name: DEFAULT_TEMPLATE_NAME,
       steps: DEFAULT_TEMPLATE_STEPS
-    }
+    },
+    resolver: zodResolver(templateSchema)
   });
 
   async function handleSubmit(data: TemplateFormData) {
@@ -37,16 +35,16 @@ export function TemplateForm({ defaultValues, onContinueAction, onBackAction }: 
   }
 
   return (
-    <form onSubmit={form.handleSubmit(handleSubmit)} noValidate>
+    <form noValidate onSubmit={form.handleSubmit(handleSubmit)}>
       <div className="container-xl">
         <TemplateFormFields form={form} />
       </div>
 
       <div className="flex justify-between gap-4 pt-12">
-        <Button variant="outline" type="button" startIcon={<ArrowLeftIcon />} onClick={onBackAction}>
+        <Button onClick={onBackAction} startIcon={<ArrowLeftIcon />} type="button" variant="outline">
           Wróć
         </Button>
-        <Button type="submit" loading={form.formState.isSubmitting} endIcon={<ArrowRightIcon />}>
+        <Button endIcon={<ArrowRightIcon />} loading={form.formState.isSubmitting} type="submit">
           Dalej
         </Button>
       </div>

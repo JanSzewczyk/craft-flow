@@ -1,8 +1,8 @@
 import { getLogger } from "@logtape/logtape";
-import { db, type DbClient } from "~/lib/supabase/db";
+import { type DbClient, db } from "~/lib/supabase/db";
 import { categorizeSupabaseError, SupabaseServiceError, type SupabaseServiceResult } from "~/lib/supabase/errors";
 
-import { emailTemplates, type EmailTemplate, type EmailTemplateType } from "./schema";
+import { type EmailTemplate, type EmailTemplateType, emailTemplates } from "./schema";
 
 const log = getLogger(["app", "email-templates", "db"]);
 const RESOURCE_NAME = "EmailTemplate";
@@ -27,8 +27,8 @@ export async function upsertEmailTemplate({
       .insert(emailTemplates)
       .values({ contractorId, ...data, updatedAt: new Date() })
       .onConflictDoUpdate({
-        target: [emailTemplates.contractorId, emailTemplates.type],
-        set: { subject: data.subject, body: data.body, updatedAt: new Date() }
+        set: { body: data.body, subject: data.subject, updatedAt: new Date() },
+        target: [emailTemplates.contractorId, emailTemplates.type]
       })
       .returning();
 

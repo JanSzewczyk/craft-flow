@@ -1,26 +1,26 @@
 const mocks = vi.hoisted(() => ({
-  requireRole: vi.fn(),
-  getPlanFeatures: vi.fn(),
-  getTemplateListByContractor: vi.fn(),
-  getTemplateCountByContractor: vi.fn(),
-  getTemplateById: vi.fn(),
+  canAddTemplate: vi.fn(),
   createTemplate: vi.fn(),
-  updateTemplate: vi.fn(),
   deleteTemplate: vi.fn(),
-  canAddTemplate: vi.fn()
+  getPlanFeatures: vi.fn(),
+  getTemplateById: vi.fn(),
+  getTemplateCountByContractor: vi.fn(),
+  getTemplateListByContractor: vi.fn(),
+  requireRole: vi.fn(),
+  updateTemplate: vi.fn()
 }));
 
 vi.mock("~/features/auth/server/api/require-role", () => ({ requireRole: mocks.requireRole }));
 vi.mock("~/features/billing/server", () => ({ getPlanFeatures: mocks.getPlanFeatures }));
 vi.mock("~/features/templates/server/db/queries", () => ({
-  getTemplateListByContractor: mocks.getTemplateListByContractor,
+  getTemplateById: mocks.getTemplateById,
   getTemplateCountByContractor: mocks.getTemplateCountByContractor,
-  getTemplateById: mocks.getTemplateById
+  getTemplateListByContractor: mocks.getTemplateListByContractor
 }));
 vi.mock("~/features/templates/server/db/mutations", () => ({
   createTemplate: mocks.createTemplate,
-  updateTemplate: mocks.updateTemplate,
-  deleteTemplate: mocks.deleteTemplate
+  deleteTemplate: mocks.deleteTemplate,
+  updateTemplate: mocks.updateTemplate
 }));
 vi.mock("~/features/templates/server/permissions", () => ({ canAddTemplate: mocks.canAddTemplate }));
 
@@ -32,8 +32,8 @@ import {
   getTemplateList,
   updateTemplate
 } from "~/features/templates/server/services/templates.service";
-import { templateFormBuilder } from "~/features/templates/test/builders/template-form.builder";
 import { templateBuilder } from "~/features/templates/test/builders/template.builder";
+import { templateFormBuilder } from "~/features/templates/test/builders/template-form.builder";
 
 // ─── Fixtures ─────────────────────────────────────────────────────────────────
 
@@ -100,7 +100,7 @@ describe("templates.service", () => {
       const [err, result] = await getTemplateLimits({ contractorId });
 
       expect(err).toBeNull();
-      expect(result).toEqual({ used: 3, max: 10 });
+      expect(result).toEqual({ max: 10, used: 3 });
     });
 
     test("returns null max when plan has unlimited templates", async () => {
@@ -112,7 +112,7 @@ describe("templates.service", () => {
       const [err, result] = await getTemplateLimits({ contractorId });
 
       expect(err).toBeNull();
-      expect(result).toEqual({ used: 5, max: null });
+      expect(result).toEqual({ max: null, used: 5 });
     });
   });
 
@@ -179,12 +179,12 @@ describe("templates.service", () => {
       expect(mocks.createTemplate).toHaveBeenCalledWith({
         contractorId,
         createTemplateData: expect.objectContaining({
-          name: formData.name,
           description: formData.description,
+          name: formData.name,
           steps: formData.steps.map((s, i) => ({
-            title: s.title,
             description: s.description ?? null,
-            orderIndex: i
+            orderIndex: i,
+            title: s.title
           }))
         })
       });
@@ -201,7 +201,7 @@ describe("templates.service", () => {
     test("returns error when requireRole fails", async () => {
       mocks.requireRole.mockResolvedValue([roleError, null]);
 
-      const [err, result] = await updateTemplate({ contractorId, templateId, formData });
+      const [err, result] = await updateTemplate({ contractorId, formData, templateId });
 
       expect(err).toBe(roleError);
       expect(result).toBeNull();
@@ -212,7 +212,7 @@ describe("templates.service", () => {
       const notFoundError = { code: "not_found", message: "Template not found" };
       mocks.getTemplateById.mockResolvedValue([notFoundError, null]);
 
-      const [err, result] = await updateTemplate({ contractorId, templateId, formData });
+      const [err, result] = await updateTemplate({ contractorId, formData, templateId });
 
       expect(err).toBe(notFoundError);
       expect(result).toBeNull();
@@ -226,7 +226,7 @@ describe("templates.service", () => {
       });
       mocks.getTemplateById.mockResolvedValue([null, otherContractorTemplate]);
 
-      const [err, result] = await updateTemplate({ contractorId, templateId, formData });
+      const [err, result] = await updateTemplate({ contractorId, formData, templateId });
 
       expect(err).not.toBeNull();
       expect(err?.code).toBe("unauthorized");
@@ -239,7 +239,7 @@ describe("templates.service", () => {
       mocks.getTemplateById.mockResolvedValue([null, ownedTemplate]);
       mocks.updateTemplate.mockResolvedValue([dbError, null]);
 
-      const [err, result] = await updateTemplate({ contractorId, templateId, formData });
+      const [err, result] = await updateTemplate({ contractorId, formData, templateId });
 
       expect(err).toBe(dbError);
       expect(result).toBeNull();
@@ -254,7 +254,7 @@ describe("templates.service", () => {
       mocks.getTemplateById.mockResolvedValue([null, ownedTemplate]);
       mocks.updateTemplate.mockResolvedValue([null, updatedTemplate]);
 
-      const [err, result] = await updateTemplate({ contractorId, templateId, formData });
+      const [err, result] = await updateTemplate({ contractorId, formData, templateId });
 
       expect(err).toBeNull();
       expect(result).toBe(updatedTemplate);
@@ -267,14 +267,14 @@ describe("templates.service", () => {
       mocks.getTemplateById.mockResolvedValue([null, ownedTemplate]);
       mocks.updateTemplate.mockResolvedValue([null, updatedTemplate]);
 
-      await updateTemplate({ contractorId, templateId, formData });
+      await updateTemplate({ contractorId, formData, templateId });
 
       expect(mocks.updateTemplate).toHaveBeenCalledWith({
         id: templateId,
         updateInput: {
-          name: formData.name,
           description: formData.description,
-          steps: formData.steps.map((s, i) => ({ title: s.title, description: s.description ?? null, orderIndex: i }))
+          name: formData.name,
+          steps: formData.steps.map((s, i) => ({ description: s.description ?? null, orderIndex: i, title: s.title }))
         }
       });
     });
@@ -418,8 +418,8 @@ describe("templates.service", () => {
       expect(mocks.createTemplate).toHaveBeenCalledWith({
         contractorId,
         createTemplateData: {
-          name: "[Kopia] My Template",
           description: ownedTemplate.description,
+          name: "[Kopia] My Template",
           steps: ownedTemplate.steps
         }
       });

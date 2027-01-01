@@ -1,13 +1,12 @@
 "use server";
 
-import { z } from "zod";
-
 import { clerkClient } from "@clerk/nextjs/server";
 import { getLogger } from "@logtape/logtape";
+import { z } from "zod";
 import { Role } from "~/features/auth/constants/roles";
 import { linkClientsByEmail, updateClient } from "~/features/crm/server/db/mutations";
 import { getProjectByPublicToken } from "~/features/projects/server/db/queries";
-import { type ActionResponse } from "~/lib/action-types";
+import type { ActionResponse } from "~/lib/action-types";
 import { withRequestContext } from "~/lib/request-context";
 
 import { setUserMetadata } from "../api/set-user-metadata";
@@ -30,7 +29,7 @@ export async function completeClientSignUp({
     const result = completeClientSignUpSchema.safeParse({ inviteToken, userId });
 
     if (!result.success) {
-      return { success: false, error: "Nieprawidłowy identyfikator użytkownika." };
+      return { error: "Nieprawidłowy identyfikator użytkownika.", success: false };
     }
 
     const client = await clerkClient();
@@ -39,7 +38,7 @@ export async function completeClientSignUp({
 
     if (!primaryEmail) {
       log.error("No primary email found for user", { userId: result.data.userId });
-      return { success: false, error: "Nie udało się dokończyć rejestracji. Brak adresu e-mail." };
+      return { error: "Nie udało się dokończyć rejestracji. Brak adresu e-mail.", success: false };
     }
 
     const [metadataError] = await setUserMetadata(result.data.userId, {
@@ -47,8 +46,8 @@ export async function completeClientSignUp({
     });
 
     if (metadataError) {
-      log.error("Failed to set CLIENT role", { userId: result.data.userId, errorCode: metadataError.code });
-      return { success: false, error: "Nie udało się dokończyć rejestracji. Spróbuj ponownie później." };
+      log.error("Failed to set CLIENT role", { errorCode: metadataError.code, userId: result.data.userId });
+      return { error: "Nie udało się dokończyć rejestracji. Spróbuj ponownie później.", success: false };
     }
 
     if (result.data.inviteToken) {
@@ -56,37 +55,37 @@ export async function completeClientSignUp({
 
       if (projectErr) {
         log.warn("Failed to resolve inviteToken to project — falling back to email-only linking", {
-          userId: result.data.userId,
-          errorCode: projectErr.code
+          errorCode: projectErr.code,
+          userId: result.data.userId
         });
       } else {
         const [updateError] = await updateClient({
-          id: project.clientId,
-          data: { clerkUserId: result.data.userId, email: primaryEmail }
+          data: { clerkUserId: result.data.userId, email: primaryEmail },
+          id: project.clientId
         });
 
         if (updateError) {
           log.warn("Failed to link client by inviteToken — falling back to email-only linking", {
-            userId: result.data.userId,
             clientId: project.clientId,
-            errorCode: updateError.code
+            errorCode: updateError.code,
+            userId: result.data.userId
           });
         }
       }
     }
 
     const [linkError] = await linkClientsByEmail({
-      email: primaryEmail,
-      clerkUserId: result.data.userId
+      clerkUserId: result.data.userId,
+      email: primaryEmail
     });
 
     if (linkError) {
       log.error("Failed to link client records by email — account created but projects may not appear", {
-        userId: result.data.userId,
-        errorCode: linkError.code
+        errorCode: linkError.code,
+        userId: result.data.userId
       });
     }
 
-    return { success: true, data: true };
+    return { data: true, success: true };
   });
 }

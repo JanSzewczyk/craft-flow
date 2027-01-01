@@ -1,20 +1,18 @@
 import { expect, fn } from "storybook/test";
-
+import preview from "~/.storybook/preview";
 import { ContactSection } from "./contact-section";
 
-import preview from "~/.storybook/preview";
-
 const meta = preview.meta({
-  title: "Contact/Contact Section",
   component: ContactSection,
   parameters: {
     layout: "padded"
-  }
+  },
+  title: "Contact/Contact Section"
 });
 
 export const Section = meta.story({
   args: {
-    onSubmitAction: fn(async () => ({ success: true as const, data: null }))
+    onSubmitAction: fn(async () => ({ data: null, success: true as const }))
   }
 });
 

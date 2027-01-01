@@ -1,10 +1,9 @@
-import { eq } from "drizzle-orm";
-
 import { getLogger } from "@logtape/logtape";
-import { db, type DbClient } from "~/lib/supabase/db";
+import { eq } from "drizzle-orm";
+import { type DbClient, db } from "~/lib/supabase/db";
 import { categorizeSupabaseError, SupabaseServiceError, type SupabaseServiceResult } from "~/lib/supabase/errors";
 
-import { addresses, type Address } from "../schema";
+import { type Address, addresses } from "../schema";
 
 const log = getLogger(["app", "shared", "db"]);
 const RESOURCE_NAME = "Address";

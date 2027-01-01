@@ -1,10 +1,5 @@
 "use client";
 
-import * as React from "react";
-
-import { clsx } from "clsx";
-import { MenuIcon } from "lucide-react";
-
 import {
   Button,
   Header,
@@ -16,8 +11,12 @@ import {
   SheetTitle,
   SheetTrigger
 } from "@szum-tech/design-system";
+
+import { clsx } from "clsx";
+import { MenuIcon } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import * as React from "react";
 import { ThemeToggle } from "~/components/ui/theme-toggle";
 
 import { BrandLogo } from "./brand-logo";
@@ -44,8 +43,7 @@ function DesktopNav() {
         const isActive = pathname === link.href;
         return (
           <Link
-            key={link.href}
-            href={link.href}
+            aria-current={isActive ? "page" : undefined}
             className={clsx(
               "text-heading-h4 group/link relative transition-all duration-200",
               isActive
@@ -54,7 +52,8 @@ function DesktopNav() {
               !isActive &&
                 "after:bg-primary after:absolute after:-bottom-1 after:left-0 after:h-0.5 after:w-0 after:transition-all after:duration-300 after:ease-out after:content-[''] hover:group-focus/link:after:w-full"
             )}
-            aria-current={isActive ? "page" : undefined}
+            href={link.href}
+            key={link.href}
           >
             {link.label}
           </Link>
@@ -72,9 +71,9 @@ function MobileNav() {
   const [open, setOpen] = React.useState<boolean>(false);
 
   return (
-    <Sheet open={open} onOpenChange={setOpen}>
+    <Sheet onOpenChange={setOpen} open={open}>
       <SheetTrigger asChild>
-        <Button variant="ghost" size="icon" className="md:hidden" aria-label="Open menu">
+        <Button aria-label="Open menu" className="md:hidden" size="icon" variant="ghost">
           <MenuIcon className="size-5" />
         </Button>
       </SheetTrigger>
@@ -88,16 +87,16 @@ function MobileNav() {
               const isActive = pathname === link.href;
               return (
                 <Link
-                  key={link.href}
-                  href={link.href}
-                  onClick={() => setOpen(false)}
+                  aria-current={isActive ? "page" : undefined}
                   className={clsx(
                     "text-body-lg group/link px-3 py-2 transition-all duration-200",
                     isActive
                       ? "text-primary bg-primary/5 rounded"
                       : "text-muted-foreground hover:text-primary hover:bg-muted/50"
                   )}
-                  aria-current={isActive ? "page" : undefined}
+                  href={link.href}
+                  key={link.href}
+                  onClick={() => setOpen(false)}
                 >
                   {link.label}
                 </Link>
@@ -107,12 +106,12 @@ function MobileNav() {
         </div>
         <Separator />
         <SheetFooter>
-          <Button variant="outline" fullWidth asChild>
+          <Button asChild fullWidth variant="outline">
             <Link href="/pricing" onClick={() => setOpen(false)}>
               Rozpocznij okres próbny
             </Link>
           </Button>
-          <Button fullWidth asChild>
+          <Button asChild fullWidth>
             <Link href="/sign-in" onClick={() => setOpen(false)}>
               Zaloguj się
             </Link>
@@ -129,10 +128,10 @@ function MobileNav() {
 function HeaderActions() {
   return (
     <div className="flex items-center gap-2">
-      <Button variant="outline" size="default" className="hidden xl:flex" asChild>
+      <Button asChild className="hidden xl:flex" size="default" variant="outline">
         <Link href="/pricing">Rozpocznij okres próbny</Link>
       </Button>
-      <Button size="default" className="hidden sm:flex" asChild>
+      <Button asChild className="hidden sm:flex" size="default">
         <Link href="/sign-in">Zaloguj się</Link>
       </Button>
       <MobileNav />
@@ -162,7 +161,7 @@ export function MarketingHeader() {
         <DesktopNav />
         <div className="flex gap-3">
           <ThemeToggle />
-          <Separator orientation="vertical" className="h-auto!" />
+          <Separator className="h-auto!" orientation="vertical" />
           <HeaderActions />
         </div>
       </div>

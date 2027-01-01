@@ -11,19 +11,19 @@ import { expect } from "storybook/test";
 import preview from "~/.storybook/preview";
 
 import { clientProjectDetailBuilder, clientProjectStepBuilder } from "~/features/projects/test/builders";
-import { type ClientProjectDetail } from "~/features/projects/types/project";
+import type { ClientProjectDetail } from "~/features/projects/types/project";
 
 import { ClientProjectTimeline } from "./client-project-timeline";
 
 const meta = preview.meta({
-  title: "Features/CRM/Portal/Client Project Timeline",
+  args: {
+    project: clientProjectDetailBuilder.one()
+  },
   component: ClientProjectTimeline,
   parameters: {
     layout: "padded"
   },
-  args: {
-    project: clientProjectDetailBuilder.one()
-  }
+  title: "Features/CRM/Portal/Client Project Timeline"
 });
 
 export const Empty = meta.story({});
@@ -39,15 +39,15 @@ Empty.test("Renders empty state content", async ({ canvas, step }) => {
 });
 
 const inProgressDetail: ClientProjectDetail = clientProjectDetailBuilder.one({
-  traits: "withSteps",
   overrides: {
+    completedSteps: 1,
     steps: [
-      clientProjectStepBuilder.one({ traits: "completed", overrides: { orderIndex: 0, title: "Etap pierwszy" } }),
-      clientProjectStepBuilder.one({ traits: "pending", overrides: { orderIndex: 1, title: "Etap drugi" } }),
-      clientProjectStepBuilder.one({ traits: "pending", overrides: { orderIndex: 2, title: "Etap trzeci" } })
-    ],
-    completedSteps: 1
-  }
+      clientProjectStepBuilder.one({ overrides: { orderIndex: 0, title: "Etap pierwszy" }, traits: "completed" }),
+      clientProjectStepBuilder.one({ overrides: { orderIndex: 1, title: "Etap drugi" }, traits: "pending" }),
+      clientProjectStepBuilder.one({ overrides: { orderIndex: 2, title: "Etap trzeci" }, traits: "pending" })
+    ]
+  },
+  traits: "withSteps"
 });
 
 export const InProgress = meta.story({

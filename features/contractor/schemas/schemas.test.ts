@@ -5,16 +5,16 @@ import { emailSchema } from "~/features/contractor/schemas/email-schema";
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
 const VALID_COMPANY = {
+  address: null,
   companyName: "Stolarnia u Jana",
-  industry: "woodworking",
-  phone: null,
-  nip: null,
-  regon: null,
   email: "jan@stolarnia.pl",
-  address: null
+  industry: "woodworking",
+  nip: null,
+  phone: null,
+  regon: null
 };
-const VALID_BRANDING = { logoUrl: "https://example.com/logo.png", brandColor: "#2563EB" };
-const VALID_EMAIL = { emailSubject: "Temat", emailBody: "Treść wiadomości email" };
+const VALID_BRANDING = { brandColor: "#2563EB", logoUrl: "https://example.com/logo.png" };
+const VALID_EMAIL = { emailBody: "Treść wiadomości email", emailSubject: "Temat" };
 
 // ─── companyDetailsSchema ─────────────────────────────────────────────────────
 

@@ -1,7 +1,6 @@
-import { build } from "mimicry-js";
-
 import { faker } from "@faker-js/faker";
-import { type CompanyDetailsFormData } from "~/features/contractor/schemas/company-details-schema";
+import { build } from "mimicry-js";
+import type { CompanyDetailsFormData } from "~/features/contractor/schemas/company-details-schema";
 
 /**
  * Builder for CompanyDetailsFormData test data.
@@ -24,7 +23,9 @@ import { type CompanyDetailsFormData } from "~/features/contractor/schemas/compa
  */
 export const companyDetailsFormBuilder = build<CompanyDetailsFormData>({
   fields: {
+    address: null,
     companyName: () => faker.company.name(),
+    email: () => faker.internet.email(),
     industry: () =>
       faker.helpers.arrayElement([
         "stolarstwo",
@@ -38,21 +39,19 @@ export const companyDetailsFormBuilder = build<CompanyDetailsFormData>({
         "hvac",
         "inna"
       ]),
-    phone: () => faker.phone.number({ style: "international" }),
-    email: () => faker.internet.email(),
     nip: null,
-    regon: null,
-    address: null
+    phone: () => faker.phone.number({ style: "international" }),
+    regon: null
   },
   traits: {
     withAddress: {
       overrides: {
         address: {
-          street: () => faker.location.streetAddress(),
-          postalCode: () => faker.location.zipCode("##-###"),
+          additionalInfo: null,
           city: () => faker.location.city(),
           country: "Polska",
-          additionalInfo: null
+          postalCode: () => faker.location.zipCode("##-###"),
+          street: () => faker.location.streetAddress()
         }
       }
     },

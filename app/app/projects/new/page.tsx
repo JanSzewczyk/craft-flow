@@ -1,6 +1,3 @@
-import { InfoIcon } from "lucide-react";
-import { type Metadata } from "next";
-
 import { auth } from "@clerk/nextjs/server";
 import { getLogger } from "@logtape/logtape";
 import {
@@ -14,6 +11,8 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator
 } from "@szum-tech/design-system";
+import { InfoIcon } from "lucide-react";
+import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getClientsByContractorId } from "~/features/crm/server/db";
@@ -44,18 +43,18 @@ async function loadData() {
     ]);
 
     if (templatesError) {
-      log.error("Failed to load templates", { userId, errorCode: templatesError.code });
+      log.error("Failed to load templates", { errorCode: templatesError.code, userId });
       throw templatesError;
     }
     if (clientsError) {
-      log.error("Failed to load clients", { userId, errorCode: clientsError.code });
+      log.error("Failed to load clients", { errorCode: clientsError.code, userId });
       throw clientsError;
     }
 
     return {
-      templates,
+      atLimit,
       clients,
-      atLimit
+      templates
     };
   });
 }
@@ -99,7 +98,7 @@ export default async function NewProjectPage() {
         </Alert>
       ) : null}
 
-      <CreateProjectForm clients={clients} templates={templates} onCreateAction={createProjectAction} />
+      <CreateProjectForm clients={clients} onCreateAction={createProjectAction} templates={templates} />
     </div>
   );
 }

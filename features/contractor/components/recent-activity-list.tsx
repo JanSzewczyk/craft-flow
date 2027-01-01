@@ -1,5 +1,3 @@
-import * as React from "react";
-
 import {
   Avatar,
   AvatarFallback,
@@ -18,24 +16,25 @@ import {
   ItemTitle
 } from "@szum-tech/design-system";
 import Link from "next/link";
-import { type RecentActivityItem } from "~/features/contractor/server/db/dashboard";
+import * as React from "react";
+import type { RecentActivityItem } from "~/features/contractor/server/db/dashboard";
 import { formatRelativeTime } from "~/utils/date";
 import { getInitials } from "~/utils/users";
 
 const STATUS_LABELS: Record<string, string> = {
-  DRAFT: "Szkic",
   ACTIVE: "Aktywny",
-  COMPLETED: "Zakończony",
   ARCHIVED: "Zarchiwizowany",
-  DELETED: "Usunięty"
+  COMPLETED: "Zakończony",
+  DELETED: "Usunięty",
+  DRAFT: "Szkic"
 };
 
 const STATUS_VARIANTS: Record<string, BadgeVariant> = {
-  DRAFT: "outline",
   ACTIVE: "primary",
-  COMPLETED: "success",
   ARCHIVED: "secondary",
-  DELETED: "error"
+  COMPLETED: "success",
+  DELETED: "error",
+  DRAFT: "outline"
 };
 
 type RecentActivityListProps = {
@@ -47,8 +46,8 @@ export function RecentActivityList({ items }: RecentActivityListProps) {
     <section className="space-y-4">
       <div className="relative flex items-center justify-between">
         <h2 className="text-heading-h3">Ostatnia aktywność</h2>
-        <Button variant="link" className="absolute top-0 right-0" asChild>
-          <Link href="/app/projects" className="text-primary text-sm font-semibold hover:underline">
+        <Button asChild className="absolute top-0 right-0" variant="link">
+          <Link className="text-primary text-sm font-semibold hover:underline" href="/app/projects">
             Zobacz wszystko
           </Link>
         </Button>
@@ -61,7 +60,7 @@ export function RecentActivityList({ items }: RecentActivityListProps) {
           <ItemGroup>
             {items.map((item, index) => (
               <React.Fragment key={item.projectId}>
-                <Item key={item.projectId} asChild>
+                <Item asChild key={item.projectId}>
                   <Link href={`/app/projects/${item.projectId}`}>
                     <ItemMedia>
                       <Avatar className="size-10">

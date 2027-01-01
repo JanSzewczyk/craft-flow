@@ -1,13 +1,12 @@
-import { SparklesIcon } from "lucide-react";
-
 import { Status } from "@szum-tech/design-system";
+import { SparklesIcon } from "lucide-react";
 
 export function AboutHeroSection() {
   return (
     <section className="py-16 text-center md:py-24">
       <div className="container">
         <Status variant="primary">
-          <SparklesIcon className="size-4" aria-hidden="true" />
+          <SparklesIcon aria-hidden="true" className="size-4" />
           The Trust Builder
         </Status>
 

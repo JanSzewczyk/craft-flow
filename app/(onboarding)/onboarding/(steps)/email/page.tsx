@@ -4,7 +4,7 @@ import { StepperContent } from "@szum-tech/design-system";
 import { redirect } from "next/navigation";
 import { EmailForm } from "~/features/onboarding/components/forms/email-form";
 import { OnboardingStep } from "~/features/onboarding/constants/onboarding-steps";
-import { type EmailFormData } from "~/features/onboarding/schemas";
+import type { EmailFormData } from "~/features/onboarding/schemas";
 import { submitEmailAction } from "~/features/onboarding/server/actions/submit-email";
 import { getCachedOnboardingState } from "~/features/onboarding/server/db";
 import { getOnboardingPlanConfig } from "~/features/onboarding/server/services/step-service";
@@ -27,15 +27,15 @@ async function loadData() {
     const [onboardingError, onboarding] = await getCachedOnboardingState({ contractorId: userId });
     if (onboardingError) {
       log.error("Failed to load onboarding data", {
-        userId,
         errorCode: onboardingError.code,
-        isRetryable: onboardingError.isRetryable
+        isRetryable: onboardingError.isRetryable,
+        userId
       });
       throw onboardingError;
     }
 
     log.info("Successfully loaded email page data", { userId });
-    return { onboardingState: onboarding, config };
+    return { config, onboardingState: onboarding };
   });
 }
 
@@ -63,8 +63,8 @@ export default async function EmailPage() {
 
       <EmailForm
         defaultValues={onboardingState.emailConfig}
-        onContinueAction={handleSubmitEmail}
         onBackAction={handleBack}
+        onContinueAction={handleSubmitEmail}
       />
     </StepperContent>
   );

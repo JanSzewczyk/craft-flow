@@ -1,17 +1,17 @@
 const mocks = vi.hoisted(() => ({
   auth: vi.fn(),
-  revalidatePath: vi.fn(),
   createClient: vi.fn(),
-  updateClient: vi.fn(),
-  deleteClient: vi.fn()
+  deleteClient: vi.fn(),
+  revalidatePath: vi.fn(),
+  updateClient: vi.fn()
 }));
 
 vi.mock("@clerk/nextjs/server", () => ({ auth: mocks.auth }));
 vi.mock("next/cache", () => ({ revalidatePath: mocks.revalidatePath }));
 vi.mock("~/features/crm/server/services/clients.service", () => ({
   createClient: mocks.createClient,
-  updateClient: mocks.updateClient,
-  deleteClient: mocks.deleteClient
+  deleteClient: mocks.deleteClient,
+  updateClient: mocks.updateClient
 }));
 
 import { clientBuilder, clientFormBuilder } from "~/features/crm/test/builders";
@@ -38,33 +38,33 @@ describe("createClientAction", () => {
   test("returns error when unauthenticated", async () => {
     mocks.auth.mockResolvedValue(UNAUTHENTICATED);
     const result = await createClientAction(clientData);
-    expect(result).toEqual({ success: false, error: "Nie jesteś zalogowany" });
+    expect(result).toEqual({ error: "Nie jesteś zalogowany", success: false });
     expect(mocks.createClient).not.toHaveBeenCalled();
   });
 
   test("returns error when service fails with unknown error", async () => {
     mocks.createClient.mockResolvedValue([SupabaseServiceError.unknown(), null]);
     const result = await createClientAction(clientData);
-    expect(result).toEqual({ success: false, error: "Wystąpił błąd serwera. Spróbuj ponownie." });
+    expect(result).toEqual({ error: "Wystąpił błąd serwera. Spróbuj ponownie.", success: false });
   });
 
   test("returns error when service fails with already_exists", async () => {
     mocks.createClient.mockResolvedValue([SupabaseServiceError.alreadyExists("Client"), null]);
     const result = await createClientAction(clientData);
-    expect(result).toEqual({ success: false, error: "Klient o tym adresie e-mail już istnieje" });
+    expect(result).toEqual({ error: "Klient o tym adresie e-mail już istnieje", success: false });
   });
 
   test("returns error when permission denied", async () => {
     mocks.createClient.mockResolvedValue([SupabaseServiceError.unauthorized(), null]);
     const result = await createClientAction(clientData);
-    expect(result).toEqual({ success: false, error: "Brak uprawnień" });
+    expect(result).toEqual({ error: "Brak uprawnień", success: false });
   });
 
   test("revalidates path and returns success on success", async () => {
     mocks.createClient.mockResolvedValue([null, mockClient]);
     const result = await createClientAction(clientData);
     expect(mocks.revalidatePath).toHaveBeenCalledWith("/app/clients");
-    expect(result).toEqual({ success: true, data: mockClient, message: "Klient został dodany" });
+    expect(result).toEqual({ data: mockClient, message: "Klient został dodany", success: true });
   });
 
   test("calls service with correct userId and data", async () => {
@@ -80,20 +80,20 @@ describe("updateClientAction", () => {
   test("returns error when unauthenticated", async () => {
     mocks.auth.mockResolvedValue(UNAUTHENTICATED);
     const result = await updateClientAction("client-1", clientData);
-    expect(result).toEqual({ success: false, error: "Nie jesteś zalogowany" });
+    expect(result).toEqual({ error: "Nie jesteś zalogowany", success: false });
     expect(mocks.updateClient).not.toHaveBeenCalled();
   });
 
   test("returns error when client not found", async () => {
     mocks.updateClient.mockResolvedValue([SupabaseServiceError.notFound("Client"), null]);
     const result = await updateClientAction("client-1", clientData);
-    expect(result).toEqual({ success: false, error: "Klient nie istnieje" });
+    expect(result).toEqual({ error: "Klient nie istnieje", success: false });
   });
 
   test("returns error when permission denied", async () => {
     mocks.updateClient.mockResolvedValue([SupabaseServiceError.unauthorized(), null]);
     const result = await updateClientAction("client-1", clientData);
-    expect(result).toEqual({ success: false, error: "Brak uprawnień" });
+    expect(result).toEqual({ error: "Brak uprawnień", success: false });
   });
 
   test("returns error when attempting to change email of registered client", async () => {
@@ -102,20 +102,20 @@ describe("updateClientAction", () => {
       null
     ]);
     const result = await updateClientAction("client-1", clientData);
-    expect(result).toEqual({ success: false, error: "Nie można edytować adresu e-mail zarejestrowanego klienta" });
+    expect(result).toEqual({ error: "Nie można edytować adresu e-mail zarejestrowanego klienta", success: false });
   });
 
   test("revalidates path and returns success on success", async () => {
     mocks.updateClient.mockResolvedValue([null, mockClient]);
     const result = await updateClientAction("client-1", clientData);
     expect(mocks.revalidatePath).toHaveBeenCalledWith("/app/clients");
-    expect(result).toEqual({ success: true, data: mockClient, message: "Dane klienta zostały zaktualizowane" });
+    expect(result).toEqual({ data: mockClient, message: "Dane klienta zostały zaktualizowane", success: true });
   });
 
   test("calls service with correct userId, id and data", async () => {
     mocks.updateClient.mockResolvedValue([null, mockClient]);
     await updateClientAction("client-1", clientData);
-    expect(mocks.updateClient).toHaveBeenCalledWith({ contractorId: "user-1", clientId: "client-1", data: clientData });
+    expect(mocks.updateClient).toHaveBeenCalledWith({ clientId: "client-1", contractorId: "user-1", data: clientData });
   });
 });
 
@@ -125,29 +125,29 @@ describe("deleteClientAction", () => {
   test("returns error when unauthenticated", async () => {
     mocks.auth.mockResolvedValue(UNAUTHENTICATED);
     const result = await deleteClientAction("client-1");
-    expect(result).toEqual({ success: false, error: "Nie jesteś zalogowany" });
+    expect(result).toEqual({ error: "Nie jesteś zalogowany", success: false });
     expect(mocks.deleteClient).not.toHaveBeenCalled();
   });
 
   test("returns error when permission denied", async () => {
     mocks.deleteClient.mockResolvedValue([SupabaseServiceError.unauthorized(), null]);
     const result = await deleteClientAction("client-1");
-    expect(result).toEqual({ success: false, error: "Brak uprawnień" });
+    expect(result).toEqual({ error: "Brak uprawnień", success: false });
   });
 
   test("returns error when client has associated projects", async () => {
     const fkError = new SupabaseServiceError({
       code: "fk_constraint",
-      message: "Client has associated projects",
       isFkConstraint: true,
-      isRetryable: false
+      isRetryable: false,
+      message: "Client has associated projects"
     });
     mocks.deleteClient.mockResolvedValue([fkError, null]);
     const result = await deleteClientAction("client-1");
     expect(result).toEqual({
-      success: false,
       error:
-        "Nie możesz usunąć tego klienta, ponieważ posiada on przypisane projekty. Najpierw usuń lub zarchiwizuj jego projekty."
+        "Nie możesz usunąć tego klienta, ponieważ posiada on przypisane projekty. Najpierw usuń lub zarchiwizuj jego projekty.",
+      success: false
     });
   });
 
@@ -155,12 +155,12 @@ describe("deleteClientAction", () => {
     mocks.deleteClient.mockResolvedValue([null, { id: "client-1" }]);
     const result = await deleteClientAction("client-1");
     expect(mocks.revalidatePath).toHaveBeenCalledWith("/app/clients");
-    expect(result).toEqual({ success: true, data: { id: "client-1" }, message: "Klient został usunięty" });
+    expect(result).toEqual({ data: { id: "client-1" }, message: "Klient został usunięty", success: true });
   });
 
   test("calls service with correct userId and id", async () => {
     mocks.deleteClient.mockResolvedValue([null, { id: "client-1" }]);
     await deleteClientAction("client-1");
-    expect(mocks.deleteClient).toHaveBeenCalledWith({ contractorId: "user-1", clientId: "client-1" });
+    expect(mocks.deleteClient).toHaveBeenCalledWith({ clientId: "client-1", contractorId: "user-1" });
   });
 });

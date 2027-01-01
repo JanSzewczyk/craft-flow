@@ -1,6 +1,3 @@
-import { PlusIcon } from "lucide-react";
-import { type Metadata } from "next";
-
 import { auth } from "@clerk/nextjs/server";
 import { getLogger } from "@logtape/logtape";
 import {
@@ -12,6 +9,8 @@ import {
   BreadcrumbSeparator,
   Button
 } from "@szum-tech/design-system";
+import { PlusIcon } from "lucide-react";
+import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { PaginationNav } from "~/components/ui/pagination-nav";
@@ -42,15 +41,15 @@ async function loadData(searchParams: PageProps<"/app/clients">["searchParams"])
 
     const [listError, listResult] = await getClientList({
       contractorId: userId,
-      options: { search, page, perPage: 10 }
+      options: { page, perPage: 10, search }
     });
     if (listError) {
-      log.error("Failed to load client list", { userId, errorCode: listError.code });
+      log.error("Failed to load client list", { errorCode: listError.code, userId });
       throw listError;
     }
 
     log.info("Successfully loaded clients page data", { userId });
-    return { search, listResult };
+    return { listResult, search };
   });
 }
 

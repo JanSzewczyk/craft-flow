@@ -1,9 +1,5 @@
 "use client";
 
-import * as React from "react";
-
-import { useForm } from "react-hook-form";
-
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
   Button,
@@ -17,11 +13,12 @@ import {
   toast
 } from "@szum-tech/design-system";
 import { useRouter } from "next/navigation";
+import * as React from "react";
+import { useForm } from "react-hook-form";
 import { ClientFormFields } from "~/features/crm/components/forms/client-form-fields";
-import { clientSchema, type ClientFormData } from "~/features/crm/schemas/client-schema";
-import { type ActionResponse } from "~/lib/action-types";
-
-import { type Client } from "~/features/crm/types/client";
+import { type ClientFormData, clientSchema } from "~/features/crm/schemas/client-schema";
+import type { Client } from "~/features/crm/types/client";
+import type { ActionResponse } from "~/lib/action-types";
 
 type CreateClientDialogProps = {
   onCreateAction(data: ClientFormData): ActionResponse<Client>;
@@ -32,8 +29,8 @@ export function CreateClientDialog({ onCreateAction }: CreateClientDialogProps) 
   const [isSubmitting, setIsSubmitting] = React.useState(false);
 
   const form = useForm<ClientFormData>({
-    resolver: zodResolver(clientSchema),
-    defaultValues: { name: "", email: "", phone: null }
+    defaultValues: { email: "", name: "", phone: null },
+    resolver: zodResolver(clientSchema)
   });
 
   async function handleSubmit(data: ClientFormData) {
@@ -68,7 +65,7 @@ export function CreateClientDialog({ onCreateAction }: CreateClientDialogProps) 
             Dane klienta pozwolą na przesyłanie mu bezpiecznych linków do podglądu postępów prac.
           </DialogDescription>
         </DialogHeader>
-        <form onSubmit={form.handleSubmit(handleSubmit)} noValidate>
+        <form noValidate onSubmit={form.handleSubmit(handleSubmit)}>
           <div className="px-4 py-2">
             <ClientFormFields form={form} />
           </div>
@@ -76,7 +73,7 @@ export function CreateClientDialog({ onCreateAction }: CreateClientDialogProps) 
             <DialogClose asChild>
               <Button variant="secondary">Anuluj</Button>
             </DialogClose>
-            <Button type="submit" loading={isSubmitting}>
+            <Button loading={isSubmitting} type="submit">
               Dodaj klienta
             </Button>
           </DialogFooter>

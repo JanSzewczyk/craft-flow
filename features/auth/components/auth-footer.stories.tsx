@@ -1,11 +1,8 @@
 import { expect } from "storybook/test";
-
+import preview from "~/.storybook/preview";
 import { AuthFooter } from "./auth-footer";
 
-import preview from "~/.storybook/preview";
-
 const meta = preview.meta({
-  title: "Auth/Auth Footer",
   component: AuthFooter,
   parameters: {
     layout: "centered",
@@ -15,7 +12,8 @@ const meta = preview.meta({
         pathname: "/"
       }
     }
-  }
+  },
+  title: "Auth/Auth Footer"
 });
 
 export const AuthFooterStory = meta.story({ name: "Auth Footer" });

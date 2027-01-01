@@ -1,15 +1,13 @@
 "use client";
 
-import * as React from "react";
-
-import { type DefaultValues, useForm, useFormState } from "react-hook-form";
-
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button, toast } from "@szum-tech/design-system";
+import * as React from "react";
+import { type DefaultValues, useForm, useFormState } from "react-hook-form";
 import { BrandingFormFields, type LogoState } from "~/features/contractor/components/form/branding-form-fields";
-import { brandingSchema, type BrandingFormData } from "~/features/contractor/schemas/branding-schema";
+import { type BrandingFormData, brandingSchema } from "~/features/contractor/schemas/branding-schema";
 import { DEFAULT_BRAND_COLOR } from "~/features/onboarding/constants/branding-colors";
-import { type ActionResponse } from "~/lib/action-types";
+import type { ActionResponse } from "~/lib/action-types";
 
 function getInitialLogoState(defaultValues?: DefaultValues<BrandingFormData> | null): LogoState {
   if (defaultValues?.logoUrl) {
@@ -37,8 +35,8 @@ export function BrandingForm({
   const [files, setFiles] = React.useState<File[]>([]);
 
   const form = useForm<BrandingFormData>({
-    resolver: zodResolver(brandingSchema),
-    defaultValues: defaultValues ?? { logoUrl: null, brandColor: DEFAULT_BRAND_COLOR }
+    defaultValues: defaultValues ?? { brandColor: DEFAULT_BRAND_COLOR, logoUrl: null },
+    resolver: zodResolver(brandingSchema)
   });
 
   const { isDirty, isSubmitting } = useFormState({ control: form.control });
@@ -72,7 +70,7 @@ export function BrandingForm({
       options.onProgress(file, 100);
       options.onSuccess(file);
       form.setValue("logoUrl", result.data.url, { shouldDirty: true });
-      setLogoState({ mode: "file", file });
+      setLogoState({ file, mode: "file" });
       toast.success("Logo przesłane");
     } else {
       options.onError(file, new Error(result.error));
@@ -85,7 +83,7 @@ export function BrandingForm({
     if (currentUrl && deleteLogoAction) {
       await deleteLogoAction(currentUrl);
     }
-    form.setValue("logoUrl", "", { shouldValidate: false, shouldDirty: true });
+    form.setValue("logoUrl", "", { shouldDirty: true, shouldValidate: false });
     setFiles([]);
     setLogoState({ mode: "none" });
   }
@@ -108,22 +106,22 @@ export function BrandingForm({
   }, []);
 
   return (
-    <form onSubmit={form.handleSubmit(handleSubmit)} noValidate className="w-full max-w-xl gap-6">
+    <form className="w-full max-w-xl gap-6" noValidate onSubmit={form.handleSubmit(handleSubmit)}>
       <BrandingFormFields
+        files={files}
         form={form}
         logoState={logoState}
-        files={files}
-        onFilesChange={setFiles}
-        onUpload={handleUpload}
-        onRemoveLogo={handleRemoveLogo}
         onFileReject={handleFileReject}
+        onFilesChange={setFiles}
+        onRemoveLogo={handleRemoveLogo}
+        onUpload={handleUpload}
       />
 
       <div className="flex justify-end gap-3 pt-4">
-        <Button variant="outline" type="button" disabled={!isDirty} onClick={() => form.reset()}>
+        <Button disabled={!isDirty} onClick={() => form.reset()} type="button" variant="outline">
           Anuluj
         </Button>
-        <Button type="submit" loading={isSubmitting} disabled={!isDirty}>
+        <Button disabled={!isDirty} loading={isSubmitting} type="submit">
           Zapisz zmiany
         </Button>
       </div>

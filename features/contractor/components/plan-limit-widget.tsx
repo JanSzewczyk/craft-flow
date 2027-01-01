@@ -1,6 +1,5 @@
-import { AlertTriangleIcon } from "lucide-react";
-
 import { Button, Card, CardContent, Progress } from "@szum-tech/design-system";
+import { AlertTriangleIcon } from "lucide-react";
 import Link from "next/link";
 import { PlanId } from "~/features/billing/constants";
 
@@ -31,7 +30,7 @@ export function PlanLimitWidget({
         <CardContent className="space-y-2">
           <div className="flex items-center justify-between">
             <span className="text-muted-foreground text-heading-h4 uppercase">{planName}</span>
-            {isNearLimit && <AlertTriangleIcon className="text-warning size-5" aria-hidden="true" />}
+            {isNearLimit && <AlertTriangleIcon aria-hidden="true" className="text-warning size-5" />}
           </div>
 
           <div className="space-y-1">
@@ -44,7 +43,7 @@ export function PlanLimitWidget({
             </p>
           </div>
 
-          {!isUnlimited && <Progress value={usagePercent} className={isNearLimit ? "[&>div]:bg-warning" : undefined} />}
+          {!isUnlimited && <Progress className={isNearLimit ? "[&>div]:bg-warning" : undefined} value={usagePercent} />}
 
           <p className="text-muted-foreground text-body-sm">
             Licznik zresetuje się{" "}

@@ -5,8 +5,8 @@ import { redirect } from "next/navigation";
 import { OnboardingStep } from "~/features/onboarding/constants/onboarding-steps";
 import { type OnboardingState, updateStepData } from "~/features/onboarding/server/db";
 import { getOnboardingPlanConfig } from "~/features/onboarding/server/services/step-service";
-import { type TemplateFormData } from "~/features/templates/schemas/template-schema";
-import { type RedirectAction } from "~/lib/action-types";
+import type { TemplateFormData } from "~/features/templates/schemas/template-schema";
+import type { RedirectAction } from "~/lib/action-types";
 import { withRequestContext } from "~/lib/request-context";
 
 const log = getLogger(["app", "onboarding", "actions"]);
@@ -22,7 +22,7 @@ export async function submitTemplateAction(
     const config = await getOnboardingPlanConfig(OnboardingStep.TEMPLATE);
     if (!config) {
       log.error("No active plan found", { contractorId });
-      return { success: false, error: "Nie znaleziono aktywnego planu" };
+      return { error: "Nie znaleziono aktywnego planu", success: false };
     }
 
     const [error] = await updateStepData({
@@ -34,7 +34,7 @@ export async function submitTemplateAction(
     });
     if (error) {
       log.error("Failed to save template config", { contractorId, errorCode: error.code });
-      return { success: false, error: "Nie udało się zapisać konfiguracji szablonu" };
+      return { error: "Nie udało się zapisać konfiguracji szablonu", success: false };
     }
 
     log.info("Template config saved, redirecting to next step", { contractorId, nextStep: config.nextStep });

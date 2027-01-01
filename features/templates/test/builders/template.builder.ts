@@ -1,7 +1,6 @@
-import { build } from "mimicry-js";
-
 import { faker } from "@faker-js/faker";
-import { type Template, type TemplateStep } from "~/features/templates/server/db/schema";
+import { build } from "mimicry-js";
+import type { Template, TemplateStep } from "~/features/templates/server/db/schema";
 
 /**
  * Builder for Template test data.
@@ -17,15 +16,15 @@ import { type Template, type TemplateStep } from "~/features/templates/server/db
  */
 export const templateBuilder = build<Template>({
   fields: {
-    id: () => faker.string.uuid(),
     contractorId: () => faker.string.uuid(),
-    name: () => faker.lorem.words(3),
-    description: () => faker.lorem.sentence(),
-    steps: (): TemplateStep[] => [
-      { title: faker.lorem.words(3), description: faker.lorem.sentence(), orderIndex: 0 },
-      { title: faker.lorem.words(3), description: null, orderIndex: 1 }
-    ],
     createdAt: () => faker.date.past(),
+    description: () => faker.lorem.sentence(),
+    id: () => faker.string.uuid(),
+    name: () => faker.lorem.words(3),
+    steps: (): TemplateStep[] => [
+      { description: faker.lorem.sentence(), orderIndex: 0, title: faker.lorem.words(3) },
+      { description: null, orderIndex: 1, title: faker.lorem.words(3) }
+    ],
     updatedAt: () => faker.date.recent()
   },
   traits: {

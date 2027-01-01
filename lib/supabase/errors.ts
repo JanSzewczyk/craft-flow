@@ -49,44 +49,44 @@ export class SupabaseServiceError extends BaseServiceError {
   static notFound(resourceName: string): SupabaseServiceError {
     return new SupabaseServiceError({
       code: "not_found",
-      message: `${resourceName} not found`,
       isNotFound: true,
-      isRetryable: false
+      isRetryable: false,
+      message: `${resourceName} not found`
     });
   }
 
   static alreadyExists(resourceName: string): SupabaseServiceError {
     return new SupabaseServiceError({
       code: "already_exists",
-      message: `${resourceName} already exists`,
       isAlreadyExists: true,
-      isRetryable: false
+      isRetryable: false,
+      message: `${resourceName} already exists`
     });
   }
 
   static validation(message: string): SupabaseServiceError {
     return new SupabaseServiceError({
       code: "validation",
-      message,
+      isRetryable: false,
       isValidation: true,
-      isRetryable: false
+      message
     });
   }
 
   static unknown(message: string = "An unexpected error occurred"): SupabaseServiceError {
     return new SupabaseServiceError({
       code: "unknown",
-      message,
-      isRetryable: false
+      isRetryable: false,
+      message
     });
   }
 
   static limitExceeded(max: number): SupabaseServiceError {
     return new SupabaseServiceError({
       code: "limit_exceeded",
-      message: `Resource limit of ${max} exceeded`,
       isLimitExceeded: true,
       isRetryable: false,
+      message: `Resource limit of ${max} exceeded`,
       meta: { max }
     });
   }
@@ -94,17 +94,17 @@ export class SupabaseServiceError extends BaseServiceError {
   static unauthorized(): SupabaseServiceError {
     return new SupabaseServiceError({
       code: "unauthorized",
-      message: "Access denied to this resource",
       isPermissionDenied: true,
-      isRetryable: false
+      isRetryable: false,
+      message: "Access denied to this resource"
     });
   }
 
   static connection(message: string = "Database connection error"): SupabaseServiceError {
     return new SupabaseServiceError({
       code: "connection",
-      message,
-      isRetryable: true
+      isRetryable: true,
+      message
     });
   }
 
@@ -118,43 +118,43 @@ export class SupabaseServiceError extends BaseServiceError {
       // 23505 - unique_violation → alreadyExists
       if (pgCode === "23505") {
         return new SupabaseServiceError({
+          cause: error,
           code: "already_exists",
-          message: `${resourceName} already exists`,
           isAlreadyExists: true,
           isRetryable: false,
-          cause: error
+          message: `${resourceName} already exists`
         });
       }
 
       // 23503 - foreign_key_violation → validation
       if (pgCode === "23503") {
         return new SupabaseServiceError({
+          cause: error,
           code: "validation",
-          message: `Invalid reference in ${resourceName}`,
-          isValidation: true,
           isRetryable: false,
-          cause: error
+          isValidation: true,
+          message: `Invalid reference in ${resourceName}`
         });
       }
 
       // 42P01 - undefined_table → notFound (relation doesn't exist)
       if (pgCode === "42P01") {
         return new SupabaseServiceError({
+          cause: error,
           code: "not_found",
-          message: `${resourceName} relation not found`,
           isNotFound: true,
           isRetryable: false,
-          cause: error
+          message: `${resourceName} relation not found`
         });
       }
 
       // 08xxx - connection errors → connection
       if (pgCode.startsWith("08")) {
         return new SupabaseServiceError({
+          cause: error,
           code: "connection",
-          message: "Database connection error",
           isRetryable: true,
-          cause: error
+          message: "Database connection error"
         });
       }
     }
@@ -163,10 +163,10 @@ export class SupabaseServiceError extends BaseServiceError {
     const message = error instanceof Error ? error.message : "Unknown database error";
     log.error("Unknown database error", { error: toLoggableError(error), resourceName });
     return new SupabaseServiceError({
+      cause: error,
       code: "unknown",
-      message,
       isRetryable: false,
-      cause: error
+      message
     });
   }
 }

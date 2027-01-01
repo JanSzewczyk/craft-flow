@@ -14,7 +14,7 @@ export async function getBillingPeriodStart(userId: string): Promise<Date> {
       return new Date(activeItem.periodStart);
     }
   } catch (error) {
-    log.warn("Failed to fetch billing period from Clerk — using calendar month fallback", { userId, error });
+    log.warn("Failed to fetch billing period from Clerk — using calendar month fallback", { error, userId });
   }
 
   const now = new Date();

@@ -1,21 +1,19 @@
 import { expect, fn, screen, waitFor } from "storybook/test";
-
+import preview from "~/.storybook/preview";
 import { EmailVerificationForm } from "./email-verification-form";
 
-import preview from "~/.storybook/preview";
-
 const meta = preview.meta({
-  title: "Auth/Forms/Email Verification Form",
   component: EmailVerificationForm,
   parameters: {
     layout: "padded"
-  }
+  },
+  title: "Auth/Forms/Email Verification Form"
 });
 
 export const EmptyForm = meta.story({
   args: {
-    onVerify: fn(async () => ({})),
-    onResend: fn(async () => ({}))
+    onResend: fn(async () => ({})),
+    onVerify: fn(async () => ({}))
   }
 });
 
@@ -44,8 +42,8 @@ EmptyForm.test("Renders code field and validates empty submission", async ({ can
 
 export const InvalidCode = meta.story({
   args: {
-    onVerify: fn(async () => ({ error: "Nieprawidłowy lub wygasły kod weryfikacyjny." })),
-    onResend: fn(async () => ({}))
+    onResend: fn(async () => ({})),
+    onVerify: fn(async () => ({ error: "Nieprawidłowy lub wygasły kod weryfikacyjny." }))
   }
 });
 
@@ -68,9 +66,9 @@ InvalidCode.test("Shows error toast on invalid code", async ({ canvas, args, ste
 
 export const WithReset = meta.story({
   args: {
-    onVerify: fn(async () => ({})),
     onResend: fn(async () => ({})),
-    onReset: fn()
+    onReset: fn(),
+    onVerify: fn(async () => ({}))
   }
 });
 
@@ -87,8 +85,8 @@ WithReset.test("Shows reset button and calls onReset on click", async ({ canvas,
 
 export const ResendSuccess = meta.story({
   args: {
-    onVerify: fn(async () => ({})),
-    onResend: fn(async () => ({}))
+    onResend: fn(async () => ({})),
+    onVerify: fn(async () => ({}))
   }
 });
 

@@ -1,16 +1,16 @@
-import { type Metadata } from "next";
+import type { Metadata } from "next";
 
 import { PricingCardsSection, PricingFAQ } from "~/features/marketing/components";
 
 export const metadata: Metadata = {
-  title: "Cennik",
   description:
     "Sprawdź plany CraftFlow – Basic 79 PLN, Standard 149 PLN, Premium 299 PLN. Zacznij z 14-dniowym bezpłatnym okresem próbnym.",
   openGraph: {
-    title: "Cennik CraftFlow – Wybierz plan dla swojego warsztatu",
     description: "14 dni Premium za darmo. Bez karty kredytowej.",
+    title: "Cennik CraftFlow – Wybierz plan dla swojego warsztatu",
     type: "website"
-  }
+  },
+  title: "Cennik"
 };
 
 export default async function PricingPage() {

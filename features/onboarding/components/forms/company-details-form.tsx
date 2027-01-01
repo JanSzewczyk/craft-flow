@@ -1,16 +1,15 @@
 "use client";
 
-import { ArrowRightIcon, InfoIcon } from "lucide-react";
-import { type DefaultValues, useForm } from "react-hook-form";
-
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Alert, AlertTitle, Button, toast } from "@szum-tech/design-system";
+import { ArrowRightIcon, InfoIcon } from "lucide-react";
+import { type DefaultValues, useForm } from "react-hook-form";
 import { CompanyProfileFormFields } from "~/features/contractor/components/form/company-profile-form-fields";
 import {
-  companyDetailsSchema,
-  type CompanyDetailsFormData
+  type CompanyDetailsFormData,
+  companyDetailsSchema
 } from "~/features/contractor/schemas/company-details-schema";
-import { type RedirectAction } from "~/lib/action-types";
+import type { RedirectAction } from "~/lib/action-types";
 
 type CompanyDetailsFormProps = {
   defaultValues?: DefaultValues<CompanyDetailsFormData> | null;
@@ -19,8 +18,8 @@ type CompanyDetailsFormProps = {
 
 export function CompanyDetailsForm({ defaultValues, onContinueAction }: CompanyDetailsFormProps) {
   const form = useForm<CompanyDetailsFormData>({
-    resolver: zodResolver(companyDetailsSchema),
-    defaultValues: defaultValues ?? { address: null }
+    defaultValues: defaultValues ?? { address: null },
+    resolver: zodResolver(companyDetailsSchema)
   });
 
   async function handleSubmit(data: CompanyDetailsFormData) {
@@ -32,7 +31,7 @@ export function CompanyDetailsForm({ defaultValues, onContinueAction }: CompanyD
   }
 
   return (
-    <form onSubmit={form.handleSubmit(handleSubmit)} noValidate className="flex flex-col gap-6">
+    <form className="flex flex-col gap-6" noValidate onSubmit={form.handleSubmit(handleSubmit)}>
       <div className="container-xl w-full space-y-6">
         <CompanyProfileFormFields form={form} />
 
@@ -43,7 +42,7 @@ export function CompanyDetailsForm({ defaultValues, onContinueAction }: CompanyD
       </div>
 
       <div className="flex justify-end gap-4 pt-6">
-        <Button type="submit" loading={form.formState.isSubmitting} startIcon={<ArrowRightIcon />}>
+        <Button loading={form.formState.isSubmitting} startIcon={<ArrowRightIcon />} type="submit">
           Dalej
         </Button>
       </div>

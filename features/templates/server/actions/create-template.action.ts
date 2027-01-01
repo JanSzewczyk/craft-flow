@@ -3,12 +3,12 @@
 import { auth } from "@clerk/nextjs/server";
 import { getLogger } from "@logtape/logtape";
 import { revalidatePath } from "next/cache";
-import { type TemplateFormData } from "~/features/templates/schemas/template-schema";
+import type { TemplateFormData } from "~/features/templates/schemas/template-schema";
 import { createTemplate } from "~/features/templates/server/services/templates.service";
-import { type ActionResponse } from "~/lib/action-types";
+import type { ActionResponse } from "~/lib/action-types";
 import { withRequestContext } from "~/lib/request-context";
 
-import { type Template } from "../db/schema";
+import type { Template } from "../db/schema";
 
 import { mapTemplateServiceError } from "./map-service-error";
 
@@ -19,13 +19,13 @@ export async function createTemplateAction(data: TemplateFormData): ActionRespon
     const { isAuthenticated, userId } = await auth();
     if (!isAuthenticated) {
       log.warn("Unauthenticated access attempt", { operation: "createTemplateAction" });
-      return { success: false, error: "Nie jesteś zalogowany" };
+      return { error: "Nie jesteś zalogowany", success: false };
     }
 
     const [error, template] = await createTemplate({ contractorId: userId, formData: data });
     if (error) return mapTemplateServiceError(error);
 
     revalidatePath("/app/templates");
-    return { success: true, data: template, message: "Szablon został utworzony" };
+    return { data: template, message: "Szablon został utworzony", success: true };
   });
 }

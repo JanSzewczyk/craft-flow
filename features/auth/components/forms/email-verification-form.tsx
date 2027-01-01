@@ -1,12 +1,10 @@
-import * as React from "react";
-
-import { useForm } from "react-hook-form";
-
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button, Field, FieldError, FieldGroup, FieldLabel, Input, toast } from "@szum-tech/design-system";
+import * as React from "react";
+import { useForm } from "react-hook-form";
 import {
-  emailVerificationSchema,
-  type EmailVerificationFormData
+  type EmailVerificationFormData,
+  emailVerificationSchema
 } from "~/features/auth/schemas/email-verification-schema";
 
 type EmailVerificationFormProps = {
@@ -17,10 +15,10 @@ type EmailVerificationFormProps = {
 
 export function EmailVerificationForm({ onVerify, onResend, onReset }: EmailVerificationFormProps) {
   const form = useForm<EmailVerificationFormData>({
-    resolver: zodResolver(emailVerificationSchema),
     defaultValues: {
       code: ""
-    }
+    },
+    resolver: zodResolver(emailVerificationSchema)
   });
 
   const [isResending, setIsResending] = React.useState(false);
@@ -47,26 +45,26 @@ export function EmailVerificationForm({ onVerify, onResend, onReset }: EmailVeri
 
   return (
     <div className="flex flex-col gap-6">
-      <form onSubmit={form.handleSubmit(handleSubmit)} noValidate className="flex flex-col gap-4">
+      <form className="flex flex-col gap-4" noValidate onSubmit={form.handleSubmit(handleSubmit)}>
         <FieldGroup>
           <Field data-invalid={!!form.formState.errors.code}>
             <FieldLabel htmlFor="code">Kod weryfikacyjny</FieldLabel>
             <Input
-              id="code"
-              placeholder="123456"
+              aria-describedby={form.formState.errors.code ? "code-error" : undefined}
+              aria-invalid={!!form.formState.errors.code}
               autoComplete="one-time-code"
+              className="text-center"
+              id="code"
               inputMode="numeric"
               maxLength={6}
-              aria-invalid={!!form.formState.errors.code}
-              aria-describedby={form.formState.errors.code ? "code-error" : undefined}
-              className="text-center"
+              placeholder="123456"
               {...form.register("code")}
             />
             <FieldError errors={[form.formState.errors.code]} />
           </Field>
         </FieldGroup>
 
-        <Button type="submit" fullWidth loading={form.formState.isSubmitting}>
+        <Button fullWidth loading={form.formState.isSubmitting} type="submit">
           {form.formState.isSubmitting ? "Weryfikacja..." : "Zweryfikuj e-mail"}
         </Button>
       </form>
@@ -75,10 +73,10 @@ export function EmailVerificationForm({ onVerify, onResend, onReset }: EmailVeri
         <div className="text-body-sm">
           <span className="text-muted-foreground">Nie otrzymałeś kodu?</span>
           <button
-            type="button"
-            onClick={handleResend}
-            disabled={isResending}
             className="text-primary ml-1 font-medium hover:underline disabled:opacity-50"
+            disabled={isResending}
+            onClick={handleResend}
+            type="button"
           >
             {isResending ? "Wysyłanie..." : "Wyślij ponownie"}
           </button>
@@ -86,10 +84,10 @@ export function EmailVerificationForm({ onVerify, onResend, onReset }: EmailVeri
 
         {onReset && (
           <Button
+            className="text-muted-foreground hover:text-foreground font-medium hover:underline"
+            onClick={onReset}
             type="button"
             variant="link"
-            onClick={onReset}
-            className="text-muted-foreground hover:text-foreground font-medium hover:underline"
           >
             Wróć do logowania
           </Button>

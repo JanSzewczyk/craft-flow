@@ -1,10 +1,9 @@
 import "server-only";
 
-import { type ExtractTablesWithRelations } from "drizzle-orm";
-import postgres from "postgres";
-
-import { type PgTransaction } from "drizzle-orm/pg-core";
+import type { ExtractTablesWithRelations } from "drizzle-orm";
+import type { PgTransaction } from "drizzle-orm/pg-core";
 import { drizzle, type PostgresJsDatabase, type PostgresJsQueryResultHKT } from "drizzle-orm/postgres-js";
+import postgres from "postgres";
 import { env } from "~/data/env/server";
 
 import * as schema from "./schema";

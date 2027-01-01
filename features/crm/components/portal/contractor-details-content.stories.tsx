@@ -1,9 +1,7 @@
 import { expect } from "storybook/test";
-
-import { clientContractorListItemBuilder } from "~/features/projects/test/builders";
-import { type ClientContractorListItem } from "~/features/projects/types/contractor";
-
 import preview from "~/.storybook/preview";
+import { clientContractorListItemBuilder } from "~/features/projects/test/builders";
+import type { ClientContractorListItem } from "~/features/projects/types/contractor";
 
 import { ContractorDetailsContent } from "./contractor-details-content";
 
@@ -21,14 +19,14 @@ const fullDetailsContractor: ClientContractorListItem = clientContractorListItem
 });
 
 const meta = preview.meta({
-  title: "Features/CRM/Portal/Contractor Details Content",
+  args: {
+    contractor: minimalContractor
+  },
   component: ContractorDetailsContent,
   parameters: {
     layout: "padded"
   },
-  args: {
-    contractor: minimalContractor
-  }
+  title: "Features/CRM/Portal/Contractor Details Content"
 });
 
 export const WithMinimalInfo = meta.story({});

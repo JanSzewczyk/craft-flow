@@ -1,4 +1,4 @@
-import * as React from "react";
+import type * as React from "react";
 
 export type PrivacyDataItemProps = {
   icon: React.ReactNode;
@@ -9,7 +9,7 @@ export type PrivacyDataItemProps = {
 export function PrivacyDataItem({ icon, title, description }: PrivacyDataItemProps) {
   return (
     <li className="bg-primary/5 border-primary/10 flex items-start gap-4 rounded border p-4">
-      <div className="bg-primary/10 text-primary shrink-0 rounded p-2" aria-hidden>
+      <div aria-hidden className="bg-primary/10 text-primary shrink-0 rounded p-2">
         {icon}
       </div>
       <div>

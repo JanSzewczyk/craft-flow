@@ -1,16 +1,13 @@
 "use client";
 
-import * as React from "react";
-
-import { useForm } from "react-hook-form";
-
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button, toast } from "@szum-tech/design-system";
+import * as React from "react";
+import { useForm } from "react-hook-form";
 import { ClientFormFields } from "~/features/crm/components/forms/client-form-fields";
-import { clientSchema, type ClientFormData } from "~/features/crm/schemas/client-schema";
-import { type ActionResponse } from "~/lib/action-types";
-
-import { type Client } from "~/features/crm/types/client";
+import { type ClientFormData, clientSchema } from "~/features/crm/schemas/client-schema";
+import type { Client } from "~/features/crm/types/client";
+import type { ActionResponse } from "~/lib/action-types";
 
 type EditClientFormProps = {
   clientId: string;
@@ -23,8 +20,8 @@ export function EditClientForm({ clientId, defaultValues, isEmailLocked, onUpdat
   const [isSubmitting, setIsSubmitting] = React.useState(false);
 
   const form = useForm<ClientFormData>({
-    resolver: zodResolver(clientSchema),
-    defaultValues
+    defaultValues,
+    resolver: zodResolver(clientSchema)
   });
 
   async function handleSubmit(data: ClientFormData) {
@@ -42,10 +39,10 @@ export function EditClientForm({ clientId, defaultValues, isEmailLocked, onUpdat
   }
 
   return (
-    <form onSubmit={form.handleSubmit(handleSubmit)} noValidate className="space-y-6">
+    <form className="space-y-6" noValidate onSubmit={form.handleSubmit(handleSubmit)}>
       <ClientFormFields form={form} isEmailLocked={isEmailLocked} />
       <div className="flex justify-end">
-        <Button type="submit" loading={isSubmitting}>
+        <Button loading={isSubmitting} type="submit">
           Zapisz zmiany
         </Button>
       </div>

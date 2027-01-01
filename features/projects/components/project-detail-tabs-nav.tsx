@@ -1,10 +1,9 @@
 "use client";
 
-import * as React from "react";
-
 import { Tabs, TabsList, TabsTrigger } from "@szum-tech/design-system";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import type * as React from "react";
 
 type ProjectDetailTabsNavProps = {
   projectId: string;
@@ -19,13 +18,13 @@ export function ProjectDetailTabsNav({ projectId, children }: ProjectDetailTabsN
   return (
     <Tabs value={pathname}>
       <TabsList variant="line">
-        <TabsTrigger value={timelinePath} asChild>
-          <Link href={timelinePath} className="px-6 py-3 text-sm font-medium transition-colors">
+        <TabsTrigger asChild value={timelinePath}>
+          <Link className="px-6 py-3 text-sm font-medium transition-colors" href={timelinePath}>
             Oś czasu
           </Link>
         </TabsTrigger>
-        <TabsTrigger value={filesPath} asChild>
-          <Link href={filesPath} className="px-6 py-3 text-sm font-medium transition-colors">
+        <TabsTrigger asChild value={filesPath}>
+          <Link className="px-6 py-3 text-sm font-medium transition-colors" href={filesPath}>
             Wszystkie pliki
           </Link>
         </TabsTrigger>

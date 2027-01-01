@@ -1,5 +1,3 @@
-import { LockIcon, PaletteIcon, MailIcon } from "lucide-react";
-
 import {
   Button,
   Card,
@@ -9,28 +7,29 @@ import {
   CardHeader,
   CardTitle
 } from "@szum-tech/design-system";
+import { LockIcon, MailIcon, PaletteIcon } from "lucide-react";
 import Link from "next/link";
 
 const VARIANT_CONFIG = {
   branding: {
-    icon: PaletteIcon,
-    title: "Dostosuj wygląd swojej marki",
-    description: "Zmień logo, kolor przewodni i spraw, by Twoi klienci widzieli profesjonalny, spójny branding.",
     benefits: [
       "Własne logo firmy w panelu klienta",
       "Kolor przewodni dopasowany do Twojej marki",
       "Podgląd na żywo zmian brandingu"
-    ]
+    ],
+    description: "Zmień logo, kolor przewodni i spraw, by Twoi klienci widzieli profesjonalny, spójny branding.",
+    icon: PaletteIcon,
+    title: "Dostosuj wygląd swojej marki"
   },
   email: {
-    icon: MailIcon,
-    title: "Personalizuj szablony e-mail",
-    description: "Dostosuj treść powiadomień wysyłanych do Twoich klientów — spraw, by wyglądały profesjonalnie.",
     benefits: [
       "Własny temat i treść wiadomości powitalnej",
       "Zmienne dynamiczne (imię klienta, nazwa projektu)",
       "Kolejne szablony wkrótce"
-    ]
+    ],
+    description: "Dostosuj treść powiadomień wysyłanych do Twoich klientów — spraw, by wyglądały profesjonalnie.",
+    icon: MailIcon,
+    title: "Personalizuj szablony e-mail"
   }
 } as const;
 
@@ -54,7 +53,7 @@ export function UpgradePromptCard({ variant }: UpgradePromptCardProps) {
       <CardContent>
         <ul className="text-body-sm text-muted-foreground space-y-2">
           {config.benefits.map((benefit) => (
-            <li key={benefit} className="flex items-start gap-2">
+            <li className="flex items-start gap-2" key={benefit}>
               <span className="text-primary mt-0.5">&#10003;</span>
               <span>{benefit}</span>
             </li>

@@ -1,28 +1,26 @@
 import { expect, fn, screen, waitFor, within } from "storybook/test";
-import { type Client } from "~/features/crm/types/client";
-import { type ActionResponse } from "~/lib/action-types";
-
+import preview from "~/.storybook/preview";
+import type { Client } from "~/features/crm/types/client";
+import type { ActionResponse } from "~/lib/action-types";
 import { CreateClientDialog } from "./create-client-dialog";
 
-import preview from "~/.storybook/preview";
-
 const meta = preview.meta({
-  title: "Features/CRM/Forms/Create Client Dialog",
+  args: {
+    onCreateAction: fn(
+      async () =>
+        ({
+          data: {},
+          message: "Klient został dodany",
+          success: true
+        }) as unknown as ActionResponse<Client>
+    )
+  },
   component: CreateClientDialog,
   parameters: {
     layout: "fullscreen",
     nextjs: { appDirectory: true }
   },
-  args: {
-    onCreateAction: fn(
-      async () =>
-        ({
-          success: true,
-          data: {},
-          message: "Klient został dodany"
-        }) as unknown as ActionResponse<Client>
-    )
-  }
+  title: "Features/CRM/Forms/Create Client Dialog"
 });
 
 export const Default = meta.story({});
@@ -65,7 +63,7 @@ Default.test("Shows validation errors when submitting empty form", async ({ user
 
 export const SubmitSuccess = meta.story({
   args: {
-    onCreateAction: fn(async () => ({ success: true as const, data: {} as never, message: "Klient został dodany" }))
+    onCreateAction: fn(async () => ({ data: {} as never, message: "Klient został dodany", success: true as const }))
   }
 });
 
@@ -92,7 +90,7 @@ SubmitSuccess.test("Calls onCreateAction and shows success toast on valid submit
 
 export const SubmitError = meta.story({
   args: {
-    onCreateAction: fn(async () => ({ success: false as const, error: "Klient z tym adresem e-mail już istnieje" }))
+    onCreateAction: fn(async () => ({ error: "Klient z tym adresem e-mail już istnieje", success: false as const }))
   }
 });
 

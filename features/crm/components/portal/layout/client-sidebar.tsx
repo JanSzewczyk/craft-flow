@@ -1,7 +1,5 @@
 "use client";
 
-import { FolderIcon, HardHatIcon, HistoryIcon, LogOutIcon } from "lucide-react";
-
 import { useClerk } from "@clerk/nextjs";
 import {
   Sidebar,
@@ -15,15 +13,16 @@ import {
   SidebarMenuItem,
   SidebarSeparator
 } from "@szum-tech/design-system";
+import { FolderIcon, HardHatIcon, HistoryIcon, LogOutIcon } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { CraftFlowLogo } from "~/components/ui/brand-logo";
 import { ThemeToggle } from "~/components/ui/theme-toggle";
 
 const NAV_ITEMS = [
-  { label: "Moje Projekty", href: "/client", icon: FolderIcon },
-  { label: "Historia", href: "/client/history", icon: HistoryIcon },
-  { label: "Wykonawcy", href: "/client/contractors", icon: HardHatIcon }
+  { href: "/client", icon: FolderIcon, label: "Moje Projekty" },
+  { href: "/client/history", icon: HistoryIcon, label: "Historia" },
+  { href: "/client/contractors", icon: HardHatIcon, label: "Wykonawcy" }
 ] as const;
 
 export function ClientSidebar() {
@@ -35,7 +34,7 @@ export function ClientSidebar() {
       <SidebarHeader>
         <SidebarMenu>
           <SidebarMenuItem>
-            <SidebarMenuButton size="lg" asChild>
+            <SidebarMenuButton asChild size="lg">
               <Link href="/client">
                 <CraftFlowLogo />
                 <div className="flex flex-col leading-none">
@@ -64,7 +63,7 @@ export function ClientSidebar() {
                     tooltip={item.label}
                   >
                     <Link href={item.href}>
-                      <item.icon className="size-4" aria-hidden="true" />
+                      <item.icon aria-hidden="true" className="size-4" />
                       <span>{item.label}</span>
                     </Link>
                   </SidebarMenuButton>
@@ -78,8 +77,8 @@ export function ClientSidebar() {
       <SidebarFooter>
         <SidebarMenu>
           <SidebarMenuItem>
-            <SidebarMenuButton tooltip="Wyloguj się" onClick={() => signOut({ redirectUrl: "/sign-in" })}>
-              <LogOutIcon className="size-4" aria-hidden="true" />
+            <SidebarMenuButton onClick={() => signOut({ redirectUrl: "/sign-in" })} tooltip="Wyloguj się">
+              <LogOutIcon aria-hidden="true" className="size-4" />
               <span>Wyloguj się</span>
             </SidebarMenuButton>
           </SidebarMenuItem>

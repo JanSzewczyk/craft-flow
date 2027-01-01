@@ -12,8 +12,8 @@ export const forgotPasswordVerifySchema = z
       .string()
       .length(6, { message: "Kod musi mieć dokładnie 6 cyfr" })
       .regex(/^\d+$/, { message: "Kod może zawierać tylko cyfry" }),
-    password: z.string().min(8, { message: "Hasło musi mieć co najmniej 8 znaków" }),
-    confirmPassword: z.string().min(1, { message: "Potwierdzenie hasła jest wymagane" })
+    confirmPassword: z.string().min(1, { message: "Potwierdzenie hasła jest wymagane" }),
+    password: z.string().min(8, { message: "Hasło musi mieć co najmniej 8 znaków" })
   })
   .refine((data) => data.password === data.confirmPassword, {
     message: "Hasła nie są zgodne",

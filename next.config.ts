@@ -1,11 +1,9 @@
-import { type NextConfig } from "next";
-
 import withBundleAnalyzer from "@next/bundle-analyzer";
+import type { NextConfig } from "next";
 
 import { env } from "./data/env/server";
 
 const config: NextConfig = {
-  reactStrictMode: true,
   experimental: {
     serverActions: {
       bodySizeLimit: "2mb"
@@ -18,12 +16,13 @@ const config: NextConfig = {
     ]
   },
   reactCompiler: true,
+  reactStrictMode: true,
   async rewrites() {
     return [
-      { source: "/healthz", destination: "/api/health" },
-      { source: "/api/healthz", destination: "/api/health" },
-      { source: "/health", destination: "/api/health" },
-      { source: "/ping", destination: "/api/health" }
+      { destination: "/api/health", source: "/healthz" },
+      { destination: "/api/health", source: "/api/healthz" },
+      { destination: "/api/health", source: "/health" },
+      { destination: "/api/health", source: "/ping" }
     ];
   }
 };

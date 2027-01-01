@@ -1,11 +1,10 @@
-import * as React from "react";
-
 import addonA11y from "@storybook/addon-a11y";
 import addonDocs from "@storybook/addon-docs";
 import { DocsContainer, type DocsContainerProps } from "@storybook/addon-docs/blocks";
 import { definePreview } from "@storybook/nextjs-vite";
 import { DARK_MODE_EVENT_NAME } from "@storybook-community/storybook-dark-mode";
 import { Toaster } from "@szum-tech/design-system";
+import * as React from "react";
 import { ThemeProvider } from "~/components/providers/theme-provider";
 
 import dark from "./theme/dark";
@@ -51,9 +50,9 @@ function ThemeDecorator({ children }: { children: React.ReactNode }) {
     <ThemeProvider
       attribute="class"
       defaultTheme={isDark ? "dark" : "light"}
-      forcedTheme={isDark ? "dark" : "light"}
-      enableSystem={false}
       disableTransitionOnChange
+      enableSystem={false}
+      forcedTheme={isDark ? "dark" : "light"}
     >
       {children}
     </ThemeProvider>
@@ -61,39 +60,7 @@ function ThemeDecorator({ children }: { children: React.ReactNode }) {
 }
 
 export default definePreview({
-  parameters: {
-    darkMode: {
-      dark,
-      light,
-      current: "dark",
-      classTarget: "html",
-      stylePreview: true
-    },
-    nextjs: {
-      appDirectory: true
-    },
-    controls: {
-      matchers: {
-        color: /(background|color)$/i,
-        date: /Date$/
-      }
-    },
-    docs: {
-      controls: {
-        sort: "requiredFirst"
-      },
-      container: DarkModeDocsContainer
-    },
-    a11y: {
-      // 'todo' - show a11y violations in the test UI only
-      // 'error' - fail CI on a11y violations
-      // 'off' - skip a11y checks entirely
-      test: "todo",
-      options: {
-        xpath: true
-      }
-    }
-  },
+  addons: [addonA11y(), addonDocs()],
   decorators: [
     (Story) => (
       <ThemeDecorator>
@@ -102,5 +69,37 @@ export default definePreview({
       </ThemeDecorator>
     )
   ],
-  addons: [addonA11y(), addonDocs()]
+  parameters: {
+    a11y: {
+      options: {
+        xpath: true
+      },
+      // 'todo' - show a11y violations in the test UI only
+      // 'error' - fail CI on a11y violations
+      // 'off' - skip a11y checks entirely
+      test: "todo"
+    },
+    controls: {
+      matchers: {
+        color: /(background|color)$/i,
+        date: /Date$/
+      }
+    },
+    darkMode: {
+      classTarget: "html",
+      current: "dark",
+      dark,
+      light,
+      stylePreview: true
+    },
+    docs: {
+      container: DarkModeDocsContainer,
+      controls: {
+        sort: "requiredFirst"
+      }
+    },
+    nextjs: {
+      appDirectory: true
+    }
+  }
 });

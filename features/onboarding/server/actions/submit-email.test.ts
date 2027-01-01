@@ -1,6 +1,6 @@
 const mocks = vi.hoisted(() => ({
-  redirect: vi.fn(),
   getOnboardingPlanConfig: vi.fn(),
+  redirect: vi.fn(),
   updateStepData: vi.fn()
 }));
 
@@ -11,6 +11,7 @@ vi.mock("~/features/onboarding/server/services/step-service", () => ({
 vi.mock("~/features/onboarding/server/db", () => ({
   updateStepData: mocks.updateStepData
 }));
+
 import { submitEmailAction } from "~/features/onboarding/server/actions/submit-email";
 import { emailFormBuilder, onboardingStateBuilder } from "~/features/onboarding/test/builders";
 
@@ -31,7 +32,7 @@ describe("submitEmailAction", () => {
 
     const result = await submitEmailAction(emailData, mockState);
 
-    expect(result).toEqual({ success: false, error: "Nie znaleziono aktywnego planu" });
+    expect(result).toEqual({ error: "Nie znaleziono aktywnego planu", success: false });
     expect(mocks.updateStepData).not.toHaveBeenCalled();
   });
 
@@ -40,7 +41,7 @@ describe("submitEmailAction", () => {
 
     const result = await submitEmailAction(emailData, mockState);
 
-    expect(result).toEqual({ success: false, error: "Nie udało się zapisać konfiguracji e-mail" });
+    expect(result).toEqual({ error: "Nie udało się zapisać konfiguracji e-mail", success: false });
   });
 
   test("redirects to next step on success", async () => {

@@ -1,12 +1,12 @@
 import { SidebarProvider } from "@szum-tech/design-system";
 import { expect } from "storybook/test";
-
+import preview from "~/.storybook/preview";
 import { AppSidebar } from "./app-sidebar";
 
-import preview from "~/.storybook/preview";
-
 const meta = preview.meta({
-  title: "Features/Contractor/App Sidebar",
+  args: {
+    plan: "pro"
+  },
   component: AppSidebar,
   decorators: [
     (Story) => (
@@ -18,9 +18,7 @@ const meta = preview.meta({
   parameters: {
     layout: "fullscreen"
   },
-  args: {
-    plan: "pro"
-  }
+  title: "Features/Contractor/App Sidebar"
 });
 
 export const DashboardActive = meta.story({

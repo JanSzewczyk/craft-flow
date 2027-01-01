@@ -1,6 +1,6 @@
 import "server-only";
 
-import { type Plan } from "~/features/billing/constants";
+import type { Plan } from "~/features/billing/constants";
 import { detectClerkPlan, getPlanById, getPlanFeatures, type PlanFeatureFlags } from "~/features/billing/server";
 import { OnboardingStep } from "~/features/onboarding/constants/onboarding-steps";
 
@@ -55,11 +55,11 @@ export type OnboardingPlanBaseConfig = Omit<
  * Steps with a `condition` are included only when the condition returns true.
  */
 const STEP_PIPELINE: readonly (StepConfig & { condition?: (features: PlanFeatureFlags) => boolean })[] = [
-  { step: OnboardingStep.COMPANY_DETAILS, label: "Firma" },
-  { step: OnboardingStep.BRANDING, label: "Branding", condition: (f) => f.branding },
-  { step: OnboardingStep.TEMPLATE, label: "Szablony" },
-  { step: OnboardingStep.EMAIL, label: "E-mail", condition: (f) => f.whitelabelEmails },
-  { step: OnboardingStep.SUMMARY, label: "Podsumowanie" }
+  { label: "Firma", step: OnboardingStep.COMPANY_DETAILS },
+  { condition: (f) => f.branding, label: "Branding", step: OnboardingStep.BRANDING },
+  { label: "Szablony", step: OnboardingStep.TEMPLATE },
+  { condition: (f) => f.whitelabelEmails, label: "E-mail", step: OnboardingStep.EMAIL },
+  { label: "Podsumowanie", step: OnboardingStep.SUMMARY }
 ];
 
 /** Index of a step in the full (unfiltered) pipeline — used for fallback resolution. */
@@ -67,8 +67,8 @@ const PIPELINE_ORDER = new Map(STEP_PIPELINE.map((entry, i) => [entry.step, i]))
 
 function resolveActiveSteps(features: PlanFeatureFlags): StepConfig[] {
   return STEP_PIPELINE.filter((entry) => !entry.condition || entry.condition(features)).map(({ step, label }) => ({
-    step,
-    label
+    label,
+    step
   }));
 }
 
@@ -124,14 +124,14 @@ export async function getOnboardingPlanConfig(
   const stepIndex = new Map(steps.map((s, i) => [s.step, i]));
 
   const base: OnboardingPlanBaseConfig = {
-    plan,
     features,
-    steps,
     firstStep: steps[0]!.step,
-    lastStep: steps[steps.length - 1]!.step,
     isStepActive(step: OnboardingStep): boolean {
       return stepIndex.has(step);
-    }
+    },
+    lastStep: steps[steps.length - 1]!.step,
+    plan,
+    steps
   };
 
   if (!currentStep) {
@@ -145,9 +145,9 @@ export async function getOnboardingPlanConfig(
   return {
     ...base,
     currentStep: resolvedStep,
-    requestedStep: currentStep,
-    wasRedirected: !isActive,
     nextStep: resolvedIdx < steps.length - 1 ? steps[resolvedIdx + 1]!.step : null,
-    previousStep: resolvedIdx > 0 ? steps[resolvedIdx - 1]!.step : null
+    previousStep: resolvedIdx > 0 ? steps[resolvedIdx - 1]!.step : null,
+    requestedStep: currentStep,
+    wasRedirected: !isActive
   } as OnboardingPlanConfig;
 }

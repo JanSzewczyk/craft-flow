@@ -1,8 +1,5 @@
 "use client";
 
-import { ImageIcon, XIcon } from "lucide-react";
-import { Controller, type UseFormReturn } from "react-hook-form";
-
 import {
   Button,
   ColorPicker,
@@ -35,8 +32,10 @@ import {
   RadioGroupItem
 } from "@szum-tech/design-system";
 import { cn } from "@szum-tech/design-system/utils";
+import { ImageIcon, XIcon } from "lucide-react";
 import Image from "next/image";
-import { type BrandingFormData } from "~/features/contractor/schemas/branding-schema";
+import { Controller, type UseFormReturn } from "react-hook-form";
+import type { BrandingFormData } from "~/features/contractor/schemas/branding-schema";
 import { BRAND_COLOR_PRESETS } from "~/features/onboarding/constants/branding-colors";
 
 export type LogoState = { mode: "none" } | { mode: "url"; url: string } | { mode: "file"; file: File };
@@ -81,15 +80,15 @@ export function BrandingFormFields({
       <Field>
         <FieldLabel>Logo firmy</FieldLabel>
         {logoState.mode === "url" && (
-          <Item variant="outline" role="listitem">
+          <Item role="listitem" variant="outline">
             <ItemMedia variant="image">
-              <Image src={logoState.url} alt="Logo firmy" width="64" height="64" className="max-h-16 max-w-32" />
+              <Image alt="Logo firmy" className="max-h-16 max-w-32" height="64" src={logoState.url} width="64" />
             </ItemMedia>
             <ItemContent>
               <ItemTitle>{getFilenameFromUrl(logoState.url)}</ItemTitle>
             </ItemContent>
             <ItemActions>
-              <Button variant="ghost" size="icon" onClick={onRemoveLogo}>
+              <Button onClick={onRemoveLogo} size="icon" variant="ghost">
                 <XIcon />
               </Button>
             </ItemActions>
@@ -97,13 +96,13 @@ export function BrandingFormFields({
         )}
         {logoState.mode === "none" && (
           <FileUpload
-            value={files}
-            onValueChange={onFilesChange}
+            accept="image/png, image/jpeg, image/svg+xml"
             maxFiles={1}
             maxSize={2 * 1024 * 1024}
-            accept="image/png, image/jpeg, image/svg+xml"
-            onUpload={onUpload}
             onFileReject={onFileReject}
+            onUpload={onUpload}
+            onValueChange={onFilesChange}
+            value={files}
           >
             <FileUploadDropzone className="flex flex-col items-center justify-center gap-3 p-8">
               <div className="bg-muted rounded-full p-3">
@@ -118,21 +117,21 @@ export function BrandingFormFields({
         )}
         {logoState.mode === "file" && (
           <FileUpload
-            value={files}
-            onValueChange={onFilesChange}
+            accept="image/png, image/jpeg, image/svg+xml"
             maxFiles={1}
             maxSize={2 * 1024 * 1024}
-            accept="image/png, image/jpeg, image/svg+xml"
-            onUpload={onUpload}
             onFileReject={onFileReject}
+            onUpload={onUpload}
+            onValueChange={onFilesChange}
+            value={files}
           >
             <FileUploadList orientation="horizontal">
               {files.map((file) => (
-                <FileUploadItem key={file.name} value={file} className="w-full">
+                <FileUploadItem className="w-full" key={file.name} value={file}>
                   <FileUploadItemPreview />
                   <FileUploadItemMetadata />
                   <FileUploadItemDelete asChild onClick={onRemoveLogo}>
-                    <Button variant="ghost" size="icon-sm" aria-label={`Remove ${file.name}`}>
+                    <Button aria-label={`Remove ${file.name}`} size="icon-sm" variant="ghost">
                       ✕
                     </Button>
                   </FileUploadItemDelete>
@@ -152,19 +151,19 @@ export function BrandingFormFields({
             <FieldLabel htmlFor="brand-color">Kolor przewodni</FieldLabel>
             <div className="space-y-6">
               <RadioGroup
-                onValueChange={onChange}
-                value={value}
                 aria-invalid={!!fieldState.error}
-                orientation="horizontal"
                 className="flex flex-row"
+                onValueChange={onChange}
+                orientation="horizontal"
+                value={value}
                 {...fieldProps}
               >
                 {BRAND_COLOR_PRESETS.map((color) => (
                   <label
-                    key={color.value}
                     className="has-focus-visible:border-ring has-focus-visible:ring-ring/50 flex-0 rounded border border-transparent has-focus-visible:ring"
+                    key={color.value}
                   >
-                    <RadioGroupItem value={color.value} aria-label={color.label} className="sr-only" />
+                    <RadioGroupItem aria-label={color.label} className="sr-only" value={color.value} />
                     <ColorSwatch
                       className={cn(
                         "cursor-pointer transition-all",
@@ -177,9 +176,9 @@ export function BrandingFormFields({
               </RadioGroup>
 
               <div className="flex flex-row gap-2">
-                <ColorPicker value={value} onValueChange={onChange} defaultFormat="hex">
+                <ColorPicker defaultFormat="hex" onValueChange={onChange} value={value}>
                   <ColorPickerTrigger asChild>
-                    <button type="button" aria-label="Pick Color">
+                    <button aria-label="Pick Color" type="button">
                       <ColorPickerSwatch className="size-8" style={{ backgroundColor: value }} />
                     </button>
                   </ColorPickerTrigger>
@@ -194,11 +193,11 @@ export function BrandingFormFields({
                 </ColorPicker>
 
                 <Input
-                  id="brand-color"
-                  value={value}
-                  onChange={onChange}
-                  name="brandColor"
                   aria-invalid={!!fieldState.error}
+                  id="brand-color"
+                  name="brandColor"
+                  onChange={onChange}
+                  value={value}
                 />
               </div>
             </div>

@@ -1,36 +1,36 @@
-import { Award, Plus, Search, Star, Clock, Sprout } from "lucide-react";
+import { Award, Clock, Plus, Search, Sprout, Star } from "lucide-react";
 
 const CUSTOMERS = [
   {
+    lastProject: "Renowacja szafy",
     name: "Anna Kowalska",
     status: "Stały Klient",
-    statusIcon: Star,
     statusColor: "bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400",
-    lastProject: "Renowacja szafy",
+    statusIcon: Star,
     value: "4 200 PLN"
   },
   {
+    lastProject: "Stół dębowy Loft",
     name: "Jan Nowak",
     status: "W trakcie",
-    statusIcon: Clock,
     statusColor: "bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400",
-    lastProject: "Stół dębowy Loft",
+    statusIcon: Clock,
     value: "7 800 PLN"
   },
   {
+    lastProject: "Wycena: Krzesła",
     name: "Katarzyna Zielona",
     status: "Nowy",
-    statusIcon: Sprout,
     statusColor: "bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400",
-    lastProject: "Wycena: Krzesła",
+    statusIcon: Sprout,
     value: "--"
   },
   {
+    lastProject: "Kuchnia na wymiar",
     name: "Marek Wiśniewski",
     status: "Stały Klient",
-    statusIcon: Star,
     statusColor: "bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400",
-    lastProject: "Kuchnia na wymiar",
+    statusIcon: Star,
     value: "28 500 PLN"
   }
 ] as const;
@@ -42,15 +42,15 @@ export function CrmDashboardIllustration() {
         {/* Header */}
         <div className="flex h-10 items-center justify-between border-b border-slate-200 bg-slate-50 px-4 dark:border-slate-800 dark:bg-slate-900/50">
           <div className="flex items-center gap-3">
-            <Award className="text-primary size-4" aria-hidden="true" />
+            <Award aria-hidden="true" className="text-primary size-4" />
             <span className="text-foreground text-xs font-bold">Baza Klientów</span>
           </div>
           <div className="flex gap-2">
             <div className="flex size-6 items-center justify-center rounded bg-slate-200 dark:bg-slate-800">
-              <Search className="size-3 text-slate-400" aria-hidden="true" />
+              <Search aria-hidden="true" className="size-3 text-slate-400" />
             </div>
             <div className="bg-primary flex size-6 items-center justify-center rounded text-white">
-              <Plus className="size-3" aria-hidden="true" />
+              <Plus aria-hidden="true" className="size-3" />
             </div>
           </div>
         </div>
@@ -75,7 +75,7 @@ export function CrmDashboardIllustration() {
                       <span
                         className={`inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 font-bold ${customer.statusColor}`}
                       >
-                        <StatusIcon className="size-[10px]" aria-hidden="true" /> {customer.status}
+                        <StatusIcon aria-hidden="true" className="size-[10px]" /> {customer.status}
                       </span>
                     </td>
                     <td className="text-muted-foreground py-3">{customer.lastProject}</td>

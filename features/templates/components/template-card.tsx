@@ -1,9 +1,5 @@
 "use client";
 
-import * as React from "react";
-
-import { CopyIcon, MoreHorizontalIcon, PencilIcon, Trash2Icon } from "lucide-react";
-
 import {
   AlertDialog,
   AlertDialogAction,
@@ -32,9 +28,12 @@ import {
   ItemTitle,
   toast
 } from "@szum-tech/design-system";
+
+import { CopyIcon, MoreHorizontalIcon, PencilIcon, Trash2Icon } from "lucide-react";
 import Link from "next/link";
-import { type TemplateListItem } from "~/features/templates/server/db/queries";
-import { type ActionResponse } from "~/lib/action-types";
+import * as React from "react";
+import type { TemplateListItem } from "~/features/templates/server/db/queries";
+import type { ActionResponse } from "~/lib/action-types";
 import { formatRelativeTime } from "~/utils/date";
 
 type TemplateCardProps = {
@@ -84,8 +83,8 @@ export function TemplateCard({ item, isLastTemplate, onDeleteAction, onDuplicate
           <CardAction>
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant="ghost" size="icon" className="size-7" aria-label="Więcej opcji">
-                  <MoreHorizontalIcon className="size-4" aria-hidden="true" />
+                <Button aria-label="Więcej opcji" className="size-7" size="icon" variant="ghost">
+                  <MoreHorizontalIcon aria-hidden="true" className="size-4" />
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">
@@ -100,7 +99,7 @@ export function TemplateCard({ item, isLastTemplate, onDeleteAction, onDuplicate
                   Duplikuj
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem variant="error" onClick={() => setDeleteOpen(true)}>
+                <DropdownMenuItem onClick={() => setDeleteOpen(true)} variant="error">
                   <Trash2Icon aria-hidden="true" />
                   Usuń
                 </DropdownMenuItem>
@@ -115,7 +114,7 @@ export function TemplateCard({ item, isLastTemplate, onDeleteAction, onDuplicate
             <ItemGroup>
               {item.previewSteps.map((step, index) => (
                 <Item className="px-0 py-1" key={index}>
-                  <ItemMedia variant="icon" className="font-code size-6">
+                  <ItemMedia className="font-code size-6" variant="icon">
                     0{index + 1}
                   </ItemMedia>
                   <ItemTitle>{step}</ItemTitle>
@@ -131,7 +130,7 @@ export function TemplateCard({ item, isLastTemplate, onDeleteAction, onDuplicate
         </CardContent>
       </Card>
 
-      <AlertDialog open={deleteOpen} onOpenChange={setDeleteOpen}>
+      <AlertDialog onOpenChange={setDeleteOpen} open={deleteOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Usuń szablon</AlertDialogTitle>

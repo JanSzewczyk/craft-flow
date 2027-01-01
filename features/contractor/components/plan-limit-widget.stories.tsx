@@ -1,12 +1,9 @@
 import { expect } from "storybook/test";
+import preview from "~/.storybook/preview";
 import { PlanId } from "~/features/billing/constants";
-
 import { PlanLimitWidget } from "./plan-limit-widget";
 
-import preview from "~/.storybook/preview";
-
 const meta = preview.meta({
-  title: "Features/Contractor/Plan Limit Widget",
   component: PlanLimitWidget,
   decorators: [
     (Story) => (
@@ -14,18 +11,19 @@ const meta = preview.meta({
         <Story />
       </div>
     )
-  ]
+  ],
+  title: "Features/Contractor/Plan Limit Widget"
 });
 
 export const BasicPlanLowUsage = meta.story({
-  name: "Basic Plan — Low Usage",
   args: {
+    activeProjectsCount: 2,
+    periodResetDate: new Date("2025-06-01"),
     planId: PlanId.BASIC,
     planName: "Basic",
-    activeProjectsCount: 2,
-    projectLimit: 5,
-    periodResetDate: new Date("2025-06-01")
-  }
+    projectLimit: 5
+  },
+  name: "Basic Plan — Low Usage"
 });
 
 BasicPlanLowUsage.test("Renders correctly", async ({ canvas, step }) => {
@@ -43,14 +41,14 @@ BasicPlanLowUsage.test("Renders correctly", async ({ canvas, step }) => {
 });
 
 export const StandardPlanNearLimit = meta.story({
-  name: "Standard Plan — Near Limit",
   args: {
+    activeProjectsCount: 17,
+    periodResetDate: new Date("2025-06-01"),
     planId: PlanId.STANDARD,
     planName: "Standard",
-    activeProjectsCount: 17,
-    projectLimit: 20,
-    periodResetDate: new Date("2025-06-01")
-  }
+    projectLimit: 20
+  },
+  name: "Standard Plan — Near Limit"
 });
 
 StandardPlanNearLimit.test("Renders correctly with near-limit warning", async ({ canvas, step }) => {
@@ -66,14 +64,14 @@ StandardPlanNearLimit.test("Renders correctly with near-limit warning", async ({
 });
 
 export const PremiumPlanUnlimited = meta.story({
-  name: "Premium Plan — Unlimited",
   args: {
+    activeProjectsCount: 42,
+    periodResetDate: new Date("2025-06-01"),
     planId: PlanId.PREMIUM,
     planName: "Premium",
-    activeProjectsCount: 42,
-    projectLimit: null,
-    periodResetDate: new Date("2025-06-01")
-  }
+    projectLimit: null
+  },
+  name: "Premium Plan — Unlimited"
 });
 
 PremiumPlanUnlimited.test("Renders correctly for unlimited plan", async ({ canvas, step }) => {

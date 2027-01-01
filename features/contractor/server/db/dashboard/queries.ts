@@ -1,11 +1,10 @@
-import { cache } from "react";
+import { getLogger } from "@logtape/logtape";
 
 import { and, count, desc, eq, gte } from "drizzle-orm";
-
-import { getLogger } from "@logtape/logtape";
+import { cache } from "react";
 import { clients } from "~/features/crm/server/db/schema";
 import { projects } from "~/features/projects/server/db/schema";
-import { db, type DbClient } from "~/lib/supabase/db";
+import { type DbClient, db } from "~/lib/supabase/db";
 import { categorizeSupabaseError, type SupabaseServiceResult } from "~/lib/supabase/errors";
 
 const log = getLogger(["app", "contractor-dashboard", "db"]);
@@ -86,12 +85,12 @@ export async function getRecentActivity({
   try {
     const rows = await dbClient
       .select({
+        clientEmail: clients.email,
+        clientName: clients.name,
+        lastClientViewAt: projects.lastClientViewAt,
         projectId: projects.id,
         projectName: projects.name,
         projectStatus: projects.status,
-        clientName: clients.name,
-        clientEmail: clients.email,
-        lastClientViewAt: projects.lastClientViewAt,
         updatedAt: projects.updatedAt
       })
       .from(projects)

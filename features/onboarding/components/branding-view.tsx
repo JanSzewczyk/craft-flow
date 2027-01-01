@@ -1,15 +1,14 @@
 "use client";
 
-import * as React from "react";
+import { Alert, AlertTitle } from "@szum-tech/design-system";
 
 import { InfoIcon } from "lucide-react";
-import { type DefaultValues } from "react-hook-form";
-
-import { Alert, AlertTitle } from "@szum-tech/design-system";
-import { type BrandingFormData } from "~/features/contractor/schemas/branding-schema";
+import * as React from "react";
+import type { DefaultValues } from "react-hook-form";
+import type { BrandingFormData } from "~/features/contractor/schemas/branding-schema";
 import { BrandingPreview } from "~/features/onboarding/components/branding-preview";
 import { BrandingForm } from "~/features/onboarding/components/forms/branding-form";
-import { type ActionResponse, type RedirectAction } from "~/lib/action-types";
+import type { ActionResponse, RedirectAction } from "~/lib/action-types";
 
 type BrandingViewProps = {
   defaultValues?: DefaultValues<BrandingFormData> | null;
@@ -38,11 +37,11 @@ export function BrandingView({
 
         <BrandingForm
           defaultValues={defaultValues}
-          onContinueAction={onContinueAction}
-          uploadLogoAction={uploadLogoAction}
           deleteLogoAction={deleteLogoAction}
           onBackAction={onBackAction}
+          onContinueAction={onContinueAction}
           onValuesChange={setState}
+          uploadLogoAction={uploadLogoAction}
         />
       </div>
 

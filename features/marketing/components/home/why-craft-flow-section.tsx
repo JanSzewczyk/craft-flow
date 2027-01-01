@@ -1,6 +1,5 @@
-import { FolderOpen, PhoneOff, Verified } from "lucide-react";
-
 import { Card, CardDescription, CardHeader, CardTitle } from "@szum-tech/design-system";
+import { FolderOpen, PhoneOff, Verified } from "lucide-react";
 
 type FeatureCardProps = {
   icon: React.ReactNode;
@@ -35,19 +34,19 @@ export function WhyCraftFlowSection() {
 
         <div className="grid gap-8 sm:grid-cols-3 sm:gap-12">
           <FeatureCard
+            description="Klienci sami sprawdzają status zlecenia online. Otrzymują powiadomienia o każdej zmianie statusu bez Twojej interwencji."
             icon={<PhoneOff className="size-6" />}
             title="Mniej telefonów"
-            description="Klienci sami sprawdzają status zlecenia online. Otrzymują powiadomienia o każdej zmianie statusu bez Twojej interwencji."
           />
           <FeatureCard
+            description="Buduj zaufanie dzięki nowoczesnemu systemowi komunikacji. Twoja firma wygląda na bardziej zorganizowaną i godną zaufania."
             icon={<Verified className="size-6" />}
             title="Profesjonalny wizerunek"
-            description="Buduj zaufanie dzięki nowoczesnemu systemowi komunikacji. Twoja firma wygląda na bardziej zorganizowaną i godną zaufania."
           />
           <FeatureCard
+            description="Wszystkie zdjęcia z naprawy, kosztorysy i dokumenty w jednym, bezpiecznym miejscu. Nigdy więcej szukania faktur w mailach."
             icon={<FolderOpen className="size-6" />}
             title="Porządek w plikach"
-            description="Wszystkie zdjęcia z naprawy, kosztorysy i dokumenty w jednym, bezpiecznym miejscu. Nigdy więcej szukania faktur w mailach."
           />
         </div>
       </div>

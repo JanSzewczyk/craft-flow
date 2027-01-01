@@ -1,12 +1,12 @@
 import { expect } from "storybook/test";
+import preview from "~/.storybook/preview";
 import { OnboardingStep } from "~/features/onboarding/constants/onboarding-steps";
-
 import { OnboardingStepper } from "./onboarding-stepper";
 
-import preview from "~/.storybook/preview";
-
 const meta = preview.meta({
-  title: "Features/Onboarding/Onboarding Stepper",
+  args: {
+    children: "Step content"
+  },
   component: OnboardingStepper,
   parameters: {
     layout: "padded",
@@ -17,17 +17,15 @@ const meta = preview.meta({
       }
     }
   },
-  args: {
-    children: "Step content"
-  }
+  title: "Features/Onboarding/Onboarding Stepper"
 });
 
 export const FirstStep = meta.story({
   args: {
     steps: [
-      { step: OnboardingStep.COMPANY_DETAILS, label: "Firma" },
-      { step: OnboardingStep.TEMPLATE, label: "Szablony" },
-      { step: OnboardingStep.SUMMARY, label: "Podsumowanie" }
+      { label: "Firma", step: OnboardingStep.COMPANY_DETAILS },
+      { label: "Szablony", step: OnboardingStep.TEMPLATE },
+      { label: "Podsumowanie", step: OnboardingStep.SUMMARY }
     ]
   },
   parameters: {
@@ -58,9 +56,9 @@ FirstStep.test("Children content is rendered inside stepper panel", async ({ can
 export const TemplateStep = meta.story({
   args: {
     steps: [
-      { step: OnboardingStep.COMPANY_DETAILS, label: "Firma" },
-      { step: OnboardingStep.TEMPLATE, label: "Szablony" },
-      { step: OnboardingStep.SUMMARY, label: "Podsumowanie" }
+      { label: "Firma", step: OnboardingStep.COMPANY_DETAILS },
+      { label: "Szablony", step: OnboardingStep.TEMPLATE },
+      { label: "Podsumowanie", step: OnboardingStep.SUMMARY }
     ]
   },
   parameters: {
@@ -76,11 +74,11 @@ export const TemplateStep = meta.story({
 export const WithAllSteps = meta.story({
   args: {
     steps: [
-      { step: OnboardingStep.COMPANY_DETAILS, label: "Firma" },
-      { step: OnboardingStep.BRANDING, label: "Branding" },
-      { step: OnboardingStep.TEMPLATE, label: "Szablony" },
-      { step: OnboardingStep.EMAIL, label: "E-mail" },
-      { step: OnboardingStep.SUMMARY, label: "Podsumowanie" }
+      { label: "Firma", step: OnboardingStep.COMPANY_DETAILS },
+      { label: "Branding", step: OnboardingStep.BRANDING },
+      { label: "Szablony", step: OnboardingStep.TEMPLATE },
+      { label: "E-mail", step: OnboardingStep.EMAIL },
+      { label: "Podsumowanie", step: OnboardingStep.SUMMARY }
     ]
   },
   parameters: {

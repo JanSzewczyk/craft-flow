@@ -1,12 +1,12 @@
-import { type Client } from "~/features/crm/types/client";
-import { type PaginationMeta } from "~/types/pagination";
+import type { Client } from "~/features/crm/types/client";
+import type { PaginationMeta } from "~/types/pagination";
 
 export const ProjectStatus = {
-  DRAFT: "DRAFT",
   ACTIVE: "ACTIVE",
-  COMPLETED: "COMPLETED",
   ARCHIVED: "ARCHIVED",
-  DELETED: "DELETED"
+  COMPLETED: "COMPLETED",
+  DELETED: "DELETED",
+  DRAFT: "DRAFT"
 } as const;
 
 export type ProjectStatus = (typeof ProjectStatus)[keyof typeof ProjectStatus];

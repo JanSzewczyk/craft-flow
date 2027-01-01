@@ -1,10 +1,9 @@
-import { cache } from "react";
-
 import { getLogger } from "@logtape/logtape";
+import { cache } from "react";
 import { Role } from "~/features/auth/constants/roles";
 import { requireRole } from "~/features/auth/server/api/require-role";
 import { getPlanFeatures } from "~/features/billing/server";
-import { type TemplateFormData } from "~/features/templates/schemas/template-schema";
+import type { TemplateFormData } from "~/features/templates/schemas/template-schema";
 import {
   createTemplate as createTemplateDb,
   deleteTemplate as deleteTemplateDb,
@@ -18,10 +17,10 @@ import {
   type TemplateListResult
 } from "~/features/templates/server/db/queries";
 import { canAddTemplate } from "~/features/templates/server/permissions";
-import { type ServiceResult } from "~/lib/services/errors";
+import type { ServiceResult } from "~/lib/services/errors";
 import { SupabaseServiceError, type SupabaseServiceResult } from "~/lib/supabase/errors";
 
-import { type Template } from "../db/schema";
+import type { Template } from "../db/schema";
 
 const log = getLogger(["app", "templates", "service"]);
 
@@ -65,7 +64,7 @@ export const getTemplateLimits = cache(async function ({
     limitations: { templates: max }
   } = await getPlanFeatures();
 
-  return [null, { used, max }];
+  return [null, { max, used }];
 });
 
 // ---------------------------------------------------------------------------
@@ -75,15 +74,15 @@ export const getTemplateLimits = cache(async function ({
 async function checkOwnership(templateId: string, contractorId: string): Promise<SupabaseServiceResult<Template>> {
   const [err, existing] = await getTemplateById({ templateId });
   if (err) {
-    log.error("Failed to fetch template", { templateId, operation: "checkOwnership", errorCode: err.code });
+    log.error("Failed to fetch template", { errorCode: err.code, operation: "checkOwnership", templateId });
     return [err, null];
   }
 
   if (existing.contractorId !== contractorId) {
     log.warn("Ownership check failed: template belongs to another contractor", {
-      templateId,
       contractorId,
-      operation: "checkOwnership"
+      operation: "checkOwnership",
+      templateId
     });
     return [SupabaseServiceError.unauthorized(), null];
   }
@@ -108,13 +107,13 @@ export async function createTemplate({
 
   const [roleErr] = await requireRole(contractorId, [Role.CONTRACTOR]);
   if (roleErr) {
-    log.warn("Role check failed", { contractorId, operation: "createTemplate", errorCode: roleErr.code });
+    log.warn("Role check failed", { contractorId, errorCode: roleErr.code, operation: "createTemplate" });
     return [roleErr, null];
   }
 
   const [limitsErr] = await canAddTemplate(contractorId);
   if (limitsErr) {
-    log.warn("Template limit reached", { contractorId, operation: "createTemplate", errorCode: limitsErr.code });
+    log.warn("Template limit reached", { contractorId, errorCode: limitsErr.code, operation: "createTemplate" });
     return [limitsErr, null];
   }
 
@@ -122,13 +121,13 @@ export async function createTemplate({
   const [createErr, template] = await createTemplateDb({
     contractorId,
     createTemplateData: {
-      name,
       description,
-      steps: steps.map((s, i) => ({ title: s.title, description: s.description ?? null, orderIndex: i }))
+      name,
+      steps: steps.map((s, i) => ({ description: s.description ?? null, orderIndex: i, title: s.title }))
     }
   });
   if (createErr) {
-    log.error("DB insert failed", { contractorId, operation: "createTemplate", errorCode: createErr.code });
+    log.error("DB insert failed", { contractorId, errorCode: createErr.code, operation: "createTemplate" });
     return [createErr, null];
   }
 
@@ -149,7 +148,7 @@ export async function updateTemplate({
 
   const [roleErr] = await requireRole(contractorId, [Role.CONTRACTOR]);
   if (roleErr) {
-    log.warn("Role check failed", { contractorId, operation: "updateTemplate", errorCode: roleErr.code });
+    log.warn("Role check failed", { contractorId, errorCode: roleErr.code, operation: "updateTemplate" });
     return [roleErr, null];
   }
 
@@ -160,13 +159,13 @@ export async function updateTemplate({
   const [updateErr, updated] = await updateTemplateDb({
     id: templateId,
     updateInput: {
-      name,
       description,
-      steps: steps.map((s, i) => ({ title: s.title, description: s.description ?? null, orderIndex: i }))
+      name,
+      steps: steps.map((s, i) => ({ description: s.description ?? null, orderIndex: i, title: s.title }))
     }
   });
   if (updateErr) {
-    log.error("DB update failed", { contractorId, templateId, operation: "updateTemplate", errorCode: updateErr.code });
+    log.error("DB update failed", { contractorId, errorCode: updateErr.code, operation: "updateTemplate", templateId });
     return [updateErr, null];
   }
 
@@ -185,7 +184,7 @@ export async function deleteTemplate({
 
   const [roleErr] = await requireRole(contractorId, [Role.CONTRACTOR]);
   if (roleErr) {
-    log.warn("Role check failed", { contractorId, operation: "deleteTemplate", errorCode: roleErr.code });
+    log.warn("Role check failed", { contractorId, errorCode: roleErr.code, operation: "deleteTemplate" });
     return [roleErr, null];
   }
 
@@ -194,7 +193,7 @@ export async function deleteTemplate({
 
   const [deleteErr] = await deleteTemplateDb({ id: templateId });
   if (deleteErr) {
-    log.error("DB delete failed", { contractorId, templateId, operation: "deleteTemplate", errorCode: deleteErr.code });
+    log.error("DB delete failed", { contractorId, errorCode: deleteErr.code, operation: "deleteTemplate", templateId });
     return [deleteErr, null];
   }
 
@@ -213,13 +212,13 @@ export async function duplicateTemplate({
 
   const [roleErr] = await requireRole(contractorId, [Role.CONTRACTOR]);
   if (roleErr) {
-    log.warn("Role check failed", { contractorId, operation: "duplicateTemplate", errorCode: roleErr.code });
+    log.warn("Role check failed", { contractorId, errorCode: roleErr.code, operation: "duplicateTemplate" });
     return [roleErr, null];
   }
 
   const [limitsErr] = await canAddTemplate(contractorId);
   if (limitsErr) {
-    log.warn("Template limit reached", { contractorId, operation: "duplicateTemplate", errorCode: limitsErr.code });
+    log.warn("Template limit reached", { contractorId, errorCode: limitsErr.code, operation: "duplicateTemplate" });
     return [limitsErr, null];
   }
 
@@ -229,21 +228,21 @@ export async function duplicateTemplate({
   const [createErr, template] = await createTemplateDb({
     contractorId: existing.contractorId,
     createTemplateData: {
-      name: `[Kopia] ${existing.name}`,
       description: existing.description,
+      name: `[Kopia] ${existing.name}`,
       steps: existing.steps
     }
   });
   if (createErr) {
     log.error("DB insert failed", {
       contractorId,
-      templateId,
+      errorCode: createErr.code,
       operation: "duplicateTemplate",
-      errorCode: createErr.code
+      templateId
     });
     return [createErr, null];
   }
 
-  log.info("Template duplicated successfully", { contractorId, templateId, newTemplateId: template.id });
+  log.info("Template duplicated successfully", { contractorId, newTemplateId: template.id, templateId });
   return [null, template];
 }

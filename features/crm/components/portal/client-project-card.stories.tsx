@@ -1,10 +1,8 @@
 import { expect } from "storybook/test";
-import { clientProjectListItemBuilder } from "~/features/projects/test/builders";
-import { type ClientProjectListItem } from "~/features/projects/types/project";
-
-import { ClientProjectCard } from "./client-project-card";
-
 import preview from "~/.storybook/preview";
+import { clientProjectListItemBuilder } from "~/features/projects/test/builders";
+import type { ClientProjectListItem } from "~/features/projects/types/project";
+import { ClientProjectCard } from "./client-project-card";
 
 const draftProject: ClientProjectListItem = clientProjectListItemBuilder.one();
 const activeProject: ClientProjectListItem = clientProjectListItemBuilder.one({ traits: "active" });
@@ -12,14 +10,14 @@ const completedProject: ClientProjectListItem = clientProjectListItemBuilder.one
 const archivedProject: ClientProjectListItem = clientProjectListItemBuilder.one({ traits: "archived" });
 
 const meta = preview.meta({
-  title: "Features/CRM/Portal/Client Project Card",
+  args: {
+    project: draftProject
+  },
   component: ClientProjectCard,
   parameters: {
     layout: "padded"
   },
-  args: {
-    project: draftProject
-  }
+  title: "Features/CRM/Portal/Client Project Card"
 });
 
 export const DraftProject = meta.story({});

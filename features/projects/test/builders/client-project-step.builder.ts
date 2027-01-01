@@ -1,7 +1,6 @@
-import { build } from "mimicry-js";
-
 import { faker } from "@faker-js/faker";
-import { type ClientProjectStep } from "~/features/projects/types/project";
+import { build } from "mimicry-js";
+import type { ClientProjectStep } from "~/features/projects/types/project";
 
 /**
  * Builder for ClientProjectStep test data.
@@ -17,24 +16,24 @@ import { type ClientProjectStep } from "~/features/projects/types/project";
  */
 export const clientProjectStepBuilder = build<ClientProjectStep>({
   fields: {
-    id: () => faker.string.uuid(),
-    title: () => faker.lorem.words(3),
-    description: () => null,
-    isCompleted: () => false,
     completedAt: () => null,
-    orderIndex: () => 0
+    description: () => null,
+    id: () => faker.string.uuid(),
+    isCompleted: () => false,
+    orderIndex: () => 0,
+    title: () => faker.lorem.words(3)
   },
   traits: {
     completed: {
       overrides: {
-        isCompleted: () => true,
-        completedAt: () => faker.date.recent()
+        completedAt: () => faker.date.recent(),
+        isCompleted: () => true
       }
     },
     pending: {
       overrides: {
-        isCompleted: () => false,
-        completedAt: () => null
+        completedAt: () => null,
+        isCompleted: () => false
       }
     },
     withDescription: {

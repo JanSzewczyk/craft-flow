@@ -1,36 +1,34 @@
 import { expect, type Mock } from "storybook/test";
+import preview from "~/.storybook/preview";
 import { getClientList } from "~/features/crm/server/services/clients.service";
 import { clientListItemBuilder } from "~/features/crm/test/builders";
-
 import ClientsLayout from "./layout";
 import ClientsPage from "./page";
 
-import preview from "~/.storybook/preview";
-
 const meta = preview.meta({
-  title: "Pages/Craftman/Clients",
-  component: ClientsPage,
   args: {
     params: Promise.resolve({}),
     searchParams: Promise.resolve({})
   },
-  parameters: {
-    layout: "padded",
-    react: { rsc: true },
-    nextjs: {
-      appDirectory: true,
-      navigation: {
-        pathname: "/app/clients"
-      }
-    }
-  },
+  component: ClientsPage,
   decorators: [
     (Story) => (
       <ClientsLayout sheet={null}>
         <Story />
       </ClientsLayout>
     )
-  ]
+  ],
+  parameters: {
+    layout: "padded",
+    nextjs: {
+      appDirectory: true,
+      navigation: {
+        pathname: "/app/clients"
+      }
+    },
+    react: { rsc: true }
+  },
+  title: "Pages/Craftman/Clients"
 });
 
 export const WithClients = meta.story();
@@ -74,12 +72,12 @@ export const EmptyState = meta.story({
       {
         items: [],
         pagination: {
-          totalCount: 0,
-          totalPages: 0,
           currentPage: 1,
-          perPage: 10,
           hasNextPage: false,
-          hasPrevPage: false
+          hasPrevPage: false,
+          perPage: 10,
+          totalCount: 0,
+          totalPages: 0
         }
       }
     ]);
@@ -110,12 +108,12 @@ export const SinglePage = meta.story({
       {
         items: clientListItemBuilder.many(3),
         pagination: {
-          totalCount: 3,
-          totalPages: 1,
           currentPage: 1,
-          perPage: 10,
           hasNextPage: false,
-          hasPrevPage: false
+          hasPrevPage: false,
+          perPage: 10,
+          totalCount: 3,
+          totalPages: 1
         }
       }
     ]);

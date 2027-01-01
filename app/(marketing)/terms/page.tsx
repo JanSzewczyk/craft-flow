@@ -1,6 +1,5 @@
-import * as React from "react";
-
 import { CreditCardIcon, FileTextIcon, GavelIcon, InfoIcon, SettingsIcon, ShieldIcon, UserIcon } from "lucide-react";
+import * as React from "react";
 
 import {
   LegalBreadcrumbs,
@@ -13,46 +12,46 @@ import {
 
 const SECTIONS: readonly LegalSidebarSection[] = [
   {
+    icon: <FileTextIcon className="size-4" />,
     id: "postanowienia-ogolne",
     number: 1,
-    title: "Postanowienia ogólne",
-    icon: <FileTextIcon className="size-4" />
+    title: "Postanowienia ogólne"
   },
   {
+    icon: <InfoIcon className="size-4" />,
     id: "definicje",
     number: 2,
-    title: "Definicje",
-    icon: <InfoIcon className="size-4" />
+    title: "Definicje"
   },
   {
+    icon: <UserIcon className="size-4" />,
     id: "rejestracja-i-konto",
     number: 3,
-    title: "Rejestracja i konto",
-    icon: <UserIcon className="size-4" />
+    title: "Rejestracja i konto"
   },
   {
+    icon: <CreditCardIcon className="size-4" />,
     id: "subskrypcja-i-platnosci",
     number: 4,
-    title: "Subskrypcja i płatności",
-    icon: <CreditCardIcon className="size-4" />
+    title: "Subskrypcja i płatności"
   },
   {
+    icon: <ShieldIcon className="size-4" />,
     id: "prawa-i-obowiazki",
     number: 5,
-    title: "Prawa i obowiązki Użytkownika",
-    icon: <ShieldIcon className="size-4" />
+    title: "Prawa i obowiązki Użytkownika"
   },
   {
+    icon: <GavelIcon className="size-4" />,
     id: "ograniczenie-odpowiedzialnosci",
     number: 6,
-    title: "Ograniczenie odpowiedzialności",
-    icon: <GavelIcon className="size-4" />
+    title: "Ograniczenie odpowiedzialności"
   },
   {
+    icon: <SettingsIcon className="size-4" />,
     id: "postanowienia-koncowe",
     number: 7,
-    title: "Postanowienia końcowe",
-    icon: <SettingsIcon className="size-4" />
+    title: "Postanowienia końcowe"
   }
 ];
 
@@ -62,9 +61,9 @@ export default function TermsPage() {
       <div className="container">
         <LegalBreadcrumbs label="Regulamin" />
         <div className="mt-8 flex flex-col gap-8 lg:flex-row lg:gap-12">
-          <LegalSidebar sections={SECTIONS} helpEmail="legal@craftflow.com" />
+          <LegalSidebar helpEmail="legal@craftflow.com" sections={SECTIONS} />
           <article className="min-w-0 flex-1">
-            <LegalPageHeader title="Regulamin usługi CraftFlow" lastUpdated="Ostatnia aktualizacja: marzec 2026" />
+            <LegalPageHeader lastUpdated="Ostatnia aktualizacja: marzec 2026" title="Regulamin usługi CraftFlow" />
 
             <LegalSection id="postanowienia-ogolne" number={1} title="Postanowienia ogólne">
               <p className="text-body-default text-muted-foreground mb-4">

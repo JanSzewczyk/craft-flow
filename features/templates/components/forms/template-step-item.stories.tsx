@@ -1,11 +1,8 @@
-import * as React from "react";
-
 import { Sortable, SortableItem } from "@szum-tech/design-system";
+import type * as React from "react";
 import { expect, fn, waitFor, within } from "storybook/test";
-
-import { TemplateStepItemForm } from "./template-step-item";
-
 import preview from "~/.storybook/preview";
+import { TemplateStepItemForm } from "./template-step-item";
 
 const MOCK_STEP_ID = "story-step-id";
 
@@ -15,8 +12,8 @@ const MOCK_STEP_ID = "story-step-id";
  */
 function SortableDecorator(Story: React.ComponentType) {
   return (
-    <Sortable value={[{ id: MOCK_STEP_ID }]} onValueChange={() => {}} getItemValue={(s) => s.id} strategy="vertical">
-      <SortableItem value={MOCK_STEP_ID} asChild>
+    <Sortable getItemValue={(s) => s.id} onValueChange={() => {}} strategy="vertical" value={[{ id: MOCK_STEP_ID }]}>
+      <SortableItem asChild value={MOCK_STEP_ID}>
         <div>
           <Story />
         </div>
@@ -26,20 +23,20 @@ function SortableDecorator(Story: React.ComponentType) {
 }
 
 const meta = preview.meta({
-  title: "Features/Templates/Forms/Template Step Item",
   component: TemplateStepItemForm,
+  decorators: [SortableDecorator],
   parameters: {
     layout: "padded"
   },
-  decorators: [SortableDecorator]
+  title: "Features/Templates/Forms/Template Step Item"
 });
 
 export const Default = meta.story({
   args: {
-    templateStep: { title: "Wycena", description: "Analiza kosztów" },
     canRemove: true,
+    onRemove: fn(),
     onUpdate: fn(),
-    onRemove: fn()
+    templateStep: { description: "Analiza kosztów", title: "Wycena" }
   }
 });
 
@@ -67,10 +64,10 @@ Default.test("Calls onRemove when remove button is clicked", async ({ canvas, ar
 
 export const CannotRemove = meta.story({
   args: {
-    templateStep: { title: "Odbiór", description: null },
     canRemove: false,
+    onRemove: fn(),
     onUpdate: fn(),
-    onRemove: fn()
+    templateStep: { description: null, title: "Odbiór" }
   }
 });
 
@@ -87,10 +84,10 @@ CannotRemove.test("Renders only Edit button when canRemove is false", async ({ c
 
 export const OpenEditDialog = meta.story({
   args: {
-    templateStep: { title: "Pomiary", description: null },
     canRemove: true,
+    onRemove: fn(),
     onUpdate: fn(),
-    onRemove: fn()
+    templateStep: { description: null, title: "Pomiary" }
   }
 });
 

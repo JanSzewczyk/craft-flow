@@ -1,15 +1,13 @@
 import { expect } from "storybook/test";
-
+import preview from "~/.storybook/preview";
 import { ClientProjectsEmptyState } from "./client-projects-empty-state";
 
-import preview from "~/.storybook/preview";
-
 const meta = preview.meta({
-  title: "Features/CRM/Portal/Client Projects Empty State",
   component: ClientProjectsEmptyState,
   parameters: {
     layout: "padded"
-  }
+  },
+  title: "Features/CRM/Portal/Client Projects Empty State"
 });
 
 export const Active = meta.story({

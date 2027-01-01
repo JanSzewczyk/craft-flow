@@ -1,11 +1,10 @@
-import { and, count, desc, eq, ilike } from "drizzle-orm";
-
 import { getLogger } from "@logtape/logtape";
-import { db, type DbClient } from "~/lib/supabase/db";
+import { and, count, desc, eq, ilike } from "drizzle-orm";
+import { type DbClient, db } from "~/lib/supabase/db";
 import { categorizeSupabaseError, SupabaseServiceError, type SupabaseServiceResult } from "~/lib/supabase/errors";
-import { type PaginationMeta } from "~/types/pagination";
+import type { PaginationMeta } from "~/types/pagination";
 
-import { templates, type Template } from "./schema";
+import { type Template, templates } from "./schema";
 
 const log = getLogger(["app", "templates", "db"]);
 const RESOURCE_NAME = "Template";
@@ -39,14 +38,14 @@ export async function getTemplateById({
 
     if (!template) {
       const error = SupabaseServiceError.notFound(RESOURCE_NAME);
-      log.error("Template not found", { templateId, errorCode: error.code });
+      log.error("Template not found", { errorCode: error.code, templateId });
       return [error, null];
     }
 
     return [null, template];
   } catch (error) {
     const serviceError = categorizeSupabaseError(error, RESOURCE_NAME);
-    log.error("Failed to get template", { templateId, errorCode: serviceError.code });
+    log.error("Failed to get template", { errorCode: serviceError.code, templateId });
     return [serviceError, null];
   }
 }
@@ -105,12 +104,12 @@ export async function getTemplateListByContractor({
     ]);
 
     const items: Array<TemplateListItem> = rows.map((row) => ({
+      createdAt: row.createdAt,
+      description: row.description,
       id: row.id,
       name: row.name,
-      description: row.description,
-      stepsCount: row.steps.length,
       previewSteps: row.steps.slice(0, 3).map((s) => s.title),
-      createdAt: row.createdAt,
+      stepsCount: row.steps.length,
       updatedAt: row.updatedAt
     }));
 
@@ -122,12 +121,12 @@ export async function getTemplateListByContractor({
       {
         items,
         pagination: {
-          totalCount,
-          totalPages,
           currentPage: page,
-          perPage,
           hasNextPage: page < totalPages,
-          hasPrevPage: page > 1
+          hasPrevPage: page > 1,
+          perPage,
+          totalCount,
+          totalPages
         }
       }
     ];

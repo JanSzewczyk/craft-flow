@@ -8,8 +8,8 @@ import { BrandLogo } from "./brand-logo";
 
 const ICONS = {
   facebook: FacebookIcon,
-  twitter: XLogoIcon,
-  linkedin: LinkedInIcon
+  linkedin: LinkedInIcon,
+  twitter: XLogoIcon
 } as const;
 
 function FooterColumn({ title, links }: { title: string; links: readonly { href: string; label: string }[] }) {
@@ -20,8 +20,8 @@ function FooterColumn({ title, links }: { title: string; links: readonly { href:
         {links.map((link) => (
           <li key={link.href}>
             <Link
-              href={link.href}
               className="text-body-sm text-muted-foreground hover:text-foreground transition-colors duration-200"
+              href={link.href}
             >
               {link.label}
             </Link>
@@ -51,12 +51,12 @@ export function MarketingFooter() {
                 const Icon = ICONS[social.icon];
                 return (
                   <Link
-                    key={social.href}
-                    href={social.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
                     aria-label={social.label}
                     className="text-muted-foreground hover:text-foreground transition-colors duration-200"
+                    href={social.href}
+                    key={social.href}
+                    rel="noopener noreferrer"
+                    target="_blank"
                   >
                     <Icon className="size-5" />
                   </Link>
@@ -67,8 +67,8 @@ export function MarketingFooter() {
 
           {/* Navigation columns */}
           <div className="grid grid-cols-2 gap-8 lg:col-span-3 lg:grid-cols-3">
-            <FooterColumn title="PRODUKT" links={FOOTER_LINKS.products} />
-            <FooterColumn title="FIRMA" links={FOOTER_LINKS.company} />
+            <FooterColumn links={FOOTER_LINKS.products} title="PRODUKT" />
+            <FooterColumn links={FOOTER_LINKS.company} title="FIRMA" />
 
             {/* Start now section */}
             <div>
@@ -96,12 +96,12 @@ export function MarketingFooter() {
             {FOOTER_LINKS.legal.map((legal) => {
               return (
                 <Link
-                  key={legal.href}
-                  href={legal.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
                   aria-label={legal.label}
                   className="text-body-xs text-muted-foreground hover:text-foreground transition-colors duration-200"
+                  href={legal.href}
+                  key={legal.href}
+                  rel="noopener noreferrer"
+                  target="_blank"
                 >
                   {legal.label}
                 </Link>

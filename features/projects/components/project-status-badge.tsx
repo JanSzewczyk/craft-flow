@@ -1,17 +1,17 @@
 import { Badge, type BadgeVariant } from "@szum-tech/design-system";
 
 const STATUS_LABELS: Record<string, string> = {
-  DRAFT: "Szkic",
   ACTIVE: "Aktywny",
+  ARCHIVED: "Zarchiwizowany",
   COMPLETED: "Zakończony",
-  ARCHIVED: "Zarchiwizowany"
+  DRAFT: "Szkic"
 };
 
 const STATUS_VARIANTS: Record<string, BadgeVariant> = {
-  DRAFT: "outline",
   ACTIVE: "primary",
+  ARCHIVED: "secondary",
   COMPLETED: "success",
-  ARCHIVED: "secondary"
+  DRAFT: "outline"
 };
 
 type ProjectStatusBadgeProps = {

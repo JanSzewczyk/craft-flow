@@ -1,12 +1,11 @@
-import { cache } from "react";
-
-import { type LucideIcon, CheckCircleIcon, FolderOpenIcon } from "lucide-react";
-
 import { getLogger } from "@logtape/logtape";
-import { type PlanId } from "~/features/billing/constants";
+
+import { CheckCircleIcon, FolderOpenIcon, type LucideIcon } from "lucide-react";
+import { cache } from "react";
+import type { PlanId } from "~/features/billing/constants";
 import { detectClerkPlan, getBillingPeriodStart, getPlanById, getPlanFeatures } from "~/features/billing/server";
 import { getContractorProfile } from "~/features/contractor/server/db/contractor-profile/queries";
-import { type ContractorProfile } from "~/features/contractor/server/db/contractor-profile/schema";
+import type { ContractorProfile } from "~/features/contractor/server/db/contractor-profile/schema";
 import {
   getCachedActiveProjectsCount,
   getCachedCompletedProjectsThisMonth,
@@ -14,7 +13,7 @@ import {
   type RecentActivityItem
 } from "~/features/contractor/server/db/dashboard";
 import { getProjectCountStartedSince } from "~/features/projects/server/db";
-import { type SupabaseServiceResult } from "~/lib/supabase/errors";
+import type { SupabaseServiceResult } from "~/lib/supabase/errors";
 
 const log = getLogger(["app", "contractor-dashboard", "service"]);
 
@@ -45,9 +44,9 @@ async function _getDashboardData(userId: string): Promise<SupabaseServiceResult<
 
   if (profileError) {
     log.error("Failed to load contractor profile for dashboard", {
-      userId,
       errorCode: profileError.code,
-      isRetryable: profileError.isRetryable
+      isRetryable: profileError.isRetryable,
+      userId
     });
     return [profileError, null];
   }
@@ -70,18 +69,18 @@ async function _getDashboardData(userId: string): Promise<SupabaseServiceResult<
   const [projectsCountError, projectsCount] = projectsCountResult;
   if (projectsCountError) {
     log.warn("Failed to get projects count, using default", {
-      userId,
       errorCode: projectsCountError.code,
-      isRetryable: projectsCountError.isRetryable
+      isRetryable: projectsCountError.isRetryable,
+      userId
     });
   }
 
   const [recentActivityError, recentActivity] = recentActivityResult;
   if (recentActivityError) {
     log.warn("Failed to get recent activity, using default", {
-      userId,
       errorCode: recentActivityError.code,
-      isRetryable: recentActivityError.isRetryable
+      isRetryable: recentActivityError.isRetryable,
+      userId
     });
   }
 
@@ -90,11 +89,11 @@ async function _getDashboardData(userId: string): Promise<SupabaseServiceResult<
     {
       header: { contractor },
       planLimit: {
+        activeProjectsCount: projectsCount ?? 0,
+        periodResetDate,
         planId,
         planName: plan?.name ?? "Brak planu",
-        activeProjectsCount: projectsCount ?? 0,
-        projectLimit,
-        periodResetDate
+        projectLimit
       },
       recentActivity: recentActivity ?? []
     }
@@ -116,18 +115,18 @@ async function _getDashboardKpiCards(userId: string): Promise<SupabaseServiceRes
     null,
     [
       {
+        icon: FolderOpenIcon,
         id: "active-projects",
         title: "Aktywne projekty",
         value: activeProjectsCount ?? 0,
-        variant: "default",
-        icon: FolderOpenIcon
+        variant: "default"
       },
       {
+        icon: CheckCircleIcon,
         id: "completed-this-month",
         title: "Ukończone w tym miesiącu",
         value: completedThisMonth ?? 0,
-        variant: "default",
-        icon: CheckCircleIcon
+        variant: "default"
       }
     ]
   ];

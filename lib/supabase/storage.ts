@@ -13,18 +13,18 @@ export async function uploadFile(
   options: { contentType: string; upsert?: boolean }
 ): Promise<SupabaseServiceResult<{ path: string }>> {
   const { data, error } = await supabaseAdmin.storage.from(bucket).upload(path, file, {
-    contentType: options.contentType,
     cacheControl: "3600",
+    contentType: options.contentType,
     upsert: options.upsert ?? false
   });
 
   if (error) {
     return [
       new SupabaseServiceError({
+        cause: error,
         code: "storage_upload",
-        message: error.message,
         isRetryable: false,
-        cause: error
+        message: error.message
       }),
       null
     ];
@@ -37,10 +37,10 @@ export async function deleteFile(bucket: string, paths: string[]): Promise<Supab
   if (error) {
     return [
       new SupabaseServiceError({
+        cause: error,
         code: "storage_delete",
-        message: error.message,
         isRetryable: false,
-        cause: error
+        message: error.message
       }),
       null
     ];

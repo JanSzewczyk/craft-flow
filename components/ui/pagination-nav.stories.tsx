@@ -1,10 +1,8 @@
 import { expect } from "storybook/test";
-import { paginationMetaBuilder } from "../../tests/builders/pagination.builder";
-import { type PaginationMeta } from "~/types/pagination";
-
-import { PaginationNav } from "./pagination-nav";
-
 import preview from "~/.storybook/preview";
+import type { PaginationMeta } from "~/types/pagination";
+import { paginationMetaBuilder } from "../../tests/builders/pagination.builder";
+import { PaginationNav } from "./pagination-nav";
 
 const firstPagePagination: PaginationMeta = paginationMetaBuilder.one({ traits: "firstPage" });
 const middlePagePagination: PaginationMeta = paginationMetaBuilder.one({ traits: "middlePage" });
@@ -12,7 +10,9 @@ const lastPagePagination: PaginationMeta = paginationMetaBuilder.one({ traits: "
 const singlePagePagination: PaginationMeta = paginationMetaBuilder.one({ traits: "singlePage" });
 
 const meta = preview.meta({
-  title: "Components/Pagination Nav",
+  args: {
+    pagination: firstPagePagination
+  },
   component: PaginationNav,
   parameters: {
     layout: "padded",
@@ -22,9 +22,7 @@ const meta = preview.meta({
       }
     }
   },
-  args: {
-    pagination: firstPagePagination
-  }
+  title: "Components/Pagination Nav"
 });
 
 export const FirstPage = meta.story({});

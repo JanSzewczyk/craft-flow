@@ -1,9 +1,8 @@
-import { InfoIcon } from "lucide-react";
-import { type Metadata } from "next";
-
 import { auth } from "@clerk/nextjs/server";
 import { getLogger } from "@logtape/logtape";
 import { Alert, AlertDescription, AlertTitle } from "@szum-tech/design-system";
+import { InfoIcon } from "lucide-react";
+import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { ProjectTimeline } from "~/features/projects/components";
 import { updateStepCompletionAction } from "~/features/projects/server/actions/update-project-step.action";
@@ -23,14 +22,14 @@ async function loadData({ projectId }: { projectId: string }) {
 
     const [error, project] = await getContractorProject({ contractorId: userId, projectId });
     if (error) {
-      log.error("Failed to load project detail", { userId, projectId, errorCode: error.code });
+      log.error("Failed to load project detail", { errorCode: error.code, projectId, userId });
       notFound();
     }
 
     const atLimit = project.status === ProjectStatus.DRAFT ? await isProjectActivationAtLimit(userId) : false;
 
-    log.info("Successfully loaded project detail", { userId, projectId });
-    return { project, atLimit };
+    log.info("Successfully loaded project detail", { projectId, userId });
+    return { atLimit, project };
   });
 }
 
@@ -75,7 +74,7 @@ export default async function ProjectDetailPage({ params }: PageProps<"/app/proj
         )
       ) : null}
 
-      <ProjectTimeline project={project} onUpdateStepAction={updateStepCompletionAction} />
+      <ProjectTimeline onUpdateStepAction={updateStepCompletionAction} project={project} />
     </div>
   );
 }

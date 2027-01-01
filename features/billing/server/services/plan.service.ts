@@ -1,6 +1,6 @@
 import { cache } from "react";
 
-import { type PhotoResolution, type Plan, PlanId, PLANS } from "~/features/billing/constants";
+import { type PhotoResolution, PLANS, type Plan, PlanId } from "~/features/billing/constants";
 import { detectClerkPlan } from "~/features/billing/server/api/detect-clerk-plan";
 import { SupabaseServiceError, type SupabaseServiceResult } from "~/lib/supabase/errors";
 
@@ -50,18 +50,18 @@ export async function getPlanFeatures(): Promise<PlanCapabilities> {
   }
   const limits = plan.limits;
   return {
-    plan,
     features: {
       branding: limits.branding,
       whitelabelEmails: limits.whitelabelEmails
     },
     limitations: {
-      projectsPerMonth: limits.projectsPerMonth,
-      templates: limits.templates,
-      photosPerProject: limits.photosPerProject,
       photoResolution: limits.photoResolution,
-      supportResponseHours: limits.supportResponseHours
-    }
+      photosPerProject: limits.photosPerProject,
+      projectsPerMonth: limits.projectsPerMonth,
+      supportResponseHours: limits.supportResponseHours,
+      templates: limits.templates
+    },
+    plan
   };
 }
 

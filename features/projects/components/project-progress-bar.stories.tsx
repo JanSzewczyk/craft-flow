@@ -1,24 +1,22 @@
 import { expect } from "storybook/test";
-
+import preview from "~/.storybook/preview";
 import { ProjectProgressBar } from "./project-progress-bar";
 
-import preview from "~/.storybook/preview";
-
 const meta = preview.meta({
-  title: "Features/Projects/Project Progress Bar",
   component: ProjectProgressBar,
-  parameters: { layout: "centered" },
   decorators: [
     (Story) => (
       <div className="w-64">
         <Story />
       </div>
     )
-  ]
+  ],
+  parameters: { layout: "centered" },
+  title: "Features/Projects/Project Progress Bar"
 });
 
 export const NoSteps = meta.story({
-  args: { totalSteps: 0, completedSteps: 0 }
+  args: { completedSteps: 0, totalSteps: 0 }
 });
 
 NoSteps.test("Shows Brak kroków text when no steps", async ({ canvas }) => {
@@ -26,7 +24,7 @@ NoSteps.test("Shows Brak kroków text when no steps", async ({ canvas }) => {
 });
 
 export const InProgress = meta.story({
-  args: { totalSteps: 10, completedSteps: 3 }
+  args: { completedSteps: 3, totalSteps: 10 }
 });
 
 InProgress.test("Shows step count text", async ({ canvas }) => {
@@ -34,7 +32,7 @@ InProgress.test("Shows step count text", async ({ canvas }) => {
 });
 
 export const HalfDone = meta.story({
-  args: { totalSteps: 10, completedSteps: 5 }
+  args: { completedSteps: 5, totalSteps: 10 }
 });
 
 HalfDone.test("Shows half-done step count text", async ({ canvas }) => {
@@ -42,7 +40,7 @@ HalfDone.test("Shows half-done step count text", async ({ canvas }) => {
 });
 
 export const Complete = meta.story({
-  args: { totalSteps: 10, completedSteps: 10 }
+  args: { completedSteps: 10, totalSteps: 10 }
 });
 
 Complete.test("Shows completed step count text", async ({ canvas }) => {

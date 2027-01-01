@@ -1,14 +1,13 @@
 "use client";
 
-import { ArrowLeftIcon } from "lucide-react";
-import { type DefaultValues, useForm } from "react-hook-form";
-
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button, FieldGroup, toast } from "@szum-tech/design-system";
+import { ArrowLeftIcon } from "lucide-react";
+import { type DefaultValues, useForm } from "react-hook-form";
 import { EmailTemplateFormFields } from "~/features/contractor/components";
-import { emailSchema, type EmailFormData } from "~/features/contractor/schemas/email-schema";
+import { type EmailFormData, emailSchema } from "~/features/contractor/schemas/email-schema";
 import { DEFAULT_EMAIL_BODY, DEFAULT_EMAIL_SUBJECT } from "~/features/onboarding/constants";
-import { type RedirectAction } from "~/lib/action-types";
+import type { RedirectAction } from "~/lib/action-types";
 
 type EmailFormProps = {
   defaultValues?: DefaultValues<EmailFormData> | null;
@@ -18,11 +17,11 @@ type EmailFormProps = {
 
 export function EmailForm({ defaultValues, onContinueAction, onBackAction }: EmailFormProps) {
   const form = useForm<EmailFormData>({
-    resolver: zodResolver(emailSchema),
     defaultValues: defaultValues ?? {
-      emailSubject: DEFAULT_EMAIL_SUBJECT,
-      emailBody: DEFAULT_EMAIL_BODY
-    }
+      emailBody: DEFAULT_EMAIL_BODY,
+      emailSubject: DEFAULT_EMAIL_SUBJECT
+    },
+    resolver: zodResolver(emailSchema)
   });
 
   async function handleSubmit(data: EmailFormData) {
@@ -34,16 +33,16 @@ export function EmailForm({ defaultValues, onContinueAction, onBackAction }: Ema
   }
 
   return (
-    <form onSubmit={form.handleSubmit(handleSubmit)} noValidate className="flex flex-col gap-6">
+    <form className="flex flex-col gap-6" noValidate onSubmit={form.handleSubmit(handleSubmit)}>
       <FieldGroup className="container-xl">
         <EmailTemplateFormFields form={form} />
       </FieldGroup>
 
       <div className="flex justify-between gap-4 pt-6">
-        <Button variant="outline" startIcon={<ArrowLeftIcon />} onClick={() => onBackAction()}>
+        <Button onClick={() => onBackAction()} startIcon={<ArrowLeftIcon />} variant="outline">
           Wróć
         </Button>
-        <Button type="submit" loading={form.formState.isSubmitting}>
+        <Button loading={form.formState.isSubmitting} type="submit">
           Dalej
         </Button>
       </div>

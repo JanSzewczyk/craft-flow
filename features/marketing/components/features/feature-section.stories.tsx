@@ -1,18 +1,16 @@
 import { ArrowRight, Shield, Users } from "lucide-react";
 
 import { expect } from "storybook/test";
-
+import preview from "~/.storybook/preview";
 import { FeatureSection } from "./feature-section";
 
-import preview from "~/.storybook/preview";
-
 const meta = preview.meta({
-  title: "Marketing/Features/Feature Section",
   component: FeatureSection,
-  tags: ["autodocs"],
   parameters: {
     layout: "fullscreen"
-  }
+  },
+  tags: ["autodocs"],
+  title: "Marketing/Features/Feature Section"
 });
 
 export const MinimalFeature = meta.story({
@@ -36,22 +34,22 @@ MinimalFeature.test("Renders heading, illustration, and no optional elements", a
 
 export const FullFeature = meta.story({
   args: {
-    heading: "Portal dla Twoich klientów",
-    description: "Daj klientom wgląd w postępy projektu w czasie rzeczywistym.",
-    badge: { label: "Nowość", icon: Users, variant: "primary" },
-    featurePoints: [
-      { icon: Users, title: "Zarządzanie klientami", description: "Pełna baza klientów" },
-      { icon: Shield, title: "Bezpieczeństwo danych", description: "Szyfrowanie end-to-end" }
-    ],
-    stats: [
-      { value: "500+", label: "Aktywnych warsztatów" },
-      { value: "98%", label: "Zadowolonych klientów" }
-    ],
-    ctaLabel: "Rozpocznij teraz",
+    badge: { icon: Users, label: "Nowość", variant: "primary" },
     ctaHref: "/sign-up",
     ctaIcon: <ArrowRight className="size-4" />,
+    ctaLabel: "Rozpocznij teraz",
+    description: "Daj klientom wgląd w postępy projektu w czasie rzeczywistym.",
+    featurePoints: [
+      { description: "Pełna baza klientów", icon: Users, title: "Zarządzanie klientami" },
+      { description: "Szyfrowanie end-to-end", icon: Shield, title: "Bezpieczeństwo danych" }
+    ],
+    heading: "Portal dla Twoich klientów",
     illustration: <div>Full illustration</div>,
-    layout: "reversed"
+    layout: "reversed",
+    stats: [
+      { label: "Aktywnych warsztatów", value: "500+" },
+      { label: "Zadowolonych klientów", value: "98%" }
+    ]
   }
 });
 

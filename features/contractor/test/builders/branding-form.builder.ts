@@ -1,7 +1,6 @@
-import { build, oneOf } from "mimicry-js";
-
 import { faker } from "@faker-js/faker";
-import { type BrandingFormData } from "~/features/contractor/schemas/branding-schema";
+import { build, oneOf } from "mimicry-js";
+import type { BrandingFormData } from "~/features/contractor/schemas/branding-schema";
 
 const BRAND_COLORS = ["#2563EB", "#DC2626", "#16A34A", "#9333EA", "#EA580C", "#0891B2"] as const;
 
@@ -18,8 +17,8 @@ const BRAND_COLORS = ["#2563EB", "#DC2626", "#16A34A", "#9333EA", "#EA580C", "#0
  */
 export const brandingFormBuilder = build<BrandingFormData>({
   fields: {
-    logoUrl: () => faker.image.url(),
-    brandColor: oneOf(...BRAND_COLORS)
+    brandColor: oneOf(...BRAND_COLORS),
+    logoUrl: () => faker.image.url()
   },
   traits: {
     noLogo: { overrides: { logoUrl: undefined } },

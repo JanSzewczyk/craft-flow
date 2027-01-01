@@ -1,9 +1,7 @@
 import { expect } from "storybook/test";
-import { companyProfileBuilder } from "~/features/contractor/test/builders";
-
-import { CompanyProfileCards } from "./company-profile-cards";
-
 import preview from "~/.storybook/preview";
+import { companyProfileBuilder } from "~/features/contractor/test/builders";
+import { CompanyProfileCards } from "./company-profile-cards";
 
 /*
  * Test plan:
@@ -18,14 +16,14 @@ import preview from "~/.storybook/preview";
  */
 
 const meta = preview.meta({
-  title: "Features/Contractor/Company/Company Profile Cards",
+  args: {
+    companyProfile: companyProfileBuilder.one()
+  },
   component: CompanyProfileCards,
   parameters: {
     layout: "padded"
   },
-  args: {
-    companyProfile: companyProfileBuilder.one()
-  }
+  title: "Features/Contractor/Company/Company Profile Cards"
 });
 
 // ---------------------------------------------------------------------------
@@ -33,10 +31,10 @@ const meta = preview.meta({
 // ---------------------------------------------------------------------------
 
 export const WithAddress = meta.story({
-  name: "With Address",
   args: {
     companyProfile: companyProfileBuilder.one({ traits: "withAddressAndAdditionalInfo" })
-  }
+  },
+  name: "With Address"
 });
 
 WithAddress.test("Renders all expected content", async ({ canvas, args, step }) => {
@@ -73,10 +71,10 @@ WithAddress.test("Renders all expected content", async ({ canvas, args, step }) 
 // ---------------------------------------------------------------------------
 
 export const WithoutAddress = meta.story({
-  name: "Without Address",
   args: {
     companyProfile: companyProfileBuilder.one({ traits: "noAddress" })
-  }
+  },
+  name: "Without Address"
 });
 
 WithoutAddress.test("Renders Dane Biznesowe card", async ({ canvas }) => {
@@ -96,10 +94,10 @@ WithoutAddress.test("Does not render address fields", async ({ canvas }) => {
 // ---------------------------------------------------------------------------
 
 export const NoOptionalFields = meta.story({
-  name: "No Optional Fields",
   args: {
     companyProfile: companyProfileBuilder.one({ traits: ["noOptionalFields", "noAddress"] })
-  }
+  },
+  name: "No Optional Fields"
 });
 
 NoOptionalFields.test("Renders em-dash for null optional fields", async ({ canvas }) => {

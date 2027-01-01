@@ -1,15 +1,13 @@
 import { expect, waitFor } from "storybook/test";
-
+import preview from "~/.storybook/preview";
 import { PricingFAQ } from "./pricing-faq";
 
-import preview from "~/.storybook/preview";
-
 const meta = preview.meta({
-  title: "Marketing/Pricing/FAQ",
   component: PricingFAQ,
   parameters: {
     layout: "centered"
-  }
+  },
+  title: "Marketing/Pricing/FAQ"
 });
 
 export const PricingFAQStory = meta.story({ name: "FAQ" });

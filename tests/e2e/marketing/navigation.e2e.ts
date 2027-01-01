@@ -50,9 +50,9 @@ test.describe("Navigation: Cross-Page", () => {
   test("page is responsive across devices", async ({ page }) => {
     // Test page loads correctly on different screen sizes
     const viewports = [
-      { width: 375, height: 667 }, // mobile
-      { width: 768, height: 1024 }, // tablet
-      { width: 1920, height: 1080 } // desktop
+      { height: 667, width: 375 }, // mobile
+      { height: 1024, width: 768 }, // tablet
+      { height: 1080, width: 1920 } // desktop
     ];
 
     for (const viewport of viewports) {

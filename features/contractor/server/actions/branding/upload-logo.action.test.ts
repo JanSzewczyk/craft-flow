@@ -1,15 +1,16 @@
 const mocks = vi.hoisted(() => ({
   auth: vi.fn(),
-  uploadFile: vi.fn(),
-  getPublicUrl: vi.fn()
+  getPublicUrl: vi.fn(),
+  uploadFile: vi.fn()
 }));
 
 vi.mock("server-only", () => ({}));
 vi.mock("@clerk/nextjs/server", () => ({ auth: mocks.auth }));
 vi.mock("~/lib/supabase/storage", () => ({
-  uploadFile: mocks.uploadFile,
-  getPublicUrl: mocks.getPublicUrl
+  getPublicUrl: mocks.getPublicUrl,
+  uploadFile: mocks.uploadFile
 }));
+
 import { uploadLogoAction } from "~/features/contractor/server/actions/branding/upload-logo.action";
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
@@ -31,24 +32,24 @@ const MB = 1024 * 1024;
 describe("uploadLogoAction", () => {
   beforeEach(() => {
     vi.resetAllMocks();
-    mocks.auth.mockResolvedValue({ userId: "user-123", isAuthenticated: true });
+    mocks.auth.mockResolvedValue({ isAuthenticated: true, userId: "user-123" });
     mocks.uploadFile.mockResolvedValue([null, { path: "user-123/logo.png" }]);
     mocks.getPublicUrl.mockReturnValue("https://example.com/logo.png");
   });
 
   test("returns error when unauthenticated", async () => {
-    mocks.auth.mockResolvedValue({ userId: null, isAuthenticated: false });
+    mocks.auth.mockResolvedValue({ isAuthenticated: false, userId: null });
 
     const result = await uploadLogoAction(makeFormData(makeFile("logo.png", "image/png", MB)));
 
-    expect(result).toEqual({ success: false, error: "Nie jesteś zalogowany" });
+    expect(result).toEqual({ error: "Nie jesteś zalogowany", success: false });
     expect(mocks.uploadFile).not.toHaveBeenCalled();
   });
 
   test("returns error when no file in FormData", async () => {
     const result = await uploadLogoAction(makeFormData());
 
-    expect(result).toEqual({ success: false, error: "Brak pliku" });
+    expect(result).toEqual({ error: "Brak pliku", success: false });
     expect(mocks.uploadFile).not.toHaveBeenCalled();
   });
 
@@ -58,13 +59,13 @@ describe("uploadLogoAction", () => {
 
     const result = await uploadLogoAction(fd);
 
-    expect(result).toEqual({ success: false, error: "Brak pliku" });
+    expect(result).toEqual({ error: "Brak pliku", success: false });
   });
 
   test("returns error for disallowed MIME type (image/gif)", async () => {
     const result = await uploadLogoAction(makeFormData(makeFile("logo.gif", "image/gif", MB)));
 
-    expect(result).toEqual({ success: false, error: "Dozwolone formaty: PNG, JPG, SVG" });
+    expect(result).toEqual({ error: "Dozwolone formaty: PNG, JPG, SVG", success: false });
     expect(mocks.uploadFile).not.toHaveBeenCalled();
   });
 
@@ -82,7 +83,7 @@ describe("uploadLogoAction", () => {
   test("returns error when file exceeds 2MB limit", async () => {
     const result = await uploadLogoAction(makeFormData(makeFile("logo.png", "image/png", 3 * MB)));
 
-    expect(result).toEqual({ success: false, error: "Maksymalny rozmiar pliku to 2MB" });
+    expect(result).toEqual({ error: "Maksymalny rozmiar pliku to 2MB", success: false });
     expect(mocks.uploadFile).not.toHaveBeenCalled();
   });
 
@@ -97,13 +98,13 @@ describe("uploadLogoAction", () => {
 
     const result = await uploadLogoAction(makeFormData(makeFile("logo.png", "image/png", MB)));
 
-    expect(result).toEqual({ success: false, error: "Nie udało się przesłać logo" });
+    expect(result).toEqual({ error: "Nie udało się przesłać logo", success: false });
   });
 
   test("returns success with URL on happy path", async () => {
     const result = await uploadLogoAction(makeFormData(makeFile("logo.png", "image/png", MB)));
 
-    expect(result).toEqual({ success: true, data: { url: "https://example.com/logo.png" } });
+    expect(result).toEqual({ data: { url: "https://example.com/logo.png" }, success: true });
   });
 
   test("calls uploadFile with correct bucket, path, and options", async () => {
@@ -131,6 +132,6 @@ describe("uploadLogoAction", () => {
 
     const result = await uploadLogoAction(makeFormData(makeFile("logo.png", "image/png", MB)));
 
-    expect(result).toEqual({ success: true, data: { url: "https://cdn.example.com/logos/user-123/logo.png" } });
+    expect(result).toEqual({ data: { url: "https://cdn.example.com/logos/user-123/logo.png" }, success: true });
   });
 });

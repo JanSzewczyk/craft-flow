@@ -3,7 +3,7 @@
 import { useSignIn } from "@clerk/nextjs";
 import { useRouter } from "next/navigation";
 import { ForgotPasswordForm } from "~/features/auth/components/forms/forgot-password-form";
-import { type ForgotPasswordFormData } from "~/features/auth/schemas/forgot-password-schema";
+import type { ForgotPasswordFormData } from "~/features/auth/schemas/forgot-password-schema";
 
 export function ForgotPasswordCard() {
   const { signIn } = useSignIn();

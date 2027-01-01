@@ -1,12 +1,8 @@
 import { expect } from "storybook/test";
-
+import preview from "~/.storybook/preview";
 import { LegalCallout } from "./legal-callout";
 
-import preview from "~/.storybook/preview";
-
 const meta = preview.meta({
-  title: "Marketing/Legal/Legal Callout",
-  component: LegalCallout,
   args: {
     children: (
       <p>
@@ -15,9 +11,11 @@ const meta = preview.meta({
       </p>
     )
   },
+  component: LegalCallout,
   parameters: {
     layout: "padded"
-  }
+  },
+  title: "Marketing/Legal/Legal Callout"
 });
 
 export const Default = meta.story({ name: "Default" });

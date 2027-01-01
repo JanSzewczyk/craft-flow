@@ -4,8 +4,8 @@ import { Tabs, TabsList, TabsTrigger } from "@szum-tech/design-system";
 import { usePathname, useRouter } from "next/navigation";
 
 const TABS = [
-  { value: "/client", label: "Aktywne" },
-  { value: "/client/history", label: "Historia" }
+  { label: "Aktywne", value: "/client" },
+  { label: "Historia", value: "/client/history" }
 ] as const;
 
 export function ClientProjectsNav() {
@@ -15,7 +15,7 @@ export function ClientProjectsNav() {
   const activeTab = TABS.find((t) => t.value === pathname)?.value ?? "/client";
 
   return (
-    <Tabs value={activeTab} onValueChange={(value) => router.push(value)}>
+    <Tabs onValueChange={(value) => router.push(value)} value={activeTab}>
       <TabsList>
         {TABS.map(({ value, label }) => (
           <TabsTrigger key={value} value={value}>

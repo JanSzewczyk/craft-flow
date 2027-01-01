@@ -1,4 +1,4 @@
-import * as React from "react";
+import type * as React from "react";
 
 export type LegalSectionProps = {
   id: string;
@@ -9,7 +9,7 @@ export type LegalSectionProps = {
 
 export function LegalSection({ id, number, title, children }: LegalSectionProps) {
   return (
-    <section id={id} className="scroll-mt-20">
+    <section className="scroll-mt-20" id={id}>
       <h2 className="text-heading-h2 text-foreground mt-10 mb-4">
         <span className="text-primary">§{number}.</span> {title}
       </h2>

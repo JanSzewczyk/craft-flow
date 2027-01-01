@@ -1,7 +1,6 @@
-import { cache } from "react";
-
 import { auth } from "@clerk/nextjs/server";
-import { type PlanId, PLANS } from "~/features/billing/constants";
+import { cache } from "react";
+import { PLANS, type PlanId } from "~/features/billing/constants";
 
 /**
  * Clerk plan slugs mapped from plan definitions.

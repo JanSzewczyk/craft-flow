@@ -48,29 +48,25 @@ runs:
         key: playwright-${{ runner.os }}-${{ inputs.playwright-browsers }}-${{ hashFiles('package-lock.json') }}
 
     - name: Install Playwright (chromium only)
-      if:
-        inputs.install-playwright == 'true' && inputs.playwright-browsers == 'chromium' &&
+      if: inputs.install-playwright == 'true' && inputs.playwright-browsers == 'chromium' &&
         steps.pw-cache.outputs.cache-hit != 'true'
       shell: bash
       run: npx playwright install chromium --with-deps
 
     - name: Ensure Playwright deps (chromium only)
-      if:
-        inputs.install-playwright == 'true' && inputs.playwright-browsers == 'chromium' &&
+      if: inputs.install-playwright == 'true' && inputs.playwright-browsers == 'chromium' &&
         steps.pw-cache.outputs.cache-hit == 'true'
       shell: bash
       run: npx playwright install-deps chromium
 
     - name: Install Playwright (all browsers)
-      if:
-        inputs.install-playwright == 'true' && inputs.playwright-browsers == 'all' && steps.pw-cache.outputs.cache-hit
+      if: inputs.install-playwright == 'true' && inputs.playwright-browsers == 'all' && steps.pw-cache.outputs.cache-hit
         != 'true'
       shell: bash
       run: npx playwright install --with-deps
 
     - name: Ensure Playwright deps (all browsers)
-      if:
-        inputs.install-playwright == 'true' && inputs.playwright-browsers == 'all' && steps.pw-cache.outputs.cache-hit
+      if: inputs.install-playwright == 'true' && inputs.playwright-browsers == 'all' && steps.pw-cache.outputs.cache-hit
         == 'true'
       shell: bash
       run: npx playwright install-deps

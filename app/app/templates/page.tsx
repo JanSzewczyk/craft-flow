@@ -1,5 +1,3 @@
-import { type Metadata } from "next";
-
 import { auth } from "@clerk/nextjs/server";
 import { getLogger } from "@logtape/logtape";
 import {
@@ -12,6 +10,7 @@ import {
   BreadcrumbSeparator,
   Progress
 } from "@szum-tech/design-system";
+import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { PaginationNav } from "~/components/ui/pagination-nav";
@@ -22,7 +21,7 @@ import { TemplateCard } from "~/features/templates/components/template-card";
 import { TemplatesEmptyState } from "~/features/templates/components/templates-empty-state";
 import { deleteTemplateAction } from "~/features/templates/server/actions/delete-template.action";
 import { duplicateTemplateAction } from "~/features/templates/server/actions/duplicate-template.action";
-import { getTemplateList, getTemplateLimits } from "~/features/templates/server/services/templates.service";
+import { getTemplateLimits, getTemplateList } from "~/features/templates/server/services/templates.service";
 import { withRequestContext } from "~/lib/request-context";
 import { parseSearchParams } from "~/utils/search-params";
 
@@ -45,21 +44,21 @@ async function loadData(searchParams: PageProps<"/app/templates">["searchParams"
 
     const [listError, listResult] = await getTemplateList({
       contractorId: userId,
-      options: { search, page, perPage: 12 }
+      options: { page, perPage: 12, search }
     });
     if (listError) {
-      log.error("Failed to load template list", { userId, errorCode: listError.code });
+      log.error("Failed to load template list", { errorCode: listError.code, userId });
       throw listError;
     }
 
     const [limitsError, limits] = await getTemplateLimits({ contractorId: userId });
     if (limitsError) {
-      log.error("Failed to load template limits", { userId, errorCode: limitsError.code });
+      log.error("Failed to load template limits", { errorCode: limitsError.code, userId });
       throw limitsError;
     }
 
     log.info("Successfully loaded templates page data", { userId });
-    return { search, listResult, limits };
+    return { limits, listResult, search };
   });
 }
 
@@ -95,7 +94,7 @@ export default async function TemplatesPage({ searchParams }: PageProps<"/app/te
 
         <div className="flex shrink-0 sm:gap-3">
           <div className="space-y-2">
-            <Badge variant="outline" className="hidden sm:flex">
+            <Badge className="hidden sm:flex" variant="outline">
               <span className="text-muted-foreground font-bold uppercase">Wykorzystanie:</span>{" "}
               <span className="text-primary">
                 {limits.used} z {limits.max} szablonów
@@ -121,9 +120,9 @@ export default async function TemplatesPage({ searchParams }: PageProps<"/app/te
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {items.map((item) => (
               <TemplateCard
-                key={item.id}
-                item={item}
                 isLastTemplate={items.length === 1}
+                item={item}
+                key={item.id}
                 onDeleteAction={deleteTemplateAction}
                 onDuplicateAction={duplicateTemplateAction}
               />

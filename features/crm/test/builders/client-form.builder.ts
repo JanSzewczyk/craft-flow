@@ -1,7 +1,6 @@
-import { build } from "mimicry-js";
-
 import { faker } from "@faker-js/faker";
-import { type ClientFormData } from "~/features/crm/schemas/client-schema";
+import { build } from "mimicry-js";
+import type { ClientFormData } from "~/features/crm/schemas/client-schema";
 
 /**
  * Builder for ClientFormData test data.
@@ -16,16 +15,16 @@ import { type ClientFormData } from "~/features/crm/schemas/client-schema";
  */
 export const clientFormBuilder = build<ClientFormData>({
   fields: {
-    name: () => faker.person.fullName(),
     email: () => faker.internet.email(),
+    name: () => faker.person.fullName(),
     phone: () => faker.phone.number()
   },
   traits: {
+    empty: {
+      overrides: { email: "", name: "", phone: null }
+    },
     noPhone: {
       overrides: { phone: null }
-    },
-    empty: {
-      overrides: { name: "", email: "", phone: null }
     }
   }
 });

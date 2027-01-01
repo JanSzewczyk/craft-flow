@@ -1,14 +1,13 @@
 import { eq } from "drizzle-orm";
 
-import { createLogger } from "~/lib/logger";
+import { getLogger } from "@logtape/logtape";
+import { type ProjectRow, type ProjectStep } from "~/features/projects/types/project";
 import { db, type DbClient } from "~/lib/supabase/db";
 import { categorizeSupabaseError, SupabaseServiceError, type SupabaseServiceResult } from "~/lib/supabase/errors";
 
-import { type ProjectRow, type ProjectStep } from "~/features/projects/types/project";
-
 import { projectSteps, projects } from "./schema";
 
-const logger = createLogger({ module: "projects-db" });
+const log = getLogger(["app", "projects", "db"]);
 
 type ProjectInput = Pick<ProjectRow, "clientId" | "name" | "publicToken" | "status" | "description">;
 
@@ -29,15 +28,15 @@ export async function createProjectByContractorId({
 
     if (!row) {
       const error = SupabaseServiceError.unknown("Failed to create project — no row returned");
-      logger.error({ contractorId, errorCode: error.code }, "Insert returned no rows");
+      log.error("Insert returned no rows", { contractorId, errorCode: error.code });
       return [error, null];
     }
 
-    logger.info({ contractorId, projectId: row.id }, "Created project");
+    log.info("Created project", { contractorId, projectId: row.id });
     return [null, row];
   } catch (error) {
     const serviceError = categorizeSupabaseError(error, "Project");
-    logger.error({ contractorId, errorCode: serviceError.code }, "Failed to create project");
+    log.error("Failed to create project", { contractorId, errorCode: serviceError.code });
     return [serviceError, null];
   }
 }
@@ -60,15 +59,15 @@ export async function updateProject({
 
     if (!row) {
       const error = SupabaseServiceError.notFound("Project");
-      logger.error({ id, errorCode: error.code }, "Update returned no rows");
+      log.error("Update returned no rows", { id, errorCode: error.code });
       return [error, null];
     }
 
-    logger.info({ id }, "Updated project");
+    log.info("Updated project", { id });
     return [null, row];
   } catch (error) {
     const serviceError = categorizeSupabaseError(error, "Project");
-    logger.error({ id, errorCode: serviceError.code }, "Failed to update project");
+    log.error("Failed to update project", { id, errorCode: serviceError.code });
     return [serviceError, null];
   }
 }
@@ -85,15 +84,15 @@ export async function deleteProject({
 
     if (!row) {
       const error = SupabaseServiceError.notFound("Project");
-      logger.error({ id, errorCode: error.code }, "Delete returned no rows");
+      log.error("Delete returned no rows", { id, errorCode: error.code });
       return [error, null];
     }
 
-    logger.info({ id }, "Deleted project");
+    log.info("Deleted project", { id });
     return [null, row];
   } catch (error) {
     const serviceError = categorizeSupabaseError(error, "Project");
-    logger.error({ id, errorCode: serviceError.code }, "Failed to delete project");
+    log.error("Failed to delete project", { id, errorCode: serviceError.code });
     return [serviceError, null];
   }
 }
@@ -110,15 +109,15 @@ export async function createProjectStep({
 
     if (!row) {
       const error = SupabaseServiceError.unknown("Failed to create project step — no row returned");
-      logger.error({ projectId: data.projectId, errorCode: error.code }, "Insert returned no rows");
+      log.error("Insert returned no rows", { projectId: data.projectId, errorCode: error.code });
       return [error, null];
     }
 
-    logger.info({ projectId: data.projectId, stepId: row.id }, "Created project step");
+    log.info("Created project step", { projectId: data.projectId, stepId: row.id });
     return [null, row];
   } catch (error) {
     const serviceError = categorizeSupabaseError(error, "ProjectStep");
-    logger.error({ projectId: data.projectId, errorCode: serviceError.code }, "Failed to create project step");
+    log.error("Failed to create project step", { projectId: data.projectId, errorCode: serviceError.code });
     return [serviceError, null];
   }
 }
@@ -145,15 +144,15 @@ export async function updateProjectStepCompletion({
 
     if (!row) {
       const error = SupabaseServiceError.notFound("ProjectStep");
-      logger.error({ stepId, errorCode: error.code }, "Update returned no rows");
+      log.error("Update returned no rows", { stepId, errorCode: error.code });
       return [error, null];
     }
 
-    logger.info({ stepId, completed }, "Updated project step completion");
+    log.info("Updated project step completion", { stepId, completed });
     return [null, row];
   } catch (error) {
     const serviceError = categorizeSupabaseError(error, "ProjectStep");
-    logger.error({ stepId, errorCode: serviceError.code }, "Failed to update project step completion");
+    log.error("Failed to update project step completion", { stepId, errorCode: serviceError.code });
     return [serviceError, null];
   }
 }
@@ -181,11 +180,11 @@ export async function reorderProjectSteps({
       return rows;
     });
 
-    logger.info({ projectId, count: updated.length }, "Reordered project steps");
+    log.info("Reordered project steps", { projectId, count: updated.length });
     return [null, updated];
   } catch (error) {
     const serviceError = categorizeSupabaseError(error, "ProjectStep");
-    logger.error({ projectId, errorCode: serviceError.code }, "Failed to reorder project steps");
+    log.error("Failed to reorder project steps", { projectId, errorCode: serviceError.code });
     return [serviceError, null];
   }
 }
@@ -199,11 +198,11 @@ export async function updateProjectLastClientViewAt({
 }): Promise<SupabaseServiceResult<void>> {
   try {
     await dbClient.update(projects).set({ lastClientViewAt: new Date() }).where(eq(projects.id, id));
-    logger.info({ id }, "Updated project lastClientViewAt");
+    log.info("Updated project lastClientViewAt", { id });
     return [null, undefined];
   } catch (error) {
     const serviceError = categorizeSupabaseError(error, "Project");
-    logger.error({ id, errorCode: serviceError.code }, "Failed to update project lastClientViewAt");
+    log.error("Failed to update project lastClientViewAt", { id, errorCode: serviceError.code });
     return [serviceError, null];
   }
 }
@@ -223,11 +222,11 @@ export async function createProjectSteps({
       .values(steps.map((s) => ({ projectId, title: s.title, description: s.description, orderIndex: s.orderIndex })))
       .returning();
 
-    logger.info({ projectId, stepCount: rows.length }, "Created project steps");
+    log.info("Created project steps", { projectId, stepCount: rows.length });
     return [null, rows];
   } catch (error) {
     const serviceError = categorizeSupabaseError(error, "ProjectStep");
-    logger.error({ projectId, errorCode: serviceError.code }, "Failed to create project steps");
+    log.error("Failed to create project steps", { projectId, errorCode: serviceError.code });
     return [serviceError, null];
   }
 }

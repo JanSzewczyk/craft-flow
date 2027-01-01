@@ -1,6 +1,7 @@
 import { type Metadata } from "next";
 
 import { auth } from "@clerk/nextjs/server";
+import { getLogger } from "@logtape/logtape";
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -15,36 +16,38 @@ import { getPlanFeatures } from "~/features/billing/server";
 import { EmailNotificationsEditor, UpgradePromptCard } from "~/features/contractor/components";
 import { updateEmailTemplateAction } from "~/features/contractor/server/actions/branding/update-email-template.action";
 import { getEmailTemplateData } from "~/features/contractor/server/services/branding.service";
-import { createLogger } from "~/lib/logger";
+import { withRequestContext } from "~/lib/request-context";
+
+const log = getLogger(["app", "email-notifications", "page"]);
 
 export const metadata: Metadata = {
   title: "Powiadomienia e-mail"
 };
 
-const logger = createLogger({ module: "email-notifications-page" });
-
 async function loadData() {
-  const { isAuthenticated, userId } = await auth();
-  if (!isAuthenticated) {
-    logger.error("User not authenticated");
-    redirect("/sign-in");
-  }
+  return withRequestContext(async () => {
+    const { isAuthenticated, userId } = await auth();
+    if (!isAuthenticated) {
+      log.error("User not authenticated");
+      redirect("/sign-in");
+    }
 
-  const { features } = await getPlanFeatures();
+    const { features } = await getPlanFeatures();
 
-  if (!features.whitelabelEmails) {
-    logger.info({ userId }, "Plan does not include whitelabel emails");
-    return { canUseEmails: false as const, data: null };
-  }
+    if (!features.whitelabelEmails) {
+      log.info("Plan does not include whitelabel emails", { userId });
+      return { canUseEmails: false as const, data: null };
+    }
 
-  const [error, data] = await getEmailTemplateData({ contractorId: userId });
-  if (error) {
-    logger.error({ userId, errorCode: error.code }, "Failed to load email template data");
-    throw error;
-  }
+    const [error, data] = await getEmailTemplateData({ contractorId: userId });
+    if (error) {
+      log.error("Failed to load email template data", { userId, errorCode: error.code });
+      throw error;
+    }
 
-  logger.info({ userId }, "Successfully loaded email notifications page data");
-  return { canUseEmails: true as const, data };
+    log.info("Successfully loaded email notifications page data", { userId });
+    return { canUseEmails: true as const, data };
+  });
 }
 
 export default async function EmailNotificationsPage() {

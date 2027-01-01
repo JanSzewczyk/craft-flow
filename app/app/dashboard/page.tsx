@@ -2,6 +2,7 @@ import { HardHatIcon } from "lucide-react";
 import { type Metadata } from "next";
 
 import { auth } from "@clerk/nextjs/server";
+import { getLogger } from "@logtape/logtape";
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -15,51 +16,56 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { KpiCard, PlanLimitWidget, RecentActivityList } from "~/features/contractor/components";
 import { getDashboardData, getDashboardKpiCards } from "~/features/contractor/server/services/dashboard.service";
-import { createLogger } from "~/lib/logger";
+import { withRequestContext } from "~/lib/request-context";
+
+const log = getLogger(["app", "dashboard", "page"]);
 
 export const metadata: Metadata = {
   title: "Panel sterowania"
 };
 
-const logger = createLogger({ module: "dashboard-page" });
-
 async function loadData() {
-  const { isAuthenticated, userId } = await auth();
+  return withRequestContext(async () => {
+    const { isAuthenticated, userId } = await auth();
 
-  if (!isAuthenticated) {
-    logger.error("User not authenticated");
-    redirect("/sign-in");
-  }
+    if (!isAuthenticated) {
+      log.error("User not authenticated");
+      redirect("/sign-in");
+    }
 
-  logger.info({ userId }, "Loading dashboard page data");
+    log.info("Loading dashboard page data", { userId });
 
-  const [[dataError, data], [kpiError, kpiCards]] = await Promise.all([
-    getDashboardData(userId),
-    getDashboardKpiCards(userId)
-  ]);
+    const [[dataError, data], [kpiError, kpiCards]] = await Promise.all([
+      getDashboardData(userId),
+      getDashboardKpiCards(userId)
+    ]);
 
-  if (dataError) {
-    logger.error(
-      { userId, errorCode: dataError.code, isRetryable: dataError.isRetryable },
-      "Failed to load dashboard data"
-    );
-    throw dataError;
-  }
+    if (dataError) {
+      log.error("Failed to load dashboard data", {
+        userId,
+        errorCode: dataError.code,
+        isRetryable: dataError.isRetryable
+      });
+      throw dataError;
+    }
 
-  if (kpiError) {
-    logger.error(
-      { userId, errorCode: kpiError.code, isRetryable: kpiError.isRetryable },
-      "Failed to load dashboard KPI cards"
-    );
-    throw kpiError;
-  }
+    if (kpiError) {
+      log.error("Failed to load dashboard KPI cards", {
+        userId,
+        errorCode: kpiError.code,
+        isRetryable: kpiError.isRetryable
+      });
+      throw kpiError;
+    }
 
-  logger.info(
-    { userId, planId: data.planLimit.planId, activeProjectsCount: data.planLimit.activeProjectsCount },
-    "Successfully loaded dashboard page data"
-  );
+    log.info("Successfully loaded dashboard page data", {
+      userId,
+      planId: data.planLimit.planId,
+      activeProjectsCount: data.planLimit.activeProjectsCount
+    });
 
-  return { data, kpiCards };
+    return { data, kpiCards };
+  });
 }
 
 export default async function DashboardPage() {

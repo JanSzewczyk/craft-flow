@@ -4,6 +4,7 @@ import { CalendarCheckIcon, CalendarIcon, MailIcon, PhoneIcon } from "lucide-rea
 import { type Metadata } from "next";
 
 import { auth } from "@clerk/nextjs/server";
+import { getLogger } from "@logtape/logtape";
 import {
   Avatar,
   AvatarFallback,
@@ -24,36 +25,40 @@ import { notFound, redirect } from "next/navigation";
 import { ClientProjectTimeline } from "~/features/crm/components";
 import { ProjectProgressBar, ProjectStatusBadge } from "~/features/projects/components";
 import { getClientProject } from "~/features/projects/server/services/projects.service";
-import { createLogger } from "~/lib/logger";
+import { withRequestContext } from "~/lib/request-context";
 import { formatDate } from "~/utils/date";
 
-const logger = createLogger({ module: "client-project-detail-page" });
+const log = getLogger(["app", "client-project-detail", "page"]);
 
 async function loadData({ projectId }: { projectId: string }) {
-  const { isAuthenticated, userId } = await auth();
+  return withRequestContext(async () => {
+    const { isAuthenticated, userId } = await auth();
 
-  if (!isAuthenticated) {
-    logger.error("User not authenticated");
-    redirect("/sign-in");
-  }
+    if (!isAuthenticated) {
+      log.error("User not authenticated");
+      redirect("/sign-in");
+    }
 
-  const [err, project] = await getClientProject({ userId, projectId });
-  if (err) {
-    logger.error({ userId, projectId, errorCode: err.code }, "Failed to load client project detail");
-    notFound();
-  }
+    const [err, project] = await getClientProject({ userId, projectId });
+    if (err) {
+      log.error("Failed to load client project detail", { userId, projectId, errorCode: err.code });
+      notFound();
+    }
 
-  logger.info({ userId, projectId }, "Successfully loaded client project detail");
-  return { project };
+    log.info("Successfully loaded client project detail", { userId, projectId });
+    return { project };
+  });
 }
 
 export async function generateMetadata({ params }: PageProps<"/client/projects/[projectId]">): Promise<Metadata> {
-  const { projectId } = await params;
-  const { isAuthenticated, userId } = await auth();
-  if (!isAuthenticated || !userId) return { title: "Projekt" };
+  return withRequestContext(async () => {
+    const { projectId } = await params;
+    const { isAuthenticated, userId } = await auth();
+    if (!isAuthenticated || !userId) return { title: "Projekt" };
 
-  const [, project] = await getClientProject({ userId, projectId });
-  return { title: project?.name ?? "Projekt" };
+    const [, project] = await getClientProject({ userId, projectId });
+    return { title: project?.name ?? "Projekt" };
+  });
 }
 
 function getInitials(name: string): string {

@@ -1,4 +1,6 @@
-import { type NextRequest } from "next/server";
+import { configureSync, resetSync } from "@logtape/logtape";
+import { createLogRecorder } from "@logtape/testing/recorder";
+import { NextRequest } from "next/server";
 
 // --- Mocks ---
 
@@ -25,35 +27,18 @@ vi.mock("@clerk/nextjs/server", () => ({
   })
 }));
 
-vi.mock("next/server", () => ({
+vi.mock("next/server", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("next/server")>()),
   NextResponse: {
     next: mocks.nextResponseNext,
     redirect: mocks.nextResponseRedirect
   }
 }));
 
-vi.mock("~/lib/logger", () => {
-  const noopLogger = {
-    info: vi.fn(),
-    warn: vi.fn(),
-    error: vi.fn(),
-    debug: vi.fn(),
-    child: vi.fn(() => noopLogger)
-  };
-  return { default: noopLogger };
-});
-
 // --- Helpers ---
 
 function createMockRequest(path: string): NextRequest {
-  const url = `http://localhost:3000${path}`;
-  return {
-    method: "GET",
-    url,
-    headers: {
-      get: vi.fn(() => "test-agent")
-    }
-  } as unknown as NextRequest;
+  return new NextRequest(`http://localhost:3000${path}`, { headers: { "user-agent": "test-agent" } });
 }
 
 interface MockAuthOptions {
@@ -267,6 +252,57 @@ describe("proxy middleware", () => {
       await middlewareCallback(auth, request);
 
       expect(mockResponse.headers.set).toHaveBeenCalledWith("X-Request-ID", "test-request-id");
+    });
+  });
+
+  describe("forwarded request id", () => {
+    test.each(["/status/abc", "/account-issue"])("forwards X-Request-ID to the handlers on %s", async (path) => {
+      const auth = createMockAuth({ userId: "user-1", sessionClaims: { metadata: { roles: [] } } });
+      const request = createMockRequest(path);
+
+      await middlewareCallback(auth, request);
+
+      const init = mocks.nextResponseNext.mock.calls[0]?.[0] as { request: { headers: Headers } };
+      expect(init.request.headers.get("x-request-id")).toBe("test-request-id");
+    });
+  });
+
+  describe("incoming request log", () => {
+    const recorder = createLogRecorder();
+
+    beforeEach(() => {
+      recorder.clear();
+      configureSync({
+        loggers: [
+          { category: "app", sinks: ["recorder"] },
+          { category: ["logtape", "meta"], sinks: [] }
+        ],
+        reset: true,
+        sinks: { recorder: recorder.sink }
+      });
+    });
+
+    afterEach(() => {
+      resetSync();
+    });
+
+    test("logs the id, method, path and userAgent without the query string", async () => {
+      await middlewareCallback(createMockAuth(), createMockRequest("/pricing?email=s3cr3t"));
+
+      expect(recorder.records[0]?.properties).toEqual({
+        method: "GET",
+        path: "/pricing",
+        requestId: "test-request-id",
+        userAgent: "test-agent"
+      });
+      expect(JSON.stringify(recorder.records)).not.toContain("s3cr3t");
+    });
+
+    test("masks the public token of a guest status link", async () => {
+      await middlewareCallback(createMockAuth(), createMockRequest("/status/s3cr3t"));
+
+      expect(recorder.records[0]?.properties.path).toBe("/status/[token]");
+      expect(JSON.stringify(recorder.records)).not.toContain("s3cr3t");
     });
   });
 });

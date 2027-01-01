@@ -1,8 +1,7 @@
 import "server-only";
+import { getLogger } from "@logtape/logtape";
 
-import { createLogger } from "~/lib/logger";
-
-const logger = createLogger({ module: "projects-email-service" });
+const log = getLogger(["app", "projects-email", "service"]);
 
 type ProjectActivationEmailParams = {
   contractorName: string;
@@ -13,8 +12,8 @@ type ProjectActivationEmailParams = {
 };
 
 export const emailService = {
-  async sendProjectActivationEmail(params: ProjectActivationEmailParams): Promise<void> {
-    logger.info(params, "Wysyłanie emaila aktywacji projektu (mock)");
+  async sendProjectActivationEmail(_params: ProjectActivationEmailParams): Promise<void> {
+    log.info("Wysyłanie emaila aktywacji projektu (mock)");
     // TODO: Integracja z Resend + React Email
     // W zależności od pricingu branding email
   }

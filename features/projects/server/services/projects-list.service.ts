@@ -1,5 +1,6 @@
 import { cache } from "react";
 
+import { getLogger } from "@logtape/logtape";
 import {
   getProjectListByContractor,
   getProjectCountsByStatus,
@@ -7,21 +8,22 @@ import {
   type ProjectListResult
 } from "~/features/projects/server/db";
 import { type ProjectCountsByStatus } from "~/features/projects/server/db/queries";
-import { createLogger } from "~/lib/logger";
 import { type SupabaseServiceResult } from "~/lib/supabase/errors";
 
-const logger = createLogger({ module: "projects-list-service" });
+const log = getLogger(["app", "projects-list", "service"]);
 
 async function _getProjectList(
   userId: string,
   options: ProjectListOptions
 ): Promise<SupabaseServiceResult<ProjectListResult>> {
-  logger.info({ userId, ...options }, "Loading project list");
+  // The search text may hold a name or an email
+  const { search, ...filters } = options;
+  log.info("Loading project list", { userId, ...filters, hasSearch: Boolean(search) });
   return getProjectListByContractor({ contractorId: userId, options });
 }
 
 async function _getProjectStatusCounts(userId: string): Promise<SupabaseServiceResult<ProjectCountsByStatus>> {
-  logger.info({ userId }, "Loading project status counts");
+  log.info("Loading project status counts", { userId });
   return getProjectCountsByStatus({ contractorId: userId });
 }
 

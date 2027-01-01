@@ -3,10 +3,36 @@
  * Implements ServiceError contract for Supabase/Postgres errors
  */
 
-import { createLogger } from "~/lib/logger";
+import { getLogger } from "@logtape/logtape";
 import { BaseServiceError, type ServiceErrorOptions, type ServiceResult } from "~/lib/services/errors";
 
-const logger = createLogger({ module: "supabase" });
+const log = getLogger(["app", "supabase"]);
+
+const STACK_FRAME = /^\s+at .*(?::\d+:\d+\)?|\(native\)|\(<anonymous>\))$/;
+
+/**
+ * A copy of a database error that is safe to log: Drizzle puts the SQL and its parameters in the message, the
+ * driver keeps row values in `detail`, and Postgres quotes a rejected value in the message.
+ */
+function toLoggableError(error: unknown): Error | undefined {
+  if (!(error instanceof Error)) return undefined;
+
+  const isQueryError = "query" in error && "params" in error;
+  const source = isQueryError && error.cause instanceof Error ? error.cause : error;
+  const { code, constraint_name, table_name } = source as Error & Record<string, unknown>;
+  const message =
+    isQueryError && source === error
+      ? "Failed query"
+      : source.message.replace(/(: |value )"[\s\S]*"/, '$1"[redacted]"');
+
+  const safe = new Error(message);
+  safe.name = source.name;
+  // The outer error's frames point at the calling query; the message lines above them are dropped
+  const frames = (error.stack ?? "").split("\n").filter((line) => STACK_FRAME.test(line));
+  safe.stack = [`${source.name}: ${message}`, ...frames].join("\n");
+
+  return Object.assign(safe, { code, constraint: constraint_name, table: table_name });
+}
 
 /**
  * Service error contract for Supabase operations
@@ -87,7 +113,7 @@ export class SupabaseServiceError extends BaseServiceError {
       const pgError = error as { code: string; message?: string };
       const pgCode = pgError.code;
 
-      logger.error({ pgCode, errorMessage: pgError.message, resourceName }, "Postgres error");
+      log.error("Postgres error", { error: toLoggableError(error), pgCode, resourceName });
 
       // 23505 - unique_violation → alreadyExists
       if (pgCode === "23505") {
@@ -135,7 +161,7 @@ export class SupabaseServiceError extends BaseServiceError {
 
     // Fallback for unknown errors
     const message = error instanceof Error ? error.message : "Unknown database error";
-    logger.error({ errorMessage: message, resourceName }, "Unknown database error");
+    log.error("Unknown database error", { error: toLoggableError(error), resourceName });
     return new SupabaseServiceError({
       code: "unknown",
       message,

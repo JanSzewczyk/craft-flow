@@ -4,6 +4,7 @@ import { InfoIcon } from "lucide-react";
 import { type Metadata } from "next";
 
 import { auth } from "@clerk/nextjs/server";
+import { getLogger } from "@logtape/logtape";
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -13,30 +14,32 @@ import {
 } from "@szum-tech/design-system";
 import { redirect } from "next/navigation";
 import { ClientProjectCard, ClientProjectsEmptyState, ClientProjectsNav } from "~/features/crm/components";
-import { ProjectStatus } from "~/features/projects/types/project";
 import { getClientProjects } from "~/features/projects/server/services/projects.service";
-import { createLogger } from "~/lib/logger";
+import { ProjectStatus } from "~/features/projects/types/project";
+import { withRequestContext } from "~/lib/request-context";
+
+const log = getLogger(["app", "client", "page"]);
 
 export const metadata: Metadata = { title: "Moje projekty" };
 
-const logger = createLogger({ module: "client-page" });
-
 async function loadData() {
-  const { isAuthenticated, userId } = await auth();
+  return withRequestContext(async () => {
+    const { isAuthenticated, userId } = await auth();
 
-  if (!isAuthenticated || !userId) {
-    logger.error("User not authenticated");
-    redirect("/sign-in");
-  }
+    if (!isAuthenticated || !userId) {
+      log.error("User not authenticated");
+      redirect("/sign-in");
+    }
 
-  const [projErr, projects] = await getClientProjects({ userId, statuses: [ProjectStatus.ACTIVE] });
-  if (projErr) {
-    logger.error({ userId, errorCode: projErr.code }, "Failed to load active projects");
-    throw projErr;
-  }
+    const [projErr, projects] = await getClientProjects({ userId, statuses: [ProjectStatus.ACTIVE] });
+    if (projErr) {
+      log.error("Failed to load active projects", { userId, errorCode: projErr.code });
+      throw projErr;
+    }
 
-  logger.info({ userId, projectCount: projects.length }, "Successfully loaded active projects");
-  return { projects };
+    log.info("Successfully loaded active projects", { userId, projectCount: projects.length });
+    return { projects };
+  });
 }
 
 export default async function ClientPortalPage() {

@@ -1,10 +1,10 @@
 import "server-only";
 
 import { clerkClient } from "@clerk/nextjs/server";
+import { getLogger } from "@logtape/logtape";
 import { categorizeClerkError, type ClerkServiceResult } from "~/lib/clerk/errors";
-import { createLogger } from "~/lib/logger";
 
-const logger = createLogger({ module: "auth-api" });
+const log = getLogger(["app", "auth", "api"]);
 
 /**
  * Finds an optional Clerk user by email address.
@@ -23,7 +23,7 @@ export async function findOptionalUserByEmail(email: string): Promise<ClerkServi
     return [null, null];
   } catch (error) {
     const serviceError = categorizeClerkError(error, "User");
-    logger.error({ email, errorCode: serviceError.code }, "Failed to find optional user by email");
+    log.error("Failed to find optional user by email", { errorCode: serviceError.code });
     return [serviceError, null];
   }
 }

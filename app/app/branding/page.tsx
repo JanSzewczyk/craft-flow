@@ -1,6 +1,7 @@
 import { type Metadata } from "next";
 
 import { auth } from "@clerk/nextjs/server";
+import { getLogger } from "@logtape/logtape";
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -16,38 +17,40 @@ import { BrandingEditor, UpgradePromptCard } from "~/features/contractor/compone
 import { updateBrandingAction } from "~/features/contractor/server/actions/branding/update-branding.action";
 import { uploadLogoAction } from "~/features/contractor/server/actions/branding/upload-logo.action";
 import { getBrandingData } from "~/features/contractor/server/services/branding.service";
-import { createLogger } from "~/lib/logger";
+import { withRequestContext } from "~/lib/request-context";
+
+const log = getLogger(["app", "branding", "page"]);
 
 export const metadata: Metadata = {
   title: "Branding"
 };
 
-const logger = createLogger({ module: "branding-page" });
-
 async function loadData() {
-  const { isAuthenticated, userId } = await auth();
-  if (!isAuthenticated) {
-    logger.error("User not authenticated");
-    redirect("/sign-in");
-  }
+  return withRequestContext(async () => {
+    const { isAuthenticated, userId } = await auth();
+    if (!isAuthenticated) {
+      log.error("User not authenticated");
+      redirect("/sign-in");
+    }
 
-  const {
-    features: { branding: hasBranding }
-  } = await getPlanFeatures();
+    const {
+      features: { branding: hasBranding }
+    } = await getPlanFeatures();
 
-  if (!hasBranding) {
-    logger.info({ userId }, "Plan does not include branding");
-    return { hasBranding: false as const, data: null };
-  }
+    if (!hasBranding) {
+      log.info("Plan does not include branding", { userId });
+      return { hasBranding: false as const, data: null };
+    }
 
-  const [error, data] = await getBrandingData(userId);
-  if (error) {
-    logger.error({ userId, errorCode: error.code }, "Failed to load branding data");
-    throw error;
-  }
+    const [error, data] = await getBrandingData(userId);
+    if (error) {
+      log.error("Failed to load branding data", { userId, errorCode: error.code });
+      throw error;
+    }
 
-  logger.info({ userId }, "Successfully loaded branding page data");
-  return { hasBranding: true as const, data };
+    log.info("Successfully loaded branding page data", { userId });
+    return { hasBranding: true as const, data };
+  });
 }
 
 export default async function BrandingPage() {

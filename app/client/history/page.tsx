@@ -3,6 +3,7 @@ import * as React from "react";
 import { type Metadata } from "next";
 
 import { auth } from "@clerk/nextjs/server";
+import { getLogger } from "@logtape/logtape";
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -12,33 +13,35 @@ import {
 } from "@szum-tech/design-system";
 import { redirect } from "next/navigation";
 import { ClientProjectCard, ClientProjectsEmptyState, ClientProjectsNav } from "~/features/crm/components";
-import { ProjectStatus } from "~/features/projects/types/project";
 import { getClientProjects } from "~/features/projects/server/services/projects.service";
-import { createLogger } from "~/lib/logger";
+import { ProjectStatus } from "~/features/projects/types/project";
+import { withRequestContext } from "~/lib/request-context";
+
+const log = getLogger(["app", "client-history", "page"]);
 
 export const metadata: Metadata = { title: "Historia projektów" };
 
-const logger = createLogger({ module: "client-history-page" });
-
 async function loadData() {
-  const { isAuthenticated, userId } = await auth();
+  return withRequestContext(async () => {
+    const { isAuthenticated, userId } = await auth();
 
-  if (!isAuthenticated) {
-    logger.error("User not authenticated");
-    redirect("/sign-in");
-  }
+    if (!isAuthenticated) {
+      log.error("User not authenticated");
+      redirect("/sign-in");
+    }
 
-  const [projErr, projects] = await getClientProjects({
-    userId,
-    statuses: [ProjectStatus.COMPLETED, ProjectStatus.ARCHIVED]
+    const [projErr, projects] = await getClientProjects({
+      userId,
+      statuses: [ProjectStatus.COMPLETED, ProjectStatus.ARCHIVED]
+    });
+    if (projErr) {
+      log.error("Failed to load history projects", { userId, errorCode: projErr.code });
+      throw projErr;
+    }
+
+    log.info("Successfully loaded history projects", { userId, projectCount: projects.length });
+    return { projects };
   });
-  if (projErr) {
-    logger.error({ userId, errorCode: projErr.code }, "Failed to load history projects");
-    throw projErr;
-  }
-
-  logger.info({ userId, projectCount: projects.length }, "Successfully loaded history projects");
-  return { projects };
 }
 
 export default async function ClientHistoryPage() {

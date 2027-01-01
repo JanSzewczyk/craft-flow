@@ -1,9 +1,9 @@
 import "server-only";
 
 import { clerkClient } from "@clerk/nextjs/server";
-import { createLogger } from "~/lib/logger";
+import { getLogger } from "@logtape/logtape";
 
-const logger = createLogger({ module: "billing-period" });
+const log = getLogger(["app", "billing", "api"]);
 
 export async function getBillingPeriodStart(userId: string): Promise<Date> {
   try {
@@ -13,8 +13,8 @@ export async function getBillingPeriodStart(userId: string): Promise<Date> {
     if (activeItem?.periodStart) {
       return new Date(activeItem.periodStart);
     }
-  } catch (_err) {
-    logger.warn({ userId }, "Failed to fetch billing period from Clerk — using calendar month fallback");
+  } catch (error) {
+    log.warn("Failed to fetch billing period from Clerk — using calendar month fallback", { userId, error });
   }
 
   const now = new Date();

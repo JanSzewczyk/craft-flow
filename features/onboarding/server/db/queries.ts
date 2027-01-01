@@ -2,13 +2,13 @@ import { cache } from "react";
 
 import { eq } from "drizzle-orm";
 
-import { createLogger } from "~/lib/logger";
+import { getLogger } from "@logtape/logtape";
 import { db, type DbClient } from "~/lib/supabase/db";
 import { categorizeSupabaseError, SupabaseServiceError, type SupabaseServiceResult } from "~/lib/supabase/errors";
 
 import { onboardingState, type OnboardingState } from "./schema";
 
-const logger = createLogger({ module: "onboarding-db" });
+const log = getLogger(["app", "onboarding", "db"]);
 const RESOURCE_NAME = "OnboardingState";
 
 export async function getOnboardingState({
@@ -23,13 +23,13 @@ export async function getOnboardingState({
     const row = rows[0];
     if (!row) {
       const error = SupabaseServiceError.notFound(RESOURCE_NAME);
-      logger.error({ contractorId, errorCode: error.code }, "Onboarding State not found");
+      log.error("Onboarding State not found", { contractorId, errorCode: error.code });
       return [error, null];
     }
     return [null, row];
   } catch (error) {
     const serviceError = categorizeSupabaseError(error, RESOURCE_NAME);
-    logger.error({ contractorId, errorCode: serviceError.code }, "Failed to get onboarding state");
+    log.error("Failed to get onboarding state", { contractorId, errorCode: serviceError.code });
     return [serviceError, null];
   }
 }

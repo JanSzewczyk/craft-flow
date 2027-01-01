@@ -11,7 +11,6 @@ const config: NextConfig = {
       bodySizeLimit: "2mb"
     }
   },
-  serverExternalPackages: ["pino", "pino-pretty"],
   images: {
     remotePatterns: [
       new URL("https://lh3.googleusercontent.com/**"),

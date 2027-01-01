@@ -3,6 +3,7 @@ import * as React from "react";
 import { type Metadata } from "next";
 
 import { auth } from "@clerk/nextjs/server";
+import { getLogger } from "@logtape/logtape";
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -15,32 +16,34 @@ import { PaginationNav } from "~/components/ui/pagination-nav";
 import { SearchInput } from "~/components/ui/search-input";
 import { ContractorsDataTable, ContractorsEmptyState } from "~/features/crm/components";
 import { getClientContractorsList } from "~/features/projects/server/services/projects.service";
-import { createLogger } from "~/lib/logger";
+import { withRequestContext } from "~/lib/request-context";
 import { parseSearchParams } from "~/utils/search-params";
+
+const log = getLogger(["app", "client-contractors", "page"]);
 
 export const metadata: Metadata = { title: "Wykonawcy" };
 
-const logger = createLogger({ module: "client-contractors-page" });
-
 async function loadData(searchParams: PageProps<"/client/contractors">["searchParams"]) {
-  const { isAuthenticated, userId } = await auth();
+  return withRequestContext(async () => {
+    const { isAuthenticated, userId } = await auth();
 
-  if (!isAuthenticated) {
-    logger.error("User not authenticated");
-    redirect("/sign-in");
-  }
+    if (!isAuthenticated) {
+      log.error("User not authenticated");
+      redirect("/sign-in");
+    }
 
-  const params = await searchParams;
-  const { search, page } = parseSearchParams(params);
+    const params = await searchParams;
+    const { search, page } = parseSearchParams(params);
 
-  const [err, listResult] = await getClientContractorsList({ userId, options: { search, page, perPage: 10 } });
-  if (err) {
-    logger.error({ userId, errorCode: err.code }, "Failed to load contractors");
-    throw err;
-  }
+    const [err, listResult] = await getClientContractorsList({ userId, options: { search, page, perPage: 10 } });
+    if (err) {
+      log.error("Failed to load contractors", { userId, errorCode: err.code });
+      throw err;
+    }
 
-  logger.info({ userId, contractorCount: listResult.items.length }, "Successfully loaded contractors page data");
-  return { search, listResult };
+    log.info("Successfully loaded contractors page data", { userId, contractorCount: listResult.items.length });
+    return { search, listResult };
+  });
 }
 
 export default async function ClientContractorsPage({ searchParams }: PageProps<"/client/contractors">) {

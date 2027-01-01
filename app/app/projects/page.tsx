@@ -4,6 +4,7 @@ import { PlusIcon } from "lucide-react";
 import { type Metadata } from "next";
 
 import { auth } from "@clerk/nextjs/server";
+import { getLogger } from "@logtape/logtape";
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -23,14 +24,14 @@ import { ProjectsTabsNav } from "~/features/projects/components/projects-tabs-na
 import { TabCount } from "~/features/projects/components/tab-count";
 import { getCachedProjectList } from "~/features/projects/server/services/projects-list.service";
 import { isFilterableStatus, ProjectStatusFilter } from "~/features/projects/types/project-filter";
-import { createLogger } from "~/lib/logger";
+import { withRequestContext } from "~/lib/request-context";
 import { parseSearchParams } from "~/utils/search-params";
+
+const log = getLogger(["app", "projects", "page"]);
 
 export const metadata: Metadata = {
   title: "Projekty"
 };
-
-const logger = createLogger({ module: "projects-page" });
 
 const VALID_PER_PAGE = new Set([5, 10, 20, 50]);
 
@@ -48,23 +49,25 @@ function parseProjectSearchParams(raw: Record<string, string | string[] | undefi
 }
 
 async function loadData(searchParams: PageProps<"/app/projects">["searchParams"]) {
-  const { isAuthenticated, userId } = await auth();
-  if (!isAuthenticated) {
-    logger.error("User not authenticated");
-    redirect("/sign-in");
-  }
+  return withRequestContext(async () => {
+    const { isAuthenticated, userId } = await auth();
+    if (!isAuthenticated) {
+      log.error("User not authenticated");
+      redirect("/sign-in");
+    }
 
-  const params = await searchParams;
-  const { status, search, page, perPage } = parseProjectSearchParams(params);
+    const params = await searchParams;
+    const { status, search, page, perPage } = parseProjectSearchParams(params);
 
-  const [error, result] = await getCachedProjectList(userId, { status, search, page, perPage });
-  if (error) {
-    logger.error({ userId, errorCode: error.code }, "Failed to load project list");
-    throw error;
-  }
+    const [error, result] = await getCachedProjectList(userId, { status, search, page, perPage });
+    if (error) {
+      log.error("Failed to load project list", { userId, errorCode: error.code });
+      throw error;
+    }
 
-  logger.info({ userId }, "Successfully loaded projects page data");
-  return { userId, status, search, result };
+    log.info("Successfully loaded projects page data", { userId });
+    return { userId, status, search, result };
+  });
 }
 
 export default async function ProjectsPage({ searchParams }: PageProps<"/app/projects">) {

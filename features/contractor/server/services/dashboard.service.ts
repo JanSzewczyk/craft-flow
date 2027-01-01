@@ -2,6 +2,7 @@ import { cache } from "react";
 
 import { type LucideIcon, CheckCircleIcon, FolderOpenIcon } from "lucide-react";
 
+import { getLogger } from "@logtape/logtape";
 import { type PlanId } from "~/features/billing/constants";
 import { detectClerkPlan, getBillingPeriodStart, getPlanById, getPlanFeatures } from "~/features/billing/server";
 import { getContractorProfile } from "~/features/contractor/server/db/contractor-profile/queries";
@@ -13,10 +14,9 @@ import {
   type RecentActivityItem
 } from "~/features/contractor/server/db/dashboard";
 import { getProjectCountStartedSince } from "~/features/projects/server/db";
-import { createLogger } from "~/lib/logger";
 import { type SupabaseServiceResult } from "~/lib/supabase/errors";
 
-const logger = createLogger({ module: "contractor-dashboard-service" });
+const log = getLogger(["app", "contractor-dashboard", "service"]);
 
 export type DashboardKpiCard = {
   id: string;
@@ -44,10 +44,11 @@ async function _getDashboardData(userId: string): Promise<SupabaseServiceResult<
   const [profileError, contractor] = await getContractorProfile({ contractorId: userId });
 
   if (profileError) {
-    logger.error(
-      { userId, errorCode: profileError.code, isRetryable: profileError.isRetryable },
-      "Failed to load contractor profile for dashboard"
-    );
+    log.error("Failed to load contractor profile for dashboard", {
+      userId,
+      errorCode: profileError.code,
+      isRetryable: profileError.isRetryable
+    });
     return [profileError, null];
   }
 
@@ -68,18 +69,20 @@ async function _getDashboardData(userId: string): Promise<SupabaseServiceResult<
 
   const [projectsCountError, projectsCount] = projectsCountResult;
   if (projectsCountError) {
-    logger.warn(
-      { userId, errorCode: projectsCountError.code, isRetryable: projectsCountError.isRetryable },
-      "Failed to get projects count, using default"
-    );
+    log.warn("Failed to get projects count, using default", {
+      userId,
+      errorCode: projectsCountError.code,
+      isRetryable: projectsCountError.isRetryable
+    });
   }
 
   const [recentActivityError, recentActivity] = recentActivityResult;
   if (recentActivityError) {
-    logger.warn(
-      { userId, errorCode: recentActivityError.code, isRetryable: recentActivityError.isRetryable },
-      "Failed to get recent activity, using default"
-    );
+    log.warn("Failed to get recent activity, using default", {
+      userId,
+      errorCode: recentActivityError.code,
+      isRetryable: recentActivityError.isRetryable
+    });
   }
 
   return [

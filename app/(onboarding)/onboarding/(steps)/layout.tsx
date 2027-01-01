@@ -5,15 +5,18 @@ import { redirect } from "next/navigation";
 import { OnboardingStepper } from "~/features/onboarding/components/onboarding-stepper";
 import { OnboardingStep } from "~/features/onboarding/constants/onboarding-steps";
 import { getOnboardingPlanConfig } from "~/features/onboarding/server/services/step-service";
+import { withRequestContext } from "~/lib/request-context";
 
 async function loadData() {
-  const { isAuthenticated } = await auth();
-  if (!isAuthenticated) redirect("/sign-in");
+  return withRequestContext(async () => {
+    const { isAuthenticated } = await auth();
+    if (!isAuthenticated) redirect("/sign-in");
 
-  const config = await getOnboardingPlanConfig(OnboardingStep.COMPANY_DETAILS);
-  if (!config) redirect("/onboarding/plans");
+    const config = await getOnboardingPlanConfig(OnboardingStep.COMPANY_DETAILS);
+    if (!config) redirect("/onboarding/plans");
 
-  return { steps: config.steps };
+    return { steps: config.steps };
+  });
 }
 
 export default async function StepsLayout({ children }: LayoutProps<"/onboarding">) {

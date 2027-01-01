@@ -1,12 +1,12 @@
 import { eq } from "drizzle-orm";
 
-import { createLogger } from "~/lib/logger";
+import { getLogger } from "@logtape/logtape";
 import { db, type DbClient } from "~/lib/supabase/db";
 import { categorizeSupabaseError, SupabaseServiceError, type SupabaseServiceResult } from "~/lib/supabase/errors";
 
 import { addresses, type Address } from "../schema";
 
-const logger = createLogger({ module: "shared-db" });
+const log = getLogger(["app", "shared", "db"]);
 const RESOURCE_NAME = "Address";
 
 export type AddressData = Pick<Address, "street" | "postalCode" | "city" | "country" | "additionalInfo">;
@@ -27,15 +27,15 @@ export async function insertAddress({
     const row = rows[0];
     if (!row) {
       const error = SupabaseServiceError.unknown(`Failed to insert ${RESOURCE_NAME} — no row returned`);
-      logger.error({ errorCode: error.code }, "Insert returned no rows");
+      log.error("Insert returned no rows", { errorCode: error.code });
       return [error, null];
     }
 
-    logger.info({ addressId: row.id }, "Inserted address");
+    log.info("Inserted address", { addressId: row.id });
     return [null, row];
   } catch (error) {
     const serviceError = categorizeSupabaseError(error, RESOURCE_NAME);
-    logger.error({ errorCode: serviceError.code }, "Failed to insert address");
+    log.error("Failed to insert address", { errorCode: serviceError.code });
     return [serviceError, null];
   }
 }
@@ -58,15 +58,15 @@ export async function updateAddress({
 
     if (!row) {
       const error = SupabaseServiceError.notFound(RESOURCE_NAME);
-      logger.error({ addressId, errorCode: error.code }, "Update returned no rows");
+      log.error("Update returned no rows", { addressId, errorCode: error.code });
       return [error, null];
     }
 
-    logger.info({ addressId }, "Updated address");
+    log.info("Updated address", { addressId });
     return [null, row];
   } catch (error) {
     const serviceError = categorizeSupabaseError(error, RESOURCE_NAME);
-    logger.error({ addressId, errorCode: serviceError.code }, "Failed to update address");
+    log.error("Failed to update address", { addressId, errorCode: serviceError.code });
     return [serviceError, null];
   }
 }
@@ -80,11 +80,11 @@ export async function deleteAddress({
 }): Promise<SupabaseServiceResult<void>> {
   try {
     await dbClient.delete(addresses).where(eq(addresses.id, addressId));
-    logger.info({ addressId }, "Deleted address");
+    log.info("Deleted address", { addressId });
     return [null, undefined];
   } catch (error) {
     const serviceError = categorizeSupabaseError(error, RESOURCE_NAME);
-    logger.error({ addressId, errorCode: serviceError.code }, "Failed to delete address");
+    log.error("Failed to delete address", { addressId, errorCode: serviceError.code });
     return [serviceError, null];
   }
 }

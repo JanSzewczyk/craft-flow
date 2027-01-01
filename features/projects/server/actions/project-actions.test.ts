@@ -26,21 +26,15 @@ vi.mock("~/features/projects/server/services/projects.service", () => ({
 vi.mock("~/features/projects/server/db/queries", () => ({
   getProjectByPublicToken: mocks.getProjectByPublicToken
 }));
-vi.mock("~/lib/logger", () => {
-  const noop = { info: vi.fn(), warn: vi.fn(), error: vi.fn(), debug: vi.fn(), child: vi.fn() };
-  noop.child.mockReturnValue(noop);
-  return { default: noop, createLogger: vi.fn(() => noop) };
-});
-
 import { projectFormBuilder, projectBuilder } from "~/features/projects/test/builders";
 import { ProjectStatus } from "~/features/projects/types/project";
 import { SupabaseServiceError } from "~/lib/supabase/errors";
 
 import { createProjectAction } from "./create-project.action";
 import { deleteProjectAction } from "./delete-project.action";
+import { updateClientViewAction } from "./update-client-view.action";
 import { updateProjectStatusAction } from "./update-project-status.action";
 import { updateStepCompletionAction } from "./update-project-step.action";
-import { updateClientViewAction } from "./update-client-view.action";
 
 const AUTHENTICATED = { isAuthenticated: true, userId: "user-1" };
 const UNAUTHENTICATED = { isAuthenticated: false, userId: null };

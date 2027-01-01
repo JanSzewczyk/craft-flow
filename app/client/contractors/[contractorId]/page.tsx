@@ -3,6 +3,7 @@ import * as React from "react";
 import { type Metadata } from "next";
 
 import { auth } from "@clerk/nextjs/server";
+import { getLogger } from "@logtape/logtape";
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -15,35 +16,39 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { ContractorDetailsContent } from "~/features/crm/components";
 import { getClientContractor } from "~/features/projects/server/services/projects.service";
-import { createLogger } from "~/lib/logger";
+import { withRequestContext } from "~/lib/request-context";
 
-const logger = createLogger({ module: "client-contractor-page" });
+const log = getLogger(["app", "client-contractor", "page"]);
 
 async function loadData({ contractorId }: { contractorId: string }) {
-  const { isAuthenticated, userId } = await auth();
+  return withRequestContext(async () => {
+    const { isAuthenticated, userId } = await auth();
 
-  if (!isAuthenticated || !userId) {
-    logger.error("User not authenticated");
-    redirect("/sign-in");
-  }
+    if (!isAuthenticated || !userId) {
+      log.error("User not authenticated");
+      redirect("/sign-in");
+    }
 
-  const [err, contractor] = await getClientContractor({ userId, contractorId });
-  if (err) {
-    logger.error({ userId, contractorId, errorCode: err.code }, "Failed to load contractor detail");
-    notFound();
-  }
+    const [err, contractor] = await getClientContractor({ userId, contractorId });
+    if (err) {
+      log.error("Failed to load contractor detail", { userId, contractorId, errorCode: err.code });
+      notFound();
+    }
 
-  logger.info({ userId, contractorId }, "Successfully loaded contractor page data");
-  return { contractor };
+    log.info("Successfully loaded contractor page data", { userId, contractorId });
+    return { contractor };
+  });
 }
 
 export async function generateMetadata({ params }: PageProps<"/client/contractors/[contractorId]">): Promise<Metadata> {
-  const { contractorId } = await params;
-  const { isAuthenticated, userId } = await auth();
-  if (!isAuthenticated || !userId) return { title: "Wykonawca" };
+  return withRequestContext(async () => {
+    const { contractorId } = await params;
+    const { isAuthenticated, userId } = await auth();
+    if (!isAuthenticated || !userId) return { title: "Wykonawca" };
 
-  const [, contractor] = await getClientContractor({ userId, contractorId });
-  return { title: contractor?.companyName ?? "Wykonawca" };
+    const [, contractor] = await getClientContractor({ userId, contractorId });
+    return { title: contractor?.companyName ?? "Wykonawca" };
+  });
 }
 
 export default async function ClientContractorPage({ params }: PageProps<"/client/contractors/[contractorId]">) {

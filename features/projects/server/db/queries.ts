@@ -2,6 +2,7 @@ import * as React from "react";
 
 import { and, asc, count, desc, eq, gte, ilike, inArray, ne, or, sql } from "drizzle-orm";
 
+import { getLogger } from "@logtape/logtape";
 import { contractorProfile } from "~/features/contractor/server/db/contractor-profile/schema";
 import { clients } from "~/features/crm/server/db/schema";
 import {
@@ -9,26 +10,25 @@ import {
   type ContractorListOptions,
   type ContractorListResult
 } from "~/features/projects/types/contractor";
-import { isFilterableStatus, type ProjectStatusFilter } from "~/features/projects/types/project-filter";
 import {
   ProjectStatus,
   type ClientProjectListItem,
   type ProjectListItem,
   type ProjectListOptions,
-  type ProjectListResult
+  type ProjectListResult,
+  type ProjectRow,
+  type ProjectStep
 } from "~/features/projects/types/project";
+import { isFilterableStatus, type ProjectStatusFilter } from "~/features/projects/types/project-filter";
 import { addresses } from "~/features/shared/server/db/schema";
-import { createLogger } from "~/lib/logger";
 import { db, type DbClient } from "~/lib/supabase/db";
 import { categorizeSupabaseError, SupabaseServiceError, type SupabaseServiceResult } from "~/lib/supabase/errors";
 
-import { type ProjectRow, type ProjectStep } from "~/features/projects/types/project";
-
 import { projectSteps, projects, type Project } from "./schema";
 
-export type { ProjectListItem, ProjectListOptions, ProjectListResult };
+const log = getLogger(["app", "projects", "db"]);
 
-const logger = createLogger({ module: "projects-db" });
+export type { ProjectListItem, ProjectListOptions, ProjectListResult };
 
 export async function getProjectsByContractor({
   contractorId,
@@ -42,7 +42,7 @@ export async function getProjectsByContractor({
     return [null, rows];
   } catch (error) {
     const serviceError = categorizeSupabaseError(error, "Project");
-    logger.error({ contractorId, errorCode: serviceError.code }, "Failed to get projects");
+    log.error("Failed to get projects", { contractorId, errorCode: serviceError.code });
     return [serviceError, null];
   }
 }
@@ -62,14 +62,14 @@ export const getProjectById = React.cache(async function ({
 
     if (!row) {
       const error = SupabaseServiceError.notFound("Project");
-      logger.error({ projectId, errorCode: error.code }, "Project not found");
+      log.error("Project not found", { projectId, errorCode: error.code });
       return [error, null];
     }
 
     return [null, row];
   } catch (error) {
     const serviceError = categorizeSupabaseError(error, "Project");
-    logger.error({ projectId, errorCode: serviceError.code }, "Failed to get project");
+    log.error("Failed to get project", { projectId, errorCode: serviceError.code });
     return [serviceError, null];
   }
 });
@@ -86,7 +86,7 @@ export async function getProjectSteps({
     return [null, rows];
   } catch (error) {
     const serviceError = categorizeSupabaseError(error, "ProjectStep");
-    logger.error({ projectId, errorCode: serviceError.code }, "Failed to get project steps");
+    log.error("Failed to get project steps", { projectId, errorCode: serviceError.code });
     return [serviceError, null];
   }
 }
@@ -175,7 +175,7 @@ export async function getProjectListByContractor({
     ];
   } catch (error) {
     const serviceError = categorizeSupabaseError(error, "Project");
-    logger.error({ contractorId, errorCode: serviceError.code }, "Failed to get project list");
+    log.error("Failed to get project list", { contractorId, errorCode: serviceError.code });
     return [serviceError, null];
   }
 }
@@ -218,7 +218,7 @@ export async function getProjectCountsByStatus({
     return [null, counts];
   } catch (error) {
     const serviceError = categorizeSupabaseError(error, "Project");
-    logger.error({ contractorId, errorCode: serviceError.code }, "Failed to get project counts by status");
+    log.error("Failed to get project counts by status", { contractorId, errorCode: serviceError.code });
     return [serviceError, null];
   }
 }
@@ -249,7 +249,7 @@ export async function getProjectCountStartedSince({
     return [null, value];
   } catch (error) {
     const serviceError = categorizeSupabaseError(error, "Project");
-    logger.error({ contractorId, errorCode: serviceError.code }, "Failed to count projects created since date");
+    log.error("Failed to count projects created since date", { contractorId, errorCode: serviceError.code });
     return [serviceError, null];
   }
 }
@@ -277,14 +277,14 @@ export const getProjectByPublicToken = React.cache(async function ({
 
     if (!row) {
       const error = SupabaseServiceError.notFound("Project");
-      logger.error({ token, errorCode: error.code }, "Project not found by public token");
+      log.error("Project not found by public token", { errorCode: error.code });
       return [error, null];
     }
 
     return [null, row];
   } catch (error) {
     const serviceError = categorizeSupabaseError(error, "Project");
-    logger.error({ token, errorCode: serviceError.code }, "Failed to get project by public token");
+    log.error("Failed to get project by public token", { errorCode: serviceError.code });
     return [serviceError, null];
   }
 });
@@ -331,7 +331,7 @@ export async function getProjectListByClientIds({
     return [null, rows];
   } catch (error) {
     const serviceError = categorizeSupabaseError(error, "Project");
-    logger.error({ clientIds, errorCode: serviceError.code }, "Failed to get project list by client ids");
+    log.error("Failed to get project list by client ids", { clientIds, errorCode: serviceError.code });
     return [serviceError, null];
   }
 }
@@ -462,7 +462,7 @@ export async function getContractorListByClientIds({
     ];
   } catch (error) {
     const serviceError = categorizeSupabaseError(error, "Contractor");
-    logger.error({ clientIds, errorCode: serviceError.code }, "Failed to get contractor list by client ids");
+    log.error("Failed to get contractor list by client ids", { clientIds, errorCode: serviceError.code });
     return [serviceError, null];
   }
 }
@@ -493,17 +493,17 @@ export async function getContractorByClientIdsAndContractorId({
 
     if (!row) {
       const error = SupabaseServiceError.notFound("Contractor");
-      logger.error({ contractorId, errorCode: error.code }, "Contractor not found for client");
+      log.error("Contractor not found for client", { contractorId, errorCode: error.code });
       return [error, null];
     }
 
     return [null, buildContractorListItem(row)];
   } catch (error) {
     const serviceError = categorizeSupabaseError(error, "Contractor");
-    logger.error(
-      { contractorId, errorCode: serviceError.code },
-      "Failed to get contractor by client ids and contractor id"
-    );
+    log.error("Failed to get contractor by client ids and contractor id", {
+      contractorId,
+      errorCode: serviceError.code
+    });
     return [serviceError, null];
   }
 }
@@ -523,14 +523,14 @@ export async function getProjectLastClientViewAt({
 
     if (!row) {
       const error = SupabaseServiceError.notFound("Project");
-      logger.error({ projectId, errorCode: error.code }, "Project not found for lastClientViewAt check");
+      log.error("Project not found for lastClientViewAt check", { projectId, errorCode: error.code });
       return [error, null];
     }
 
     return [null, row.lastClientViewAt ?? null];
   } catch (error) {
     const serviceError = categorizeSupabaseError(error, "Project");
-    logger.error({ projectId, errorCode: serviceError.code }, "Failed to get project lastClientViewAt");
+    log.error("Failed to get project lastClientViewAt", { projectId, errorCode: serviceError.code });
     return [serviceError, null];
   }
 }

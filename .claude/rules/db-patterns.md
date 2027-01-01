@@ -125,15 +125,15 @@ export async function createTemplate({
 
     if (!row) {
       const error = SupabaseServiceError.unknown("Failed to insert template — no row returned");
-      logger.error({ contractorId, errorCode: error.code }, "Insert returned no rows");
+      log.error("Insert returned no rows", { contractorId, errorCode: error.code });
       return [error, null];
     }
 
-    logger.info({ contractorId, templateId: row.id }, "Created template");
+    log.info("Created template", { contractorId, templateId: row.id });
     return [null, row];
   } catch (error) {
     const serviceError = categorizeSupabaseError(error, RESOURCE_NAME);
-    logger.error({ contractorId, errorCode: serviceError.code }, "Failed to create template");
+    log.error("Failed to create template", { contractorId, errorCode: serviceError.code });
     return [serviceError, null];
   }
 }
@@ -174,7 +174,7 @@ export async function getTemplateById({
     return [null, template];
   } catch (error) {
     const serviceError = categorizeSupabaseError(error, "Template");
-    logger.error({ templateId, errorCode: serviceError.code }, "Failed to get template");
+    log.error("Failed to get template", { templateId, errorCode: serviceError.code });
     return [serviceError, null];
   }
 }
@@ -264,7 +264,7 @@ try {
   });
 } catch (error) {
   const serviceError = categorizeSupabaseError(error, "CompanyProfile");
-  logger.error({ userId, operation: "updateCompanyProfile", errorCode: serviceError.code }, "Transaction failed");
+  log.error("Transaction failed", { userId, operation: "updateCompanyProfile", errorCode: serviceError.code });
   return [serviceError, null];
 }
 ```

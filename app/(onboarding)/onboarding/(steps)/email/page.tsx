@@ -1,4 +1,5 @@
 import { auth } from "@clerk/nextjs/server";
+import { getLogger } from "@logtape/logtape";
 import { StepperContent } from "@szum-tech/design-system";
 import { redirect } from "next/navigation";
 import { EmailForm } from "~/features/onboarding/components/forms/email-form";
@@ -7,36 +8,35 @@ import { type EmailFormData } from "~/features/onboarding/schemas";
 import { submitEmailAction } from "~/features/onboarding/server/actions/submit-email";
 import { getCachedOnboardingState } from "~/features/onboarding/server/db";
 import { getOnboardingPlanConfig } from "~/features/onboarding/server/services/step-service";
-import { createLogger } from "~/lib/logger";
+import { withRequestContext } from "~/lib/request-context";
 
-const logger = createLogger({ module: "onboarding-email-page" });
+const log = getLogger(["app", "onboarding-email", "page"]);
 
 async function loadData() {
-  const { isAuthenticated, userId } = await auth();
-  if (!isAuthenticated) {
-    logger.error("User not authenticated");
-    redirect("/sign-in");
-  }
-  logger.info({ userId }, "Loading onboarding email page data");
+  return withRequestContext(async () => {
+    const { isAuthenticated, userId } = await auth();
+    if (!isAuthenticated) {
+      log.error("User not authenticated");
+      redirect("/sign-in");
+    }
+    log.info("Loading onboarding email page data", { userId });
 
-  const config = await getOnboardingPlanConfig(OnboardingStep.EMAIL);
-  if (!config) throw new Error("onboarding branding page data is missing");
+    const config = await getOnboardingPlanConfig(OnboardingStep.EMAIL);
+    if (!config) throw new Error("onboarding branding page data is missing");
 
-  const [onboardingError, onboarding] = await getCachedOnboardingState({ contractorId: userId });
-  if (onboardingError) {
-    logger.error(
-      {
+    const [onboardingError, onboarding] = await getCachedOnboardingState({ contractorId: userId });
+    if (onboardingError) {
+      log.error("Failed to load onboarding data", {
         userId,
         errorCode: onboardingError.code,
         isRetryable: onboardingError.isRetryable
-      },
-      "Failed to load onboarding data"
-    );
-    throw onboardingError;
-  }
+      });
+      throw onboardingError;
+    }
 
-  logger.info({ userId }, "Successfully loaded email page data");
-  return { onboardingState: onboarding, config };
+    log.info("Successfully loaded email page data", { userId });
+    return { onboardingState: onboarding, config };
+  });
 }
 
 export default async function EmailPage() {

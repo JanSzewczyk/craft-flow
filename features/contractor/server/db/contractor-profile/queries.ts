@@ -2,13 +2,13 @@ import * as React from "react";
 
 import { eq } from "drizzle-orm";
 
-import { createLogger } from "~/lib/logger";
+import { getLogger } from "@logtape/logtape";
 import { db, type DbClient } from "~/lib/supabase/db";
 import { categorizeSupabaseError, SupabaseServiceError, type SupabaseServiceResult } from "~/lib/supabase/errors";
 
 import { type ContractorProfile, contractorProfile } from "./schema";
 
-const logger = createLogger({ module: "contractor-db" });
+const log = getLogger(["app", "contractor", "db"]);
 const RESOURCE_NAME = "ContractorProfile";
 
 export const getContractorProfile = React.cache(async function ({
@@ -26,14 +26,14 @@ export const getContractorProfile = React.cache(async function ({
 
     if (!row) {
       const error = SupabaseServiceError.notFound(RESOURCE_NAME);
-      logger.error({ contractorId, errorCode: error.code }, "Contractor profile not found");
+      log.error("Contractor profile not found", { contractorId, errorCode: error.code });
       return [error, null];
     }
 
     return [null, row];
   } catch (error) {
     const serviceError = categorizeSupabaseError(error, RESOURCE_NAME);
-    logger.error({ contractorId, errorCode: serviceError.code }, "Failed to get contractor profile");
+    log.error("Failed to get contractor profile", { contractorId, errorCode: serviceError.code });
     return [serviceError, null];
   }
 });

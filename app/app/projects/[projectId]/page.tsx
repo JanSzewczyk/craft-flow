@@ -2,42 +2,47 @@ import { InfoIcon } from "lucide-react";
 import { type Metadata } from "next";
 
 import { auth } from "@clerk/nextjs/server";
+import { getLogger } from "@logtape/logtape";
 import { Alert, AlertDescription, AlertTitle } from "@szum-tech/design-system";
 import { notFound, redirect } from "next/navigation";
 import { ProjectTimeline } from "~/features/projects/components";
 import { updateStepCompletionAction } from "~/features/projects/server/actions/update-project-step.action";
-import { ProjectStatus } from "~/features/projects/types/project";
 import { getContractorProject, isProjectActivationAtLimit } from "~/features/projects/server/services/projects.service";
-import { createLogger } from "~/lib/logger";
+import { ProjectStatus } from "~/features/projects/types/project";
+import { withRequestContext } from "~/lib/request-context";
 
-const logger = createLogger({ module: "project-detail-page" });
+const log = getLogger(["app", "project-detail", "page"]);
 
 async function loadData({ projectId }: { projectId: string }) {
-  const { isAuthenticated, userId } = await auth();
-  if (!isAuthenticated) {
-    logger.error("User not authenticated");
-    redirect("/sign-in");
-  }
+  return withRequestContext(async () => {
+    const { isAuthenticated, userId } = await auth();
+    if (!isAuthenticated) {
+      log.error("User not authenticated");
+      redirect("/sign-in");
+    }
 
-  const [error, project] = await getContractorProject({ contractorId: userId, projectId });
-  if (error) {
-    logger.error({ userId, projectId, errorCode: error.code }, "Failed to load project detail");
-    notFound();
-  }
+    const [error, project] = await getContractorProject({ contractorId: userId, projectId });
+    if (error) {
+      log.error("Failed to load project detail", { userId, projectId, errorCode: error.code });
+      notFound();
+    }
 
-  const atLimit = project.status === ProjectStatus.DRAFT ? await isProjectActivationAtLimit(userId) : false;
+    const atLimit = project.status === ProjectStatus.DRAFT ? await isProjectActivationAtLimit(userId) : false;
 
-  logger.info({ userId, projectId }, "Successfully loaded project detail");
-  return { project, atLimit };
+    log.info("Successfully loaded project detail", { userId, projectId });
+    return { project, atLimit };
+  });
 }
 
 export async function generateMetadata({ params }: PageProps<"/app/projects/[projectId]">): Promise<Metadata> {
-  const { projectId } = await params;
-  const { userId } = await auth();
-  if (!userId) return { title: "Projekt" };
+  return withRequestContext(async () => {
+    const { projectId } = await params;
+    const { userId } = await auth();
+    if (!userId) return { title: "Projekt" };
 
-  const [, project] = await getContractorProject({ contractorId: userId, projectId });
-  return { title: project?.name ?? "Projekt" };
+    const [, project] = await getContractorProject({ contractorId: userId, projectId });
+    return { title: project?.name ?? "Projekt" };
+  });
 }
 
 export default async function ProjectDetailPage({ params }: PageProps<"/app/projects/[projectId]">) {

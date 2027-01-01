@@ -4,6 +4,7 @@ import { randomBytes } from "crypto";
 
 import * as React from "react";
 
+import { getLogger } from "@logtape/logtape";
 import { Role } from "~/features/auth/constants/roles";
 import { requireRole } from "~/features/auth/server/api/require-role";
 import { getBillingPeriodStart, getPlanFeatures } from "~/features/billing/server";
@@ -32,7 +33,6 @@ import {
   getContractorListByClientIds,
   getContractorByClientIdsAndContractorId
 } from "~/features/projects/server/db/queries";
-import { type ProjectRow } from "~/features/projects/types/project";
 import { type Project } from "~/features/projects/server/db/schema";
 import { canActivateProject } from "~/features/projects/server/permissions";
 import { emailService } from "~/features/projects/server/services/email.service";
@@ -42,6 +42,7 @@ import {
   type ContractorListResult
 } from "~/features/projects/types/contractor";
 import {
+  type ProjectRow,
   ProjectStatus,
   type ClientProjectListItem,
   type ClientProjectDetail,
@@ -49,10 +50,11 @@ import {
   type PublicProjectView
 } from "~/features/projects/types/project";
 import { getTemplateById } from "~/features/templates/server/db/queries";
-import { createLogger } from "~/lib/logger";
 import { type ServiceResult } from "~/lib/services/errors";
 import { withTransaction } from "~/lib/supabase/db";
 import { categorizeSupabaseError, SupabaseServiceError, type SupabaseServiceResult } from "~/lib/supabase/errors";
+
+const log = getLogger(["app", "projects", "service"]);
 
 export type {
   ClientProjectListItem,
@@ -63,8 +65,6 @@ export type {
   ContractorListOptions,
   ContractorListResult
 };
-
-const logger = createLogger({ module: "project-service" });
 
 const TRACK_CLIENT_VIEW_THROTTLE_MS = 5 * 60 * 1000;
 
@@ -88,10 +88,11 @@ export const getPublicProjectView = React.cache(async function ({
   ]);
 
   if (profileErr) {
-    logger.error(
-      { token, contractorId, errorCode: profileErr.code },
-      "Failed to get contractor profile for public project view"
-    );
+    log.error("Failed to get contractor profile for public project view", {
+      projectId: project.id,
+      contractorId,
+      errorCode: profileErr.code
+    });
     return [profileErr, null];
   }
 
@@ -135,7 +136,7 @@ export async function trackClientView({ projectId }: { projectId: string }): Pro
 
   const [updateErr] = await updateProjectLastClientViewAt({ id: projectId });
   if (updateErr) {
-    logger.error({ projectId, operation: "trackClientView", errorCode: updateErr.code }, "Failed to track client view");
+    log.error("Failed to track client view", { projectId, operation: "trackClientView", errorCode: updateErr.code });
     return [updateErr, null];
   }
 
@@ -153,19 +154,20 @@ export const getContractorProject = React.cache(async function ({
   contractorId: string;
   projectId: string;
 }): Promise<SupabaseServiceResult<Project>> {
-  logger.info({ contractorId, projectId }, "Loading project detail");
+  log.info("Loading project detail", { contractorId, projectId });
 
   const [projectError, project] = await getProjectById({ projectId });
   if (projectError) {
-    logger.error({ contractorId, projectId, errorCode: projectError.code }, "Failed to fetch project");
+    log.error("Failed to fetch project", { contractorId, projectId, errorCode: projectError.code });
     return [projectError, null];
   }
 
   if (project.contractorId !== contractorId) {
-    logger.warn(
-      { contractorId, projectId, operation: "getProjectDetail" },
-      "Ownership check failed: project belongs to another contractor"
-    );
+    log.warn("Ownership check failed: project belongs to another contractor", {
+      contractorId,
+      projectId,
+      operation: "getProjectDetail"
+    });
     return [SupabaseServiceError.unauthorized(), null];
   }
 
@@ -181,11 +183,11 @@ export async function createProject({
   contractorId: string;
   formData: ProjectFormData;
 }): Promise<ServiceResult<ProjectRow>> {
-  logger.info({ contractorId }, "Creating project");
+  log.info("Creating project", { contractorId });
 
   const [roleErr] = await requireRole(contractorId, [Role.CONTRACTOR]);
   if (roleErr) {
-    logger.warn({ contractorId, operation: "createProject", errorCode: roleErr.code }, "Role check failed");
+    log.warn("Role check failed", { contractorId, operation: "createProject", errorCode: roleErr.code });
     return [roleErr, null];
   }
 
@@ -194,10 +196,12 @@ export async function createProject({
   if (formData.client.mode === "existing") {
     const [clientErr] = await getContractorClient({ clientId: formData.client.clientId, contractorId });
     if (clientErr) {
-      logger.error(
-        { contractorId, operation: "createProject", clientId: formData.client.clientId, errorCode: clientErr.code },
-        "Failed to fetch client"
-      );
+      log.error("Failed to fetch client", {
+        contractorId,
+        operation: "createProject",
+        clientId: formData.client.clientId,
+        errorCode: clientErr.code
+      });
       return [clientErr, null];
     }
 
@@ -207,17 +211,18 @@ export async function createProject({
 
     const [err, optionalClient] = await getOptionalClientByContractorIdAndEmail({ contractorId, email });
     if (err) {
-      logger.error(
-        { contractorId, operation: "createProject", errorCode: err.code },
-        "Failed to fetch optional client for duplicate check"
-      );
+      log.error("Failed to fetch optional client for duplicate check", {
+        contractorId,
+        operation: "createProject",
+        errorCode: err.code
+      });
       return [err, null];
     }
 
     const duplicate = !!optionalClient;
     if (duplicate) {
       const dupErr = SupabaseServiceError.alreadyExists("Client");
-      logger.warn({ contractorId, operation: "createProject", email }, "Client with this email already exists");
+      log.warn("Client with this email already exists", { contractorId, operation: "createProject" });
       return [dupErr, null];
     }
     const [createClientErr, newClient] = await createClient({
@@ -225,10 +230,11 @@ export async function createProject({
       data: { name, email, phone }
     });
     if (createClientErr) {
-      logger.error(
-        { contractorId, operation: "createProject", errorCode: createClientErr.code },
-        "Failed to create new client"
-      );
+      log.error("Failed to create new client", {
+        contractorId,
+        operation: "createProject",
+        errorCode: createClientErr.code
+      });
       return [createClientErr, null];
     }
 
@@ -237,19 +243,22 @@ export async function createProject({
 
   const [templateErr, template] = await getTemplateById({ templateId: formData.templateId });
   if (templateErr) {
-    logger.error(
-      { contractorId, operation: "createProject", templateId: formData.templateId, errorCode: templateErr.code },
-      "Failed to fetch template"
-    );
+    log.error("Failed to fetch template", {
+      contractorId,
+      operation: "createProject",
+      templateId: formData.templateId,
+      errorCode: templateErr.code
+    });
     return [templateErr, null];
   }
 
   if (template.contractorId !== contractorId) {
     const ownerErr = SupabaseServiceError.unauthorized();
-    logger.warn(
-      { contractorId, operation: "createProject", templateId: formData.templateId },
-      "Template belongs to another contractor"
-    );
+    log.warn("Template belongs to another contractor", {
+      contractorId,
+      operation: "createProject",
+      templateId: formData.templateId
+    });
     return [ownerErr, null];
   }
 
@@ -282,14 +291,11 @@ export async function createProject({
       return createdProject;
     });
 
-    logger.info({ contractorId, projectId: project.id }, "Project created successfully");
+    log.info("Project created successfully", { contractorId, projectId: project.id });
     return [null, project];
   } catch (error) {
     const serviceError = categorizeSupabaseError(error, "Project");
-    logger.error(
-      { contractorId, operation: "createProject", errorCode: serviceError.code },
-      "Failed to create project"
-    );
+    log.error("Failed to create project", { contractorId, operation: "createProject", errorCode: serviceError.code });
     return [serviceError, null];
   }
 }
@@ -318,20 +324,25 @@ export async function updateProjectStatus({
   if (projectErr) return [projectErr, null];
 
   if (VALID_STATUS_TRANSITIONS[project.status] !== newStatus) {
-    logger.warn(
-      { contractorId, operation: "updateProjectStatus", projectId, from: project.status, to: newStatus },
-      "Invalid status transition"
-    );
+    log.warn("Invalid status transition", {
+      contractorId,
+      operation: "updateProjectStatus",
+      projectId,
+      from: project.status,
+      to: newStatus
+    });
     return [SupabaseServiceError.validation(`Niedozwolone przejście statusu: ${project.status} → ${newStatus}`), null];
   }
 
   if (newStatus === ProjectStatus.ACTIVE) {
     const [activateErr] = await canActivateProject(contractorId);
     if (activateErr) {
-      logger.warn(
-        { contractorId, operation: "updateProjectStatus", projectId, errorCode: activateErr.code },
-        "Activation limit reached"
-      );
+      log.warn("Activation limit reached", {
+        contractorId,
+        operation: "updateProjectStatus",
+        projectId,
+        errorCode: activateErr.code
+      });
       return [activateErr, null];
     }
   }
@@ -343,10 +354,12 @@ export async function updateProjectStatus({
 
   const [updateErr] = await updateProject({ id: projectId, data: statusData });
   if (updateErr) {
-    logger.error(
-      { contractorId, operation: "updateProjectStatus", projectId, errorCode: updateErr.code },
-      "Failed to update project status"
-    );
+    log.error("Failed to update project status", {
+      contractorId,
+      operation: "updateProjectStatus",
+      projectId,
+      errorCode: updateErr.code
+    });
     return [updateErr, null];
   }
 
@@ -360,7 +373,7 @@ export async function updateProjectStatus({
     });
   }
 
-  logger.info({ contractorId, projectId, newStatus }, "Project status updated");
+  log.info("Project status updated", { contractorId, projectId, newStatus });
   return [null, undefined];
 }
 
@@ -387,14 +400,16 @@ export async function updateStepCompletion({
 
   const [stepErr] = await updateProjectStepCompletion({ stepId, completed: isCompleted });
   if (stepErr) {
-    logger.error(
-      { contractorId, operation: "updateStepCompletion", stepId, errorCode: stepErr.code },
-      "Failed to update step completion"
-    );
+    log.error("Failed to update step completion", {
+      contractorId,
+      operation: "updateStepCompletion",
+      stepId,
+      errorCode: stepErr.code
+    });
     return [stepErr, null];
   }
 
-  logger.info({ contractorId, projectId, stepId, isCompleted }, "Step completion updated");
+  log.info("Step completion updated", { contractorId, projectId, stepId, isCompleted });
   return [null, undefined];
 }
 
@@ -417,14 +432,16 @@ export async function softDeleteProject({
 
   const [updateErr] = await updateProject({ id: projectId, data: { status: ProjectStatus.DELETED } });
   if (updateErr) {
-    logger.error(
-      { contractorId, operation: "softDeleteProject", projectId, errorCode: updateErr.code },
-      "Failed to soft-delete project"
-    );
+    log.error("Failed to soft-delete project", {
+      contractorId,
+      operation: "softDeleteProject",
+      projectId,
+      errorCode: updateErr.code
+    });
     return [updateErr, null];
   }
 
-  logger.info({ contractorId, projectId }, "Project soft-deleted");
+  log.info("Project soft-deleted", { contractorId, projectId });
   return [null, undefined];
 }
 
@@ -435,39 +452,37 @@ export async function getClientProjects({
   userId: string;
   statuses: Array<ProjectStatus>;
 }): Promise<ServiceResult<Array<ClientProjectListItem>>> {
-  logger.info({ userId, statuses }, "Loading client portal projects");
+  log.info("Loading client portal projects", { userId, statuses });
 
   const [roleErr] = await requireRole(userId, [Role.CLIENT]);
   if (roleErr) {
-    logger.warn({ userId, operation: "getClientProjects", errorCode: roleErr.code }, "Role check failed");
+    log.warn("Role check failed", { userId, operation: "getClientProjects", errorCode: roleErr.code });
     return [roleErr, null];
   }
 
   const [clientsErr, clientRecords] = await getClientsForClerkUser(userId);
   if (clientsErr) {
-    logger.error(
-      { userId, operation: "getClientProjects", errorCode: clientsErr.code },
-      "Failed to fetch client records"
-    );
+    log.error("Failed to fetch client records", { userId, operation: "getClientProjects", errorCode: clientsErr.code });
     return [clientsErr, null];
   }
 
   if (clientRecords.length === 0) {
-    logger.info({ userId }, "No client records found — returning empty project list");
+    log.info("No client records found — returning empty project list", { userId });
     return [null, []];
   }
 
   const clientIds = clientRecords.map((c) => c.id);
   const [err, projects] = await getProjectListByClientIds({ clientIds, statuses });
   if (err) {
-    logger.error({ userId, operation: "getClientProjects", errorCode: err.code }, "Failed to load projects");
+    log.error("Failed to load projects", { userId, operation: "getClientProjects", errorCode: err.code });
     return [err, null];
   }
 
-  logger.info(
-    { userId, clientCount: clientRecords.length, projectCount: projects.length },
-    "Successfully loaded client portal projects"
-  );
+  log.info("Successfully loaded client portal projects", {
+    userId,
+    clientCount: clientRecords.length,
+    projectCount: projects.length
+  });
   return [null, projects];
 }
 
@@ -478,25 +493,28 @@ export async function getClientContractorsList({
   userId: string;
   options: ContractorListOptions;
 }): Promise<ServiceResult<ContractorListResult>> {
-  logger.info({ userId, ...options }, "Loading client portal contractors");
+  // The search text may hold a name or an email
+  const { search, ...filters } = options;
+  log.info("Loading client portal contractors", { userId, ...filters, hasSearch: Boolean(search) });
 
   const [roleErr] = await requireRole(userId, [Role.CLIENT]);
   if (roleErr) {
-    logger.warn({ userId, operation: "getClientContractorsList", errorCode: roleErr.code }, "Role check failed");
+    log.warn("Role check failed", { userId, operation: "getClientContractorsList", errorCode: roleErr.code });
     return [roleErr, null];
   }
 
   const [clientsErr, clientRecords] = await getClientsForClerkUser(userId);
   if (clientsErr) {
-    logger.error(
-      { userId, operation: "getClientContractorsList", errorCode: clientsErr.code },
-      "Failed to fetch client records"
-    );
+    log.error("Failed to fetch client records", {
+      userId,
+      operation: "getClientContractorsList",
+      errorCode: clientsErr.code
+    });
     return [clientsErr, null];
   }
 
   if (clientRecords.length === 0) {
-    logger.info({ userId }, "No client records found — returning empty contractor list");
+    log.info("No client records found — returning empty contractor list", { userId });
     return [
       null,
       {
@@ -516,11 +534,11 @@ export async function getClientContractorsList({
   const clientIds = clientRecords.map((c) => c.id);
   const [err, contractors] = await getContractorListByClientIds({ clientIds, options });
   if (err) {
-    logger.error({ userId, operation: "getClientContractorsList", errorCode: err.code }, "Failed to load contractors");
+    log.error("Failed to load contractors", { userId, operation: "getClientContractorsList", errorCode: err.code });
     return [err, null];
   }
 
-  logger.info({ userId, contractorCount: contractors.items.length }, "Successfully loaded client portal contractors");
+  log.info("Successfully loaded client portal contractors", { userId, contractorCount: contractors.items.length });
   return [null, contractors];
 }
 
@@ -531,39 +549,42 @@ export async function getClientContractor({
   userId: string;
   contractorId: string;
 }): Promise<ServiceResult<ClientContractorListItem>> {
-  logger.info({ userId, contractorId }, "Loading client portal contractor detail");
+  log.info("Loading client portal contractor detail", { userId, contractorId });
 
   const [roleErr] = await requireRole(userId, [Role.CLIENT]);
   if (roleErr) {
-    logger.warn({ userId, operation: "getClientContractor", errorCode: roleErr.code }, "Role check failed");
+    log.warn("Role check failed", { userId, operation: "getClientContractor", errorCode: roleErr.code });
     return [roleErr, null];
   }
 
   const [clientsErr, clientRecords] = await getClientsForClerkUser(userId);
   if (clientsErr) {
-    logger.error(
-      { userId, operation: "getClientContractor", errorCode: clientsErr.code },
-      "Failed to fetch client records"
-    );
+    log.error("Failed to fetch client records", {
+      userId,
+      operation: "getClientContractor",
+      errorCode: clientsErr.code
+    });
     return [clientsErr, null];
   }
 
   if (clientRecords.length === 0) {
-    logger.info({ userId, contractorId }, "No client records found — contractor not accessible");
+    log.info("No client records found — contractor not accessible", { userId, contractorId });
     return [SupabaseServiceError.notFound("Contractor"), null];
   }
 
   const clientIds = clientRecords.map((c) => c.id);
   const [err, contractor] = await getContractorByClientIdsAndContractorId({ clientIds, contractorId });
   if (err) {
-    logger.error(
-      { userId, contractorId, operation: "getClientContractor", errorCode: err.code },
-      "Failed to load contractor detail"
-    );
+    log.error("Failed to load contractor detail", {
+      userId,
+      contractorId,
+      operation: "getClientContractor",
+      errorCode: err.code
+    });
     return [err, null];
   }
 
-  logger.info({ userId, contractorId }, "Successfully loaded client portal contractor detail");
+  log.info("Successfully loaded client portal contractor detail", { userId, contractorId });
   return [null, contractor];
 }
 
@@ -574,47 +595,46 @@ export async function getClientProject({
   userId: string;
   projectId: string;
 }): Promise<ServiceResult<ClientProjectDetail>> {
-  logger.info({ userId, projectId }, "Loading client portal project detail");
+  log.info("Loading client portal project detail", { userId, projectId });
 
   const [roleErr] = await requireRole(userId, [Role.CLIENT]);
   if (roleErr) {
-    logger.warn({ userId, operation: "getClientProject", errorCode: roleErr.code }, "Role check failed");
+    log.warn("Role check failed", { userId, operation: "getClientProject", errorCode: roleErr.code });
     return [roleErr, null];
   }
 
   const [clientsErr, clientRecords] = await getClientsForClerkUser(userId);
   if (clientsErr) {
-    logger.error(
-      { userId, operation: "getClientProject", errorCode: clientsErr.code },
-      "Failed to fetch client records"
-    );
+    log.error("Failed to fetch client records", { userId, operation: "getClientProject", errorCode: clientsErr.code });
     return [clientsErr, null];
   }
 
   if (clientRecords.length === 0) {
-    logger.info({ userId, projectId }, "No client records found — project not accessible");
+    log.info("No client records found — project not accessible", { userId, projectId });
     return [SupabaseServiceError.notFound("Project"), null];
   }
 
   const [projectErr, project] = await getProjectById({ projectId });
   if (projectErr) {
-    logger.error({ userId, projectId, operation: "getClientProject", errorCode: projectErr.code }, "Project not found");
+    log.error("Project not found", { userId, projectId, operation: "getClientProject", errorCode: projectErr.code });
     return [projectErr, null];
   }
 
   const clientIds = clientRecords.map((c) => c.id);
   if (!clientIds.includes(project.clientId) || project.status === ProjectStatus.DELETED) {
     const error = SupabaseServiceError.notFound("Project");
-    logger.warn({ userId, projectId, operation: "getClientProject" }, "Project not accessible for client");
+    log.warn("Project not accessible for client", { userId, projectId, operation: "getClientProject" });
     return [error, null];
   }
 
   const [contractorErr, contractor] = await getContractorProfile({ contractorId: project.contractorId });
   if (contractorErr) {
-    logger.error(
-      { userId, projectId, operation: "getClientProject", errorCode: contractorErr.code },
-      "Failed to load contractor profile"
-    );
+    log.error("Failed to load contractor profile", {
+      userId,
+      projectId,
+      operation: "getClientProject",
+      errorCode: contractorErr.code
+    });
     return [contractorErr, null];
   }
 
@@ -632,7 +652,7 @@ export async function getClientProject({
   const totalSteps = steps.length;
   const completedSteps = steps.filter((s) => s.isCompleted).length;
 
-  logger.info({ userId, projectId, totalSteps, completedSteps }, "Successfully loaded client portal project detail");
+  log.info("Successfully loaded client portal project detail", { userId, projectId, totalSteps, completedSteps });
   return [
     null,
     {

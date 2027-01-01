@@ -1,5 +1,6 @@
 import { cache } from "react";
 
+import { getLogger } from "@logtape/logtape";
 import { Role } from "~/features/auth/constants/roles";
 import { requireRole } from "~/features/auth/server/api/require-role";
 import { type BrandingFormData } from "~/features/contractor/schemas/branding-schema";
@@ -11,10 +12,9 @@ import { upsertEmailTemplate } from "~/features/contractor/server/db/email-templ
 import { getEmailTemplateByType } from "~/features/contractor/server/db/email-templates/queries";
 import { type EmailTemplate, EmailTemplateType } from "~/features/contractor/server/db/email-templates/schema";
 import { canEditBranding, canEditEmailTemplates } from "~/features/contractor/server/permissions";
-import { createLogger } from "~/lib/logger";
 import { type ServiceResult } from "~/lib/services/errors";
 
-const logger = createLogger({ module: "branding-service" });
+const log = getLogger(["app", "branding", "service"]);
 
 // ---------------------------------------------------------------------------
 // Read (cached)
@@ -23,11 +23,11 @@ const logger = createLogger({ module: "branding-service" });
 export type BrandingData = Pick<ContractorProfile, "brandColor" | "logoUrl">;
 
 export const getBrandingData = cache(async function (userId: string): Promise<ServiceResult<BrandingData>> {
-  logger.info({ userId }, "Loading branding data");
+  log.info("Loading branding data", { userId });
 
   const [profileErr, profile] = await getContractorProfile({ contractorId: userId });
   if (profileErr) {
-    logger.error({ userId, errorCode: profileErr.code }, "Failed to load contractor profile");
+    log.error("Failed to load contractor profile", { userId, errorCode: profileErr.code });
     return [profileErr, null];
   }
 
@@ -44,7 +44,7 @@ export const getEmailTemplateData = cache(async function ({
 }: {
   contractorId: string;
 }): Promise<ServiceResult<EmailTemplateData | null>> {
-  logger.info({ contractorId }, "Loading email template data");
+  log.info("Loading email template data", { contractorId });
 
   const [templateErr, template] = await getEmailTemplateByType({
     contractorId,
@@ -54,7 +54,7 @@ export const getEmailTemplateData = cache(async function ({
     if (templateErr.code === "not_found") {
       return [null, null];
     }
-    logger.error({ contractorId, errorCode: templateErr.code }, "Failed to load email template");
+    log.error("Failed to load email template", { contractorId, errorCode: templateErr.code });
     return [templateErr, null];
   }
 
@@ -72,17 +72,17 @@ export async function updateBranding({
   contractorId: string;
   data: BrandingFormData;
 }): Promise<ServiceResult<BrandingData>> {
-  logger.info({ contractorId }, "Updating branding");
+  log.info("Updating branding", { contractorId });
 
   const [roleErr] = await requireRole(contractorId, [Role.CONTRACTOR]);
   if (roleErr) {
-    logger.warn({ contractorId, operation: "updateBranding", errorCode: roleErr.code }, "Role check failed");
+    log.warn("Role check failed", { contractorId, operation: "updateBranding", errorCode: roleErr.code });
     return [roleErr, null];
   }
 
   const [permErr] = await canEditBranding();
   if (permErr) {
-    logger.warn({ contractorId, operation: "updateBranding", errorCode: permErr.code }, "Permission denied");
+    log.warn("Permission denied", { contractorId, operation: "updateBranding", errorCode: permErr.code });
     return [permErr, null];
   }
 
@@ -91,11 +91,11 @@ export async function updateBranding({
     data: { brandColor: data.brandColor, logoUrl: data.logoUrl }
   });
   if (updateErr) {
-    logger.error({ contractorId, operation: "updateBranding", errorCode: updateErr.code }, "DB update failed");
+    log.error("DB update failed", { contractorId, operation: "updateBranding", errorCode: updateErr.code });
     return [updateErr, null];
   }
 
-  logger.info({ contractorId }, "Branding updated successfully");
+  log.info("Branding updated successfully", { contractorId });
   return [null, { brandColor: updated.brandColor, logoUrl: updated.logoUrl }];
 }
 
@@ -106,17 +106,17 @@ export async function saveEmailTemplate({
   contractorId: string;
   data: EmailFormData;
 }): Promise<ServiceResult<EmailTemplate>> {
-  logger.info({ contractorId }, "Saving email template");
+  log.info("Saving email template", { contractorId });
 
   const [roleErr] = await requireRole(contractorId, [Role.CONTRACTOR]);
   if (roleErr) {
-    logger.warn({ contractorId, operation: "saveEmailTemplate", errorCode: roleErr.code }, "Role check failed");
+    log.warn("Role check failed", { contractorId, operation: "saveEmailTemplate", errorCode: roleErr.code });
     return [roleErr, null];
   }
 
   const [permErr] = await canEditEmailTemplates();
   if (permErr) {
-    logger.warn({ contractorId, operation: "saveEmailTemplate", errorCode: permErr.code }, "Permission denied");
+    log.warn("Permission denied", { contractorId, operation: "saveEmailTemplate", errorCode: permErr.code });
     return [permErr, null];
   }
 
@@ -125,10 +125,10 @@ export async function saveEmailTemplate({
     data: { type: EmailTemplateType.WELCOME, subject: data.emailSubject, body: data.emailBody }
   });
   if (dbErr) {
-    logger.error({ contractorId, operation: "saveEmailTemplate", errorCode: dbErr.code }, "DB upsert failed");
+    log.error("DB upsert failed", { contractorId, operation: "saveEmailTemplate", errorCode: dbErr.code });
     return [dbErr, null];
   }
 
-  logger.info({ contractorId }, "Email template saved successfully");
+  log.info("Email template saved successfully", { contractorId });
   return [null, template];
 }

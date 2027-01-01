@@ -115,8 +115,8 @@ Available only after assigning the `admin` role in Clerk:
 
 - [![T3 Env](https://img.shields.io/github/package-json/dependency-version/JanSzewczyk/craft-flow/@t3-oss/env-nextjs?label=T3%20Env)](https://env.t3.gg/)
   — build-time validated, type-safe environment variables
-- [![Pino](https://img.shields.io/github/package-json/dependency-version/JanSzewczyk/craft-flow/pino?label=Pino)](https://getpino.io/)
-  — high-performance structured JSON logging
+- [![LogTape](https://img.shields.io/github/package-json/dependency-version/JanSzewczyk/craft-flow/@logtape/logtape?label=LogTape)](https://logtape.org/)
+  — structured JSON logging with request ids and redaction
 - [![next-themes](https://img.shields.io/github/package-json/dependency-version/JanSzewczyk/craft-flow/next-themes?label=next-themes)](https://github.com/pacocoursey/next-themes)
   — light/dark/system theme switching
 
@@ -403,34 +403,41 @@ Icons are provided via `lucide-react` (re-exported through the design system). U
 
 ## 📝 Logging
 
-CraftFlow uses **[Pino](https://getpino.io/)** for structured JSON logging.
+CraftFlow uses **[LogTape](https://logtape.org/)**, configured once in `lib/logging.ts` and started from
+`instrumentation.ts`. Development writes a readable console and `tmp/app.log`; everywhere else, JSON lines on
+stdout/stderr.
 
 ### Usage
 
 ```typescript
-import logger, { createLogger } from "~/lib/logger";
+import { getLogger } from "@logtape/logtape";
 
-const moduleLogger = createLogger({ module: "projects-service" });
-moduleLogger.info({ userId, projectId }, "Project created successfully");
-moduleLogger.error({ userId, operation: "createProject", errorCode: err.code }, "DB insert failed");
+const log = getLogger(["app", "projects", "service"]);
+
+log.info("Project created", { userId, projectId });
+log.error("DB insert failed", { userId, operation: "createProject", errorCode: error.code });
 ```
 
 ### Log Levels
 
 ```bash
-LOG_LEVEL=fatal   # Fatal errors only
-LOG_LEVEL=error   # Errors and above
-LOG_LEVEL=warn    # Warnings and above
-LOG_LEVEL=info    # Info and above (default)
-LOG_LEVEL=debug   # Debug messages and above
-LOG_LEVEL=trace   # Everything
+LOG_LEVEL=fatal     # Fatal errors only
+LOG_LEVEL=error     # Errors and above
+LOG_LEVEL=warning   # Warnings and above
+LOG_LEVEL=info      # Info and above (default)
+LOG_LEVEL=debug     # Debug messages and above
+LOG_LEVEL=trace     # Everything
 ```
 
 ### Built-in Logging
 
-- **Request logging** — `proxy.ts` logs method, URL, status, and response time with a unique `X-Request-ID` header
-- **Health check** — `app/api/health/route.ts` logs at info/debug/error levels
-- **Error handlers** — `app/error.tsx` and `app/global-error.tsx` capture and log page and application errors
+- **Request logging** — `proxy.ts` logs the method, path (no query string, guest token masked) and user agent, returns
+  the request id as `X-Request-ID` and forwards it to the app
+- **Request id** — server actions, route handlers and page data loading run inside `withRequestContext`, so their lines
+  carry the same `requestId`
+- **Redaction** — passwords, tokens, secrets, keys, cookies and `authorization` fields are dropped at any depth from the
+  production output and `tmp/app.log`
+- **Error boundaries** — `app/error.tsx` and `app/global-error.tsx` use the browser console
 
 ---
 

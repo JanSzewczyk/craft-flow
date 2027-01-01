@@ -95,7 +95,7 @@ npm run analyze               # Bundle analyzer
 - **Playwright**: 1.61.x (E2E tests)
 - **Storybook**: 10.4.6 (component development)
 - **Zod**: 4.4.3 (validation)
-- **Pino**: 10.3.1 (logging)
+- **LogTape**: 2.4.x (logging)
 - **next-themes**: 0.4.6 (theming)
 - **@clerk/nextjs**: 7.5.9 (authentication)
 - **react-hook-form**: 7.80.0 (form handling)
@@ -128,7 +128,7 @@ npm run analyze               # Bundle analyzer
 Use `~/` prefix for absolute imports (configured in tsconfig.json):
 
 ```typescript
-import logger from "~/lib/logger";
+import { withRequestContext } from "~/lib/request-context";
 import { env } from "~/data/env/server";
 ```
 
@@ -187,7 +187,6 @@ features/{domain}/
 ├── server/
 │   ├── actions/
 │   │   ├── {verb}-{domain}.action.ts
-│   │   ├── logger.ts               # createLogger({ module: "domain-actions" })
 │   │   ├── map-service-error.ts    # error code → Polish user message
 │   │   └── {domain}-actions.test.ts
 │   ├── db/
@@ -270,14 +269,16 @@ return [null, result];
 ```ts
 "use server";
 export async function createTemplateAction(data: TemplateFormData): ActionResponse<Template> {
-  const { isAuthenticated, userId } = await auth();
-  if (!isAuthenticated) return { success: false, error: "Nie jesteś zalogowany" };
+  return withRequestContext(async (): ActionResponse<Template> => {
+    const { isAuthenticated, userId } = await auth();
+    if (!isAuthenticated) return { success: false, error: "Nie jesteś zalogowany" };
 
-  const [error, template] = await createTemplate(userId, data);
-  if (error) return mapTemplateServiceError(error);
+    const [error, template] = await createTemplate(userId, data);
+    if (error) return mapTemplateServiceError(error);
 
-  revalidatePath("/app/templates");
-  return { success: true, data: template, message: "Szablon został utworzony" };
+    revalidatePath("/app/templates");
+    return { success: true, data: template, message: "Szablon został utworzony" };
+  });
 }
 ```
 
@@ -301,16 +302,24 @@ Environment variables are validated at build-time using T3 Env:
 
 ### Logging
 
-Uses Pino logger (`lib/logger.ts`).
+Uses [LogTape](https://logtape.org/), configured once in `lib/logging.ts` and started from `instrumentation.ts`. A script or seeder must call `configureLogging()` itself, otherwise it writes nothing.
 
 ```typescript
-import logger, { createLogger } from "~/lib/logger";
-const logger = createLogger({ module: "templates-service" });
-logger.info({ userId, templateId }, "Template created successfully");
-logger.error({ userId, operation: "createTemplate", errorCode: err.code }, "DB insert failed");
+import { getLogger } from "@logtape/logtape";
+
+// One logger per file: ["app", module, layer]
+const log = getLogger(["app", "templates", "service"]);
+
+log.info("Template created", { userId, templateId });
+log.error("DB insert failed", { userId, operation: "createTemplate", errorCode: error.code });
 ```
 
-Always include `userId`, `operation`, and `errorCode` on failures. Log at the layer where the error originates — do not re-log higher up. Log levels controlled via `LOG_LEVEL` env var.
+- Constant message first, values as properties. Log a caught value as `{ error }`, once, where it originates.
+- Never log secrets or personal data (email, name, phone, search text, public project token). Log an id.
+- Always include `userId`, `operation` and `errorCode` on failures.
+- Server actions, route handlers and page `loadData` run inside `withRequestContext` (`lib/request-context.ts`), which adds the `requestId` that `proxy.ts` created.
+- `LOG_LEVEL`: `fatal`, `error`, `warning`, `info`, `debug`, `trace`.
+- Client components (error boundaries) use `console.error`.
 
 ### Database
 
@@ -422,7 +431,7 @@ Uses `next-themes` for dark/light/system switching. `ThemeProvider` in `app/layo
 | Memoization | Use `useMemo`/`useCallback`/`memo` | Let React Compiler optimize automatically |
 | Imports | Use relative paths (`../../../lib/utils`) | Use path aliases (`~/lib/utils`) |
 | Feature imports | Import from feature root (`~/features/templates`) | Import from sub-paths (`~/features/templates/components`) |
-| Logging | Use `console.log` in production code | Use structured Pino logging |
+| Logging | Use `console.log` in production code | Use a LogTape logger (`getLogger`) |
 | `useFormStatus` | Use in same component as `<form>` | Use in a child component inside the form |
 | Server Actions | Return untyped objects | Use `ActionResponse<T>` or `RedirectAction` |
 | TypeScript | Ignore `noUncheckedIndexedAccess` warnings | Handle undefined array/object access explicitly |
@@ -452,7 +461,7 @@ Before writing any `page.tsx`:
 - [ ] `server/permissions.ts` — `canDoX` guards
 - [ ] `server/services/{domain}.service.ts` — guard chain, `cache()` on reads
 - [ ] `server/actions/{verb}-{domain}.action.ts` — thin, auth check, revalidate
-- [ ] `server/actions/map-service-error.ts` + `logger.ts`
+- [ ] `server/actions/map-service-error.ts`
 - [ ] `components/` — co-located stories
 - [ ] `test/builders/` — mimicry-js builders
 - [ ] Schema unit tests + action unit tests

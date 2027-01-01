@@ -1,5 +1,6 @@
 import * as React from "react";
 
+import { getLogger } from "@logtape/logtape";
 import { Role } from "~/features/auth/constants/roles";
 import { findOptionalUserByEmail } from "~/features/auth/server/api/find-optional-user-by-email";
 import { requireRole } from "~/features/auth/server/api/require-role";
@@ -16,13 +17,11 @@ import {
   type ClientListOptions,
   type ClientListResult
 } from "~/features/crm/server/db/queries";
-import { createLogger } from "~/lib/logger";
+import { type Client } from "~/features/crm/types/client";
 import { type ServiceResult } from "~/lib/services/errors";
 import { SupabaseServiceError, type SupabaseServiceResult } from "~/lib/supabase/errors";
 
-import { type Client } from "~/features/crm/types/client";
-
-const logger = createLogger({ module: "crm-service" });
+const log = getLogger(["app", "crm", "service"]);
 
 // ---------------------------------------------------------------------------
 // Read service (cached for request deduplication during render)
@@ -35,11 +34,13 @@ export const getClientList = React.cache(async function ({
   contractorId: string;
   options: ClientListOptions;
 }): Promise<ServiceResult<ClientListResult>> {
-  logger.info({ contractorId, ...options }, "Loading client list");
+  // The search text may hold a name or an email
+  const { search, ...filters } = options;
+  log.info("Loading client list", { contractorId, ...filters, hasSearch: Boolean(search) });
 
   const [roleErr] = await requireRole(contractorId, [Role.CONTRACTOR]);
   if (roleErr) {
-    logger.warn({ contractorId, operation: "createClient", errorCode: roleErr.code }, "Role check failed");
+    log.warn("Role check failed", { contractorId, operation: "createClient", errorCode: roleErr.code });
     return [roleErr, null];
   }
 
@@ -53,19 +54,20 @@ export const getContractorClient = React.cache(async function ({
   contractorId: string;
   clientId: string;
 }): Promise<ServiceResult<Client>> {
-  logger.info({ contractorId, clientId }, "Loading client detail");
+  log.info("Loading client detail", { contractorId, clientId });
 
   const [clientError, client] = await getClientById({ id: clientId });
   if (clientError) {
-    logger.error({ contractorId, clientId, errorCode: clientError.code }, "Failed to fetch client");
+    log.error("Failed to fetch client", { contractorId, clientId, errorCode: clientError.code });
     return [clientError, null];
   }
 
   if (client.contractorId !== contractorId) {
-    logger.warn(
-      { contractorId, clientId, operation: "getClientDetail" },
-      "Ownership check failed: client belongs to another contractor"
-    );
+    log.warn("Ownership check failed: client belongs to another contractor", {
+      contractorId,
+      clientId,
+      operation: "getClientDetail"
+    });
     return [SupabaseServiceError.unauthorized(), null];
   }
 
@@ -79,15 +81,16 @@ export const getContractorClient = React.cache(async function ({
 async function checkOwnership(clientId: string, contractorId: string): Promise<SupabaseServiceResult<Client>> {
   const [err, client] = await getClientById({ id: clientId });
   if (err) {
-    logger.error({ clientId, operation: "checkOwnership", errorCode: err.code }, "Failed to fetch client");
+    log.error("Failed to fetch client", { clientId, operation: "checkOwnership", errorCode: err.code });
     return [err, null];
   }
 
   if (client.contractorId !== contractorId) {
-    logger.warn(
-      { clientId, contractorId, operation: "checkOwnership" },
-      "Ownership check failed: client belongs to another contractor"
-    );
+    log.warn("Ownership check failed: client belongs to another contractor", {
+      clientId,
+      contractorId,
+      operation: "checkOwnership"
+    });
     return [SupabaseServiceError.unauthorized(), null];
   }
 
@@ -105,11 +108,11 @@ export async function createClient({
   contractorId: string;
   data: ClientFormData;
 }): Promise<ServiceResult<Client>> {
-  logger.info({ contractorId }, "Creating client");
+  log.info("Creating client", { contractorId });
 
   const [roleErr] = await requireRole(contractorId, [Role.CONTRACTOR]);
   if (roleErr) {
-    logger.warn({ contractorId, operation: "createClient", errorCode: roleErr.code }, "Role check failed");
+    log.warn("Role check failed", { contractorId, operation: "createClient", errorCode: roleErr.code });
     return [roleErr, null];
   }
 
@@ -117,26 +120,23 @@ export async function createClient({
   if (data.email) {
     const [clerkErr, optionalUser] = await findOptionalUserByEmail(data.email);
     if (clerkErr) {
-      logger.warn(
-        { contractorId, operation: "createClient", email: data.email },
-        "Clerk lookup failed — creating client without clerkUserId"
-      );
+      log.warn("Clerk lookup failed — creating client without clerkUserId", {
+        contractorId,
+        operation: "createClient"
+      });
     } else if (optionalUser) {
       clerkUserId = optionalUser.id;
-      logger.info(
-        { contractorId, operation: "createClient", email: data.email },
-        "Found existing Clerk user for new client"
-      );
+      log.info("Found existing Clerk user for new client", { contractorId, operation: "createClient" });
     }
   }
 
   const [createErr, client] = await createClientByContractorId({ contractorId, data: { ...data, clerkUserId } });
   if (createErr) {
-    logger.error({ contractorId, operation: "createClient", errorCode: createErr.code }, "DB insert failed");
+    log.error("DB insert failed", { contractorId, operation: "createClient", errorCode: createErr.code });
     return [createErr, null];
   }
 
-  logger.info({ contractorId, clientId: client.id }, "Client created successfully");
+  log.info("Client created successfully", { contractorId, clientId: client.id });
   return [null, client];
 }
 
@@ -149,11 +149,11 @@ export async function updateClient({
   clientId: string;
   data: ClientFormData;
 }): Promise<ServiceResult<Client>> {
-  logger.info({ contractorId, clientId }, "Updating client");
+  log.info("Updating client", { contractorId, clientId });
 
   const [roleErr] = await requireRole(contractorId, [Role.CONTRACTOR]);
   if (roleErr) {
-    logger.warn({ contractorId, operation: "updateClient", errorCode: roleErr.code }, "Role check failed");
+    log.warn("Role check failed", { contractorId, operation: "updateClient", errorCode: roleErr.code });
     return [roleErr, null];
   }
 
@@ -162,20 +162,17 @@ export async function updateClient({
 
   if (existing.clerkUserId && data.email !== existing.email) {
     const validationError = SupabaseServiceError.validation("Cannot change email of registered client");
-    logger.warn(
-      { contractorId, clientId, operation: "updateClient" },
-      "Attempted to change email of registered client"
-    );
+    log.warn("Attempted to change email of registered client", { contractorId, clientId, operation: "updateClient" });
     return [validationError, null];
   }
 
   const [updateErr, updated] = await updateClientDb({ id: clientId, data });
   if (updateErr) {
-    logger.error({ contractorId, clientId, operation: "updateClient", errorCode: updateErr.code }, "DB update failed");
+    log.error("DB update failed", { contractorId, clientId, operation: "updateClient", errorCode: updateErr.code });
     return [updateErr, null];
   }
 
-  logger.info({ contractorId, clientId }, "Client updated successfully");
+  log.info("Client updated successfully", { contractorId, clientId });
   return [null, updated];
 }
 
@@ -184,11 +181,11 @@ export const getClientsForClerkUser = React.cache(async function (
 ): Promise<SupabaseServiceResult<Array<Client>>> {
   const [err, clientRecords] = await getClientsByClerkUserId({ clerkUserId });
   if (err) {
-    logger.error({ clerkUserId, errorCode: err.code }, "Failed to fetch client records by clerkUserId");
+    log.error("Failed to fetch client records by clerkUserId", { clerkUserId, errorCode: err.code });
     return [err, null];
   }
 
-  logger.info({ clerkUserId, count: clientRecords.length }, "Fetched client records by clerkUserId");
+  log.info("Fetched client records by clerkUserId", { clerkUserId, count: clientRecords.length });
   return [null, clientRecords];
 });
 
@@ -199,11 +196,11 @@ export async function deleteClient({
   contractorId: string;
   clientId: string;
 }): Promise<ServiceResult<{ id: string }>> {
-  logger.info({ contractorId, clientId }, "Deleting client");
+  log.info("Deleting client", { contractorId, clientId });
 
   const [roleErr] = await requireRole(contractorId, [Role.CONTRACTOR]);
   if (roleErr) {
-    logger.warn({ contractorId, operation: "deleteClient", errorCode: roleErr.code }, "Role check failed");
+    log.warn("Role check failed", { contractorId, operation: "deleteClient", errorCode: roleErr.code });
     return [roleErr, null];
   }
 
@@ -212,10 +209,10 @@ export async function deleteClient({
 
   const [deleteErr] = await deleteClientDb({ id: clientId });
   if (deleteErr) {
-    logger.error({ contractorId, clientId, operation: "deleteClient", errorCode: deleteErr.code }, "DB delete failed");
+    log.error("DB delete failed", { contractorId, clientId, operation: "deleteClient", errorCode: deleteErr.code });
     return [deleteErr, null];
   }
 
-  logger.info({ contractorId, clientId }, "Client deleted successfully");
+  log.info("Client deleted successfully", { contractorId, clientId });
   return [null, { id: clientId }];
 }

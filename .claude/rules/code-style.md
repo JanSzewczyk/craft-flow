@@ -1,6 +1,6 @@
 # Code Style
 
-Conventions for writing code in this project.
+Conventions for writing code in this project. Run `npm run biome:check`. Biome (`biome.json`) enforces function declarations, method signatures, the React namespace import, `Array<Type>`, no array-index keys and leak-prone `&&` in JSX. It does not catch every `&&` in JSX (negations and comparisons pass) or raw string literals instead of enum consts: check those yourself.
 
 ## Function declarations
 

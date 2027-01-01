@@ -26,12 +26,12 @@ export type Plan = {
   description: string;
   trial: boolean;
   featured: boolean;
-  features: readonly string[];
+  features: ReadonlyArray<string>;
   limits: PlanLimits;
   clerkSlug: string;
 };
 
-export const PLANS: readonly Plan[] = [
+export const PLANS: ReadonlyArray<Plan> = [
   {
     clerkSlug: "basic",
     currency: "PLN",

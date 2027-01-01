@@ -79,7 +79,7 @@ export async function getProjectSteps({
 }: {
   projectId: string;
   dbClient?: DbClient;
-}): Promise<SupabaseServiceResult<ProjectStep[]>> {
+}): Promise<SupabaseServiceResult<Array<ProjectStep>>> {
   try {
     const rows = await dbClient.select().from(projectSteps).where(eq(projectSteps.projectId, projectId));
     return [null, rows];
@@ -373,22 +373,24 @@ function buildContractorListItem(row: {
   };
 }
 
-const CONTRACTOR_SELECT = (dbClient: DbClient) => ({
-  activeProjectCount: sql<number>`cast(count(${projects.id}) filter (where ${projects.status} = ${ProjectStatus.ACTIVE}) as int)`,
-  addressAdditionalInfo: addresses.additionalInfo,
-  addressCity: addresses.city,
-  addressCountry: addresses.country,
-  addressPostalCode: addresses.postalCode,
-  addressStreet: addresses.street,
-  brandColor: contractorProfile.brandColor,
-  companyName: contractorProfile.companyName,
-  email: contractorProfile.email,
-  id: contractorProfile.id,
-  industry: contractorProfile.industry,
-  logoUrl: contractorProfile.logoUrl,
-  phone: contractorProfile.phone,
-  projectCount: sql<number>`cast(count(${projects.id}) as int)`
-});
+function CONTRACTOR_SELECT(dbClient: DbClient) {
+  return {
+    activeProjectCount: sql<number>`cast(count(${projects.id}) filter (where ${projects.status} = ${ProjectStatus.ACTIVE}) as int)`,
+    addressAdditionalInfo: addresses.additionalInfo,
+    addressCity: addresses.city,
+    addressCountry: addresses.country,
+    addressPostalCode: addresses.postalCode,
+    addressStreet: addresses.street,
+    brandColor: contractorProfile.brandColor,
+    companyName: contractorProfile.companyName,
+    email: contractorProfile.email,
+    id: contractorProfile.id,
+    industry: contractorProfile.industry,
+    logoUrl: contractorProfile.logoUrl,
+    phone: contractorProfile.phone,
+    projectCount: sql<number>`cast(count(${projects.id}) as int)`
+  };
+}
 
 const CONTRACTOR_GROUP_BY = [
   contractorProfile.id,

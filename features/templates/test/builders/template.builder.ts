@@ -21,7 +21,7 @@ export const templateBuilder = build<Template>({
     description: () => faker.lorem.sentence(),
     id: () => faker.string.uuid(),
     name: () => faker.lorem.words(3),
-    steps: (): TemplateStep[] => [
+    steps: (): Array<TemplateStep> => [
       { description: faker.lorem.sentence(), orderIndex: 0, title: faker.lorem.words(3) },
       { description: null, orderIndex: 1, title: faker.lorem.words(3) }
     ],

@@ -1,7 +1,7 @@
 import { getLogger } from "@logtape/logtape";
 
 import { and, count, desc, eq, gte } from "drizzle-orm";
-import { cache } from "react";
+import * as React from "react";
 import { clients } from "~/features/crm/server/db/schema";
 import { projects } from "~/features/projects/server/db/schema";
 import { type DbClient, db } from "~/lib/supabase/db";
@@ -107,6 +107,6 @@ export async function getRecentActivity({
   }
 }
 
-export const getCachedActiveProjectsCount = cache(getActiveProjectsCount);
-export const getCachedCompletedProjectsThisMonth = cache(getCompletedProjectsThisMonth);
-export const getCachedRecentActivity = cache(getRecentActivity);
+export const getCachedActiveProjectsCount = React.cache(getActiveProjectsCount);
+export const getCachedCompletedProjectsThisMonth = React.cache(getCompletedProjectsThisMonth);
+export const getCachedRecentActivity = React.cache(getRecentActivity);

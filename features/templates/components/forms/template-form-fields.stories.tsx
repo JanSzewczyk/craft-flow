@@ -2,9 +2,8 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button } from "@szum-tech/design-system";
-import * as React from "react";
 import { useForm } from "react-hook-form";
-import { expect, waitFor, within } from "storybook/test";
+import { expect, screen, waitFor } from "storybook/test";
 import preview from "~/.storybook/preview";
 import { type TemplateFormData, templateSchema } from "~/features/templates/schemas/template-schema";
 import { TemplateFormFields } from "./template-form-fields";
@@ -20,7 +19,7 @@ function FormWrapper({
 }: {
   defaultValues?: Partial<TemplateFormData>;
   showProTip?: boolean;
-  onSubmit?: (data: TemplateFormData) => void;
+  onSubmit?(data: TemplateFormData): void;
 }) {
   const form = useForm<TemplateFormData>({
     defaultValues: {
@@ -123,20 +122,19 @@ export const AddStep = meta.story({
 AddStep.test("Opens add step dialog when 'Dodaj kolejny etap' is clicked", async ({ canvas, userEvent }) => {
   await userEvent.click(canvas.getByRole("button", { name: /dodaj kolejny etap/i }));
   await waitFor(async () => {
-    await expect(within(document.body).getByText("Dodaj nowy etap")).toBeVisible();
+    await expect(screen.getByText("Dodaj nowy etap")).toBeVisible();
   });
 });
 
 AddStep.test("New step appears in list after filling dialog and submitting", async ({ canvas, userEvent }) => {
   await userEvent.click(canvas.getByRole("button", { name: /dodaj kolejny etap/i }));
 
-  const body = within(document.body);
   await waitFor(async () => {
-    await expect(body.getByLabelText("Nazwa etapu")).toBeVisible();
+    await expect(screen.getByLabelText("Nazwa etapu")).toBeVisible();
   });
 
-  await userEvent.type(body.getByLabelText("Nazwa etapu"), "Nowy etap");
-  await userEvent.click(body.getByRole("button", { name: /dodaj/i }));
+  await userEvent.type(screen.getByLabelText("Nazwa etapu"), "Nowy etap");
+  await userEvent.click(screen.getByRole("button", { name: /dodaj/i }));
 
   await waitFor(async () => {
     await expect(canvas.getByText("Nowy etap")).toBeVisible();

@@ -19,7 +19,6 @@ import { CalendarCheckIcon, CalendarIcon, MailIcon, PhoneIcon } from "lucide-rea
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import * as React from "react";
 import { ClientProjectTimeline } from "~/features/crm/components";
 import { ProjectProgressBar, ProjectStatusBadge } from "~/features/projects/components";
 import { getClientProject } from "~/features/projects/server/services/projects.service";

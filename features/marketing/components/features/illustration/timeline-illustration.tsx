@@ -19,7 +19,9 @@ export function TimelineIllustration() {
         <div className="p-6">
           <div className="mb-6 flex items-center justify-between">
             <h3 className="text-foreground text-heading-h4 font-bold">Oś Czasu Projektu</h3>
-            <button className="bg-primary rounded-lg px-3 py-1.5 text-xs font-bold text-white">Zakończ etap</button>
+            <button className="bg-primary rounded-lg px-3 py-1.5 text-xs font-bold text-white" type="button">
+              Zakończ etap
+            </button>
           </div>
           {/* Timeline */}
           <div className="relative space-y-6 before:absolute before:top-2 before:bottom-0 before:left-[11px] before:w-0.5 before:bg-slate-100 before:content-[''] dark:before:bg-slate-800">

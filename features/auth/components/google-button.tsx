@@ -2,7 +2,7 @@ import { Button } from "@szum-tech/design-system";
 import type * as React from "react";
 
 type GoogleButtonProps = {
-  onClick: () => void;
+  onClick(): void;
   children: React.ReactNode;
 };
 

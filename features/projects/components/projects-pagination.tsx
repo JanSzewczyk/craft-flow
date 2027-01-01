@@ -4,7 +4,7 @@ import { Button, Select, SelectContent, SelectItem } from "@szum-tech/design-sys
 
 import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useCallback } from "react";
+import * as React from "react";
 import type { PaginationMeta } from "~/types/pagination";
 
 const PER_PAGE_OPTIONS = [5, 10, 20, 50] as const;
@@ -20,7 +20,7 @@ export function ProjectsPagination({ pagination }: ProjectsPaginationProps) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
 
-  const updateParams = useCallback(
+  const updateParams = React.useCallback(
     (updates: Record<string, string | undefined>) => {
       const params = new URLSearchParams(searchParams.toString());
       for (const [key, value] of Object.entries(updates)) {
@@ -36,14 +36,14 @@ export function ProjectsPagination({ pagination }: ProjectsPaginationProps) {
     [router, pathname, searchParams]
   );
 
-  const handlePageChange = useCallback(
+  const handlePageChange = React.useCallback(
     (newPage: number) => {
       updateParams({ page: newPage <= 1 ? undefined : String(newPage) });
     },
     [updateParams]
   );
 
-  const handlePerPageChange = useCallback(
+  const handlePerPageChange = React.useCallback(
     (value: string) => {
       updateParams({ page: undefined, perPage: value === "10" ? undefined : value });
     },

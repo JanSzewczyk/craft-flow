@@ -17,7 +17,7 @@ import {
   TimelineTitle,
   toast
 } from "@szum-tech/design-system";
-import { useOptimistic, useTransition } from "react";
+import * as React from "react";
 import type { Project } from "~/features/projects/server/db/schema";
 import { ProjectStatus, type ProjectStep } from "~/features/projects/types/project";
 import { type ActionResponse, isActionSuccess } from "~/lib/action-types";
@@ -53,11 +53,11 @@ export function ProjectTimeline({ project, onUpdateStepAction }: ProjectTimeline
   const isLocked = project.status === ProjectStatus.COMPLETED;
   const sorted = [...project.steps].sort((a, b) => a.orderIndex - b.orderIndex);
 
-  const [optimisticSteps, updateOptimistic] = useOptimistic(sorted, (current, updatedStep: ProjectStep) =>
+  const [optimisticSteps, updateOptimistic] = React.useOptimistic(sorted, (current, updatedStep: ProjectStep) =>
     current.map((s) => (s.id === updatedStep.id ? updatedStep : s))
   );
 
-  const [, startTransition] = useTransition();
+  const [, startTransition] = React.useTransition();
 
   // undefined = draft (no active step yet); -1 = all steps completed; ≥0 = index of first incomplete step
   const activeStepIndex = isDraft ? undefined : optimisticSteps.findIndex((s) => !s.isCompleted);

@@ -6,4 +6,4 @@ export type EmailTemplateTab = {
   enabled: boolean;
 };
 
-export const EMAIL_TEMPLATE_TABS: EmailTemplateTab[] = [{ enabled: true, label: "Powitanie", type: "WELCOME" }];
+export const EMAIL_TEMPLATE_TABS: Array<EmailTemplateTab> = [{ enabled: true, label: "Powitanie", type: "WELCOME" }];

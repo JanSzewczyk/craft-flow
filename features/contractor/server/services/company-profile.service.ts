@@ -1,5 +1,5 @@
 import { getLogger } from "@logtape/logtape";
-import { cache } from "react";
+import * as React from "react";
 import { Role } from "~/features/auth/constants/roles";
 import { requireRole } from "~/features/auth/server/api/require-role";
 import type { CompanyDetailsFormData } from "~/features/contractor/schemas";
@@ -22,7 +22,7 @@ export type CompanyProfile = Pick<
   "companyName" | "industry" | "phone" | "nip" | "regon" | "email" | "address"
 >;
 
-export const getCompanyProfile = cache(async function (userId: string): Promise<ServiceResult<CompanyProfile>> {
+export const getCompanyProfile = React.cache(async function (userId: string): Promise<ServiceResult<CompanyProfile>> {
   log.info("Loading company profile data", { userId });
 
   const [profileErr, profile] = await getContractorProfile({ contractorId: userId });

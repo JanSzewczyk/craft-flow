@@ -7,7 +7,7 @@ export function PricingFAQ() {
   return (
     <Accordion className="w-full" collapsible type="single">
       {FAQ_ITEMS.map((item, index) => (
-        <AccordionItem key={index} value={`faq-${index}`}>
+        <AccordionItem key={item.question} value={`faq-${index}`}>
           <AccordionTrigger>{item.question}</AccordionTrigger>
           <AccordionContent>
             <p className="text-body-sm text-muted-foreground">{item.answer}</p>

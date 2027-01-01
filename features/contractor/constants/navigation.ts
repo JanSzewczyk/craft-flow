@@ -22,10 +22,10 @@ export type NavGroup = {
   label: string;
   segment: string;
   icon: LucideIcon;
-  items: NavItem[];
+  items: Array<NavItem>;
 };
 
-export const MAIN_NAV_ITEMS: NavItem[] = [
+export const MAIN_NAV_ITEMS: Array<NavItem> = [
   { href: "/app/dashboard", icon: LayoutDashboardIcon, label: "Panel sterowania", segment: "dashboard" },
   { href: "/app/projects", icon: HardHatIcon, label: "Projekty", segment: "projects" },
   { href: "/app/clients", icon: UsersIcon, label: "Klienci", segment: "clients" },
@@ -43,7 +43,7 @@ export const COMPANY_NAV_GROUP: NavGroup = {
   segment: "company-group"
 };
 
-export const BOTTOM_NAV_ITEMS: NavItem[] = [
+export const BOTTOM_NAV_ITEMS: Array<NavItem> = [
   { href: "/app/settings", icon: SettingsIcon, label: "Ustawienia", segment: "settings" },
   { href: "/app/help", icon: CircleHelpIcon, label: "Pomoc", segment: "help" }
 ];

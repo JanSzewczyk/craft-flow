@@ -17,9 +17,8 @@ import * as React from "react";
 import { useForm } from "react-hook-form";
 import { TemplateFormFields } from "~/features/templates/components/forms/template-form-fields";
 import { type TemplateFormData, templateSchema } from "~/features/templates/schemas/template-schema";
+import type { Template } from "~/features/templates/server/db/schema";
 import type { ActionResponse } from "~/lib/action-types";
-
-import type { Template } from "../../server/db/schema";
 
 type EditTemplateSheetProps = {
   templateId: string;

@@ -9,7 +9,6 @@ import {
 } from "@szum-tech/design-system";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import * as React from "react";
 import { PaginationNav } from "~/components/ui/pagination-nav";
 import { SearchInput } from "~/components/ui/search-input";
 import { ContractorsDataTable, ContractorsEmptyState } from "~/features/crm/components";

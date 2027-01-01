@@ -15,7 +15,7 @@ const log = getLogger(["app", "auth", "api"]);
  * const [roleErr] = await requireRole(userId, [Role.CONTRACTOR]);
  * if (roleErr) return [roleErr, null];
  */
-export async function requireRole(userId: string, roles: Role[]): Promise<ClerkServiceResult<void>> {
+export async function requireRole(userId: string, roles: Array<Role>): Promise<ClerkServiceResult<void>> {
   try {
     const client = await clerkClient();
     const user = await client.users.getUser(userId);

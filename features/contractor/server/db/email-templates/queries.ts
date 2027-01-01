@@ -14,7 +14,7 @@ export async function getEmailTemplatesByContractor({
 }: {
   contractorId: string;
   dbClient?: DbClient;
-}): Promise<SupabaseServiceResult<EmailTemplate[]>> {
+}): Promise<SupabaseServiceResult<Array<EmailTemplate>>> {
   try {
     const rows = await dbClient.select().from(emailTemplates).where(eq(emailTemplates.contractorId, contractorId));
     return [null, rows];

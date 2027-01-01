@@ -4,7 +4,7 @@ import { Button } from "@szum-tech/design-system";
 
 import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useCallback } from "react";
+import * as React from "react";
 import type { PaginationMeta } from "~/types/pagination";
 
 type PaginationNavProps = {
@@ -18,7 +18,7 @@ export function PaginationNav({ pagination }: PaginationNavProps) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
 
-  const handlePageChange = useCallback(
+  const handlePageChange = React.useCallback(
     (newPage: number) => {
       const params = new URLSearchParams(searchParams.toString());
       if (newPage <= 1) {

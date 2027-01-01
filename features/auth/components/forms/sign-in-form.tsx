@@ -1,14 +1,13 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button, Field, FieldError, FieldGroup, FieldLabel, Input, Separator, toast } from "@szum-tech/design-system";
 import Link from "next/link";
-import * as React from "react";
 import { useForm } from "react-hook-form";
 import { GoogleButton } from "~/features/auth/components/google-button";
 import { type SignInFormData, signInSchema } from "~/features/auth/schemas/sign-in-schema";
 
 type SignInFormProps = {
-  onEmailSignIn: (data: SignInFormData) => Promise<{ error?: string }>;
-  onGoogleSignIn: () => void;
+  onEmailSignIn(data: SignInFormData): Promise<{ error?: string }>;
+  onGoogleSignIn(): void;
 };
 
 export function SignInForm({ onEmailSignIn, onGoogleSignIn }: SignInFormProps) {

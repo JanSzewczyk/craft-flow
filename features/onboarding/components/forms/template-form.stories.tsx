@@ -1,4 +1,4 @@
-import { expect, fn, waitFor, within } from "storybook/test";
+import { expect, fn, screen, waitFor } from "storybook/test";
 import preview from "~/.storybook/preview";
 import { templateFormBuilder } from "~/features/templates/test/builders";
 import { TemplateForm } from "./template-form";
@@ -53,7 +53,7 @@ AddStep.test("Clicking Dodaj etap opens the add step dialog", async ({ canvas, u
   await userEvent.click(addButton);
 
   await waitFor(async () => {
-    await expect(within(document.body).getByText("Dodaj nowy etap")).toBeVisible();
+    await expect(screen.getByText("Dodaj nowy etap")).toBeVisible();
   });
 });
 

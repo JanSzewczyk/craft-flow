@@ -3,13 +3,12 @@
 import { Badge, Button, Card } from "@szum-tech/design-system";
 import { cn } from "@szum-tech/design-system/utils";
 import { CheckCircle2 } from "lucide-react";
-import * as React from "react";
 import type { Plan } from "~/features/billing/constants";
 import type { RedirectAction } from "~/lib/action-types";
 
 export type PricingCardProps = {
   plan: Plan;
-  onSelectAction: (planId: string) => RedirectAction;
+  onSelectAction(planId: string): RedirectAction;
 };
 
 export function PricingCard({ plan, onSelectAction }: PricingCardProps) {
@@ -51,8 +50,8 @@ export function PricingCard({ plan, onSelectAction }: PricingCardProps) {
 
         {/* Features List */}
         <ul aria-label={`${plan.name} plan features`} className="mt-8 grow space-y-4">
-          {plan.features.map((feature, index) => (
-            <li className="flex items-center gap-3 text-sm" key={`${plan.id}-feature-${index}`}>
+          {plan.features.map((feature) => (
+            <li className="flex items-center gap-3 text-sm" key={`${plan.id}-${feature}`}>
               <CheckCircle2 aria-hidden="true" className="text-success size-5 shrink-0" />
               <span className="text-foreground">{feature}</span>
             </li>

@@ -35,7 +35,7 @@ export function BrandingForm({
   onValuesChange
 }: BrandingFormProps) {
   const [logoState, setLogoState] = React.useState<LogoState>(() => getInitialLogoState(defaultValues));
-  const [files, setFiles] = React.useState<File[]>([]);
+  const [files, setFiles] = React.useState<Array<File>>([]);
 
   const form = useForm<BrandingFormData>({
     defaultValues: defaultValues ?? { brandColor: DEFAULT_BRAND_COLOR },
@@ -43,6 +43,7 @@ export function BrandingForm({
   });
 
   React.useEffect(() => {
+    // biome-ignore lint/nursery/useReactCompiler: `form.watch` subscription; the compiler skips this component
     const subscription = form.watch((value) => {
       onValuesChange?.({ brandColor: value.brandColor, logoUrl: value.logoUrl });
     });
@@ -50,11 +51,11 @@ export function BrandingForm({
   }, [form, onValuesChange]);
 
   async function handleUpload(
-    files: File[],
+    files: Array<File>,
     options: {
-      onProgress: (file: File, progress: number) => void;
-      onSuccess: (file: File) => void;
-      onError: (file: File, error: Error) => void;
+      onProgress(file: File, progress: number): void;
+      onSuccess(file: File): void;
+      onError(file: File, error: Error): void;
     }
   ) {
     const file = files[0];

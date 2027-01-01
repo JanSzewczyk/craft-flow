@@ -17,7 +17,7 @@ export async function getClientsByContractorId({
 }: {
   contractorId: string;
   dbClient?: DbClient;
-}): Promise<SupabaseServiceResult<Client[]>> {
+}): Promise<SupabaseServiceResult<Array<Client>>> {
   try {
     const rows = await dbClient.select().from(clients).where(eq(clients.contractorId, contractorId));
     return [null, rows];

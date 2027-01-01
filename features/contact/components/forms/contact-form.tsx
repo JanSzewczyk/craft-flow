@@ -14,13 +14,12 @@ import {
   Textarea,
   toast
 } from "@szum-tech/design-system";
-import * as React from "react";
 import { Controller, useForm } from "react-hook-form";
 import { type ContactFormData, contactFormSchema } from "~/features/contact/schemas/contact-schema";
 import type { ActionResponse } from "~/lib/action-types";
 
 type ContactFormProps = {
-  onSubmitAction: (data: ContactFormData) => ActionResponse;
+  onSubmitAction(data: ContactFormData): ActionResponse;
 };
 
 export function ContactForm({ onSubmitAction }: ContactFormProps) {

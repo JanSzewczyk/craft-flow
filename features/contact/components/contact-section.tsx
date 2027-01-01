@@ -7,7 +7,7 @@ import { ContactFAQ } from "./contact-faq";
 import { ContactForm } from "./forms/contact-form";
 
 type ContactSectionProps = {
-  onSubmitAction: (data: ContactFormData) => ActionResponse;
+  onSubmitAction(data: ContactFormData): ActionResponse;
 };
 
 export function ContactSection({ onSubmitAction }: ContactSectionProps) {

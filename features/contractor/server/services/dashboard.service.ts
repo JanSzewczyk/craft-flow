@@ -1,7 +1,7 @@
 import { getLogger } from "@logtape/logtape";
 
 import { CheckCircleIcon, FolderOpenIcon, type LucideIcon } from "lucide-react";
-import { cache } from "react";
+import * as React from "react";
 import type { PlanId } from "~/features/billing/constants";
 import { detectClerkPlan, getBillingPeriodStart, getPlanById, getPlanFeatures } from "~/features/billing/server";
 import { getContractorProfile } from "~/features/contractor/server/db/contractor-profile/queries";
@@ -36,7 +36,7 @@ export type DashboardData = {
     projectLimit: number | null;
     periodResetDate: Date;
   };
-  recentActivity: RecentActivityItem[];
+  recentActivity: Array<RecentActivityItem>;
 };
 
 async function _getDashboardData(userId: string): Promise<SupabaseServiceResult<DashboardData>> {
@@ -100,9 +100,9 @@ async function _getDashboardData(userId: string): Promise<SupabaseServiceResult<
   ];
 }
 
-export const getDashboardData = cache(_getDashboardData);
+export const getDashboardData = React.cache(_getDashboardData);
 
-async function _getDashboardKpiCards(userId: string): Promise<SupabaseServiceResult<DashboardKpiCard[]>> {
+async function _getDashboardKpiCards(userId: string): Promise<SupabaseServiceResult<Array<DashboardKpiCard>>> {
   const [activeProjectsResult, completedThisMonthResult] = await Promise.all([
     getCachedActiveProjectsCount({ contractorId: userId }),
     getCachedCompletedProjectsThisMonth({ contractorId: userId })
@@ -132,4 +132,4 @@ async function _getDashboardKpiCards(userId: string): Promise<SupabaseServiceRes
   ];
 }
 
-export const getDashboardKpiCards = cache(_getDashboardKpiCards);
+export const getDashboardKpiCards = React.cache(_getDashboardKpiCards);

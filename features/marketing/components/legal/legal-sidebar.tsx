@@ -13,7 +13,7 @@ export type LegalSidebarSection = {
 };
 
 type LegalSidebarProps = {
-  sections: readonly LegalSidebarSection[];
+  sections: ReadonlyArray<LegalSidebarSection>;
   helpEmail?: string;
 };
 
@@ -46,7 +46,7 @@ export function LegalSidebar({ sections, helpEmail }: LegalSidebarProps) {
             ))}
           </ul>
         </nav>
-        {helpEmail && (
+        {helpEmail ? (
           <Card className="mt-6 p-4">
             <p className="text-body-sm text-muted-foreground mb-2">Masz pytania?</p>
             <a
@@ -57,7 +57,7 @@ export function LegalSidebar({ sections, helpEmail }: LegalSidebarProps) {
               {helpEmail}
             </a>
           </Card>
-        )}
+        ) : null}
       </div>
     </aside>
   );

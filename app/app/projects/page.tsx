@@ -14,7 +14,7 @@ import { PlusIcon } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { Suspense } from "react";
+import * as React from "react";
 import { SearchInput } from "~/components/ui/search-input";
 import { ProjectsPagination } from "~/features/projects/components/projects-pagination";
 import { ProjectsTable } from "~/features/projects/components/projects-table";
@@ -33,7 +33,7 @@ export const metadata: Metadata = {
 
 const VALID_PER_PAGE = new Set([5, 10, 20, 50]);
 
-function parseProjectSearchParams(raw: Record<string, string | string[] | undefined>) {
+function parseProjectSearchParams(raw: Record<string, string | Array<string> | undefined>) {
   const { search, page } = parseSearchParams(raw);
 
   const statusRaw = typeof raw.status === "string" ? raw.status : undefined;
@@ -103,24 +103,24 @@ export default async function ProjectsPage({ searchParams }: PageProps<"/app/pro
           activeTab={activeTab}
           countBadges={{
             ACTIVE: (
-              <Suspense fallback={<Skeleton className="size-5.5 rounded" />}>
+              <React.Suspense fallback={<Skeleton className="size-5.5 rounded" />}>
                 <TabCount status="ACTIVE" userId={userId} />
-              </Suspense>
+              </React.Suspense>
             ),
             ARCHIVED: (
-              <Suspense fallback={<Skeleton className="size-5.5 rounded" />}>
+              <React.Suspense fallback={<Skeleton className="size-5.5 rounded" />}>
                 <TabCount status="ARCHIVED" userId={userId} />
-              </Suspense>
+              </React.Suspense>
             ),
             COMPLETED: (
-              <Suspense fallback={<Skeleton className="size-5.5 rounded" />}>
+              <React.Suspense fallback={<Skeleton className="size-5.5 rounded" />}>
                 <TabCount status="COMPLETED" userId={userId} />
-              </Suspense>
+              </React.Suspense>
             ),
             DRAFT: (
-              <Suspense fallback={<Skeleton className="size-5.5 rounded" />}>
+              <React.Suspense fallback={<Skeleton className="size-5.5 rounded" />}>
                 <TabCount status="DRAFT" userId={userId} />
-              </Suspense>
+              </React.Suspense>
             )
           }}
         />

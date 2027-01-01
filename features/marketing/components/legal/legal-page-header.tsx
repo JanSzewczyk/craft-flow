@@ -16,14 +16,14 @@ export function LegalPageHeader({ title, lastUpdated, downloadHref }: LegalPageH
           <CalendarIcon aria-hidden className="size-3.5" />
           {lastUpdated}
         </Badge>
-        {downloadHref && (
+        {downloadHref ? (
           <Button asChild size="sm" variant="outline">
             <a download href={downloadHref}>
               <DownloadIcon aria-hidden className="size-4" />
               Pobierz PDF
             </a>
           </Button>
-        )}
+        ) : null}
       </div>
     </div>
   );

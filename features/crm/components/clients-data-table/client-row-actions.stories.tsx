@@ -1,4 +1,4 @@
-import { expect, fn, screen, waitFor, within } from "storybook/test";
+import { expect, fn, screen, waitFor } from "storybook/test";
 import preview from "~/.storybook/preview";
 import { clientListItemBuilder } from "~/features/crm/test/builders";
 import type { ActionResponse } from "~/lib/action-types";
@@ -26,19 +26,17 @@ export const NoProjects = meta.story({});
 NoProjects.test("Opens dropdown with menu items", async ({ canvas, userEvent }) => {
   await userEvent.click(canvas.getByRole("button", { name: /więcej opcji/i }));
 
-  const body = within(document.body);
   await waitFor(async () => {
-    await expect(body.getByText("Zobacz szczegóły")).toBeVisible();
-    await expect(body.getByText("Usuń")).toBeVisible();
+    await expect(screen.getByText("Zobacz szczegóły")).toBeVisible();
+    await expect(screen.getByText("Usuń")).toBeVisible();
   });
 });
 
 NoProjects.test("'Zobacz szczegóły' links to client page", async ({ canvas, userEvent, args }) => {
   await userEvent.click(canvas.getByRole("button", { name: /więcej opcji/i }));
 
-  const body = within(document.body);
   await waitFor(async () => {
-    const link = body.getByRole("menuitem", { name: /zobacz szczegóły/i });
+    const link = screen.getByRole("menuitem", { name: /zobacz szczegóły/i });
     await expect(link).toHaveAttribute("href", `/app/clients/${args.client.id}`);
   });
 });
@@ -46,11 +44,10 @@ NoProjects.test("'Zobacz szczegóły' links to client page", async ({ canvas, us
 NoProjects.test("'Usuń' opens confirmation dialog for client without projects", async ({ canvas, userEvent, args }) => {
   await userEvent.click(canvas.getByRole("button", { name: /więcej opcji/i }));
 
-  const body = within(document.body);
   await waitFor(async () => {
-    await expect(body.getByText("Usuń")).toBeVisible();
+    await expect(screen.getByText("Usuń")).toBeVisible();
   });
-  await userEvent.click(body.getByText("Usuń"));
+  await userEvent.click(screen.getByText("Usuń"));
 
   await waitFor(async () => {
     await expect(screen.getByText("Usuń klienta")).toBeVisible();
@@ -61,11 +58,10 @@ NoProjects.test("'Usuń' opens confirmation dialog for client without projects",
 NoProjects.test("Cancel closes confirmation dialog without calling action", async ({ canvas, userEvent, args }) => {
   await userEvent.click(canvas.getByRole("button", { name: /więcej opcji/i }));
 
-  const body = within(document.body);
   await waitFor(async () => {
-    await expect(body.getByText("Usuń")).toBeVisible();
+    await expect(screen.getByText("Usuń")).toBeVisible();
   });
-  await userEvent.click(body.getByText("Usuń"));
+  await userEvent.click(screen.getByText("Usuń"));
 
   await waitFor(async () => {
     await expect(screen.getByRole("button", { name: "Anuluj" })).toBeVisible();
@@ -84,11 +80,10 @@ export const WithProjects = meta.story({
 WithProjects.test("'Usuń' opens warning dialog for client with projects", async ({ canvas, userEvent }) => {
   await userEvent.click(canvas.getByRole("button", { name: /więcej opcji/i }));
 
-  const body = within(document.body);
   await waitFor(async () => {
-    await expect(body.getByText("Usuń")).toBeVisible();
+    await expect(screen.getByText("Usuń")).toBeVisible();
   });
-  await userEvent.click(body.getByText("Usuń"));
+  await userEvent.click(screen.getByText("Usuń"));
 
   await waitFor(async () => {
     await expect(screen.getByText("Nie można usunąć klienta")).toBeVisible();
@@ -99,11 +94,10 @@ WithProjects.test("'Usuń' opens warning dialog for client with projects", async
 WithProjects.test("'Rozumiem' closes warning dialog", async ({ canvas, userEvent }) => {
   await userEvent.click(canvas.getByRole("button", { name: /więcej opcji/i }));
 
-  const body = within(document.body);
   await waitFor(async () => {
-    await expect(body.getByText("Usuń")).toBeVisible();
+    await expect(screen.getByText("Usuń")).toBeVisible();
   });
-  await userEvent.click(body.getByText("Usuń"));
+  await userEvent.click(screen.getByText("Usuń"));
 
   await waitFor(async () => {
     await expect(screen.getByRole("button", { name: "Rozumiem" })).toBeVisible();
@@ -124,11 +118,10 @@ export const DeleteSuccess = meta.story({
 DeleteSuccess.test("Calls onDeleteAction and shows success toast", async ({ canvas, userEvent, args }) => {
   await userEvent.click(canvas.getByRole("button", { name: /więcej opcji/i }));
 
-  const body = within(document.body);
   await waitFor(async () => {
-    await expect(body.getByText("Usuń")).toBeVisible();
+    await expect(screen.getByText("Usuń")).toBeVisible();
   });
-  await userEvent.click(body.getByText("Usuń"));
+  await userEvent.click(screen.getByText("Usuń"));
 
   await waitFor(async () => {
     await expect(screen.getByText("Usuń klienta")).toBeVisible();
@@ -155,11 +148,10 @@ export const DeleteError = meta.story({
 DeleteError.test("Shows error toast when delete fails", async ({ canvas, userEvent, args }) => {
   await userEvent.click(canvas.getByRole("button", { name: /więcej opcji/i }));
 
-  const body = within(document.body);
   await waitFor(async () => {
-    await expect(body.getByText("Usuń")).toBeVisible();
+    await expect(screen.getByText("Usuń")).toBeVisible();
   });
-  await userEvent.click(body.getByText("Usuń"));
+  await userEvent.click(screen.getByText("Usuń"));
 
   await waitFor(async () => {
     await expect(screen.getByText("Usuń klienta")).toBeVisible();

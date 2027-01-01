@@ -58,7 +58,7 @@ export function ClientSidebar() {
                     isActive={
                       item.href === "/client"
                         ? pathname === "/client"
-                        : pathname === item.href || pathname.startsWith(item.href + "/")
+                        : pathname === item.href || pathname.startsWith(`${item.href}/`)
                     }
                     tooltip={item.label}
                   >

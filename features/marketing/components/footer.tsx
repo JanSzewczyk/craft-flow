@@ -12,7 +12,7 @@ const ICONS = {
   twitter: XLogoIcon
 } as const;
 
-function FooterColumn({ title, links }: { title: string; links: readonly { href: string; label: string }[] }) {
+function FooterColumn({ title, links }: { title: string; links: ReadonlyArray<{ href: string; label: string }> }) {
   return (
     <div className="flex flex-col gap-3">
       <h3 className="text-body-sm text-foreground font-semibold">{title}</h3>

@@ -1,16 +1,17 @@
 "use client";
 
 import { Button } from "@szum-tech/design-system";
-import { useEffect } from "react";
+import * as React from "react";
 
-export default function GlobalError({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
-  useEffect(() => {
+export default function GlobalError({ error, reset }: { error: Error & { digest?: string }; reset(): void }) {
+  React.useEffect(() => {
     // LogTape is configured only on the server
+    // biome-ignore lint/suspicious/noConsole: client error boundaries report to the browser console
     console.error("Global error occurred", error);
   }, [error]);
 
   return (
-    <html>
+    <html lang="pl">
       <body>
         <div className="flex min-h-screen flex-col items-center justify-center">
           <div className="text-center">

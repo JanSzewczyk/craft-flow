@@ -17,8 +17,8 @@ export type StatCard = {
 
 export type FeatureSectionProps = {
   heading: string;
-  featurePoints?: FeaturePoint[];
-  stats?: StatCard[];
+  featurePoints?: Array<FeaturePoint>;
+  stats?: Array<StatCard>;
   description?: string;
   illustration: React.ReactNode;
   /** Optional badge */
@@ -66,7 +66,7 @@ export function FeatureSection({
             {/* Description */}
             {description ? <p className="text-body-lg text-muted-foreground mb-6">{description}</p> : null}
             {/* Feature points with icons */}
-            {featurePoints && (
+            {featurePoints ? (
               <ul aria-label="Szczegóły funkcji" className="mb-6 flex flex-col gap-4">
                 {featurePoints.map((point) => (
                   <li className="flex items-start gap-3" key={point.title}>
@@ -78,7 +78,7 @@ export function FeatureSection({
                   </li>
                 ))}
               </ul>
-            )}
+            ) : null}
             {/* Stats grid */}
             {stats ? (
               <div className="mb-6 grid grid-cols-2 gap-6">
@@ -91,13 +91,13 @@ export function FeatureSection({
               </div>
             ) : null}
             {/* CTA Button */}
-            {ctaLabel && (
+            {ctaLabel ? (
               <div className="flex items-center gap-4 pt-4">
                 <Button asChild size="lg" startIcon={ctaIcon}>
                   <Link href={ctaHref}>{ctaLabel}</Link>
                 </Button>
               </div>
-            )}
+            ) : null}
           </div>
 
           {/* Illustration side - order depends on layout */}

@@ -12,10 +12,10 @@ import type { ActionResponse, RedirectAction } from "~/lib/action-types";
 
 type BrandingViewProps = {
   defaultValues?: DefaultValues<BrandingFormData> | null;
-  onContinueAction: (formData: BrandingFormData) => RedirectAction;
-  uploadLogoAction: (formData: FormData) => ActionResponse<{ url: string }>;
-  deleteLogoAction?: (logoUrl: string) => ActionResponse<void>;
-  onBackAction: () => void;
+  onContinueAction(formData: BrandingFormData): RedirectAction;
+  uploadLogoAction(formData: FormData): ActionResponse<{ url: string }>;
+  deleteLogoAction?(logoUrl: string): ActionResponse<void>;
+  onBackAction(): void;
 };
 
 export function BrandingView({

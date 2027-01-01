@@ -2,7 +2,6 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button, Field, FieldError, FieldGroup, FieldLabel, Input, toast } from "@szum-tech/design-system";
-import * as React from "react";
 import { useForm } from "react-hook-form";
 import {
   type ForgotPasswordVerifyFormData,
@@ -10,7 +9,7 @@ import {
 } from "~/features/auth/schemas/forgot-password-schema";
 
 type ForgotPasswordVerifyFormProps = {
-  onSubmit: (data: ForgotPasswordVerifyFormData) => Promise<{ error?: string }>;
+  onSubmit(data: ForgotPasswordVerifyFormData): Promise<{ error?: string }>;
 };
 
 export function ForgotPasswordVerifyForm({ onSubmit }: ForgotPasswordVerifyFormProps) {

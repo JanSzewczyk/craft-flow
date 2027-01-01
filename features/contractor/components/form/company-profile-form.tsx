@@ -3,7 +3,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button, toast } from "@szum-tech/design-system";
 import { useRouter } from "next/navigation";
-import * as React from "react";
 import { type DefaultValues, useForm } from "react-hook-form";
 import {
   type CompanyDetailsFormData,

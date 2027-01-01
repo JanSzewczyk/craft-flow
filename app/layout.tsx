@@ -2,7 +2,6 @@ import { ClerkProvider } from "@clerk/nextjs";
 import { Toaster } from "@szum-tech/design-system";
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
-import * as React from "react";
 import { CookieBanner } from "~/components/cookie-banner";
 import { ThemeProvider } from "~/components/providers/theme-provider";
 import { ToastHandler } from "~/lib/toast/components/toast-handler";

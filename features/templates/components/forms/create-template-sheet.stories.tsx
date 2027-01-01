@@ -1,3 +1,4 @@
+// biome-ignore lint/style/noRestrictedImports: scoping queries to one element needs `within`, and the test context has no equivalent
 import { expect, fn, screen, waitFor, within } from "storybook/test";
 import preview from "~/.storybook/preview";
 import type { Template } from "~/features/templates/server/db";
@@ -81,12 +82,11 @@ SubmitSuccess.test("Calls onCreateAction and shows success toast on valid submit
   // Edit the default empty step to give it a title (step title is required by validation)
   await userEvent.click(canvas.getByRole("button", { name: "Edytuj etap" }));
 
-  const body = within(document.body);
   await waitFor(async () => {
-    await expect(body.getByLabelText("Nazwa etapu")).toBeVisible();
+    await expect(screen.getByLabelText("Nazwa etapu")).toBeVisible();
   });
-  await userEvent.type(body.getByLabelText("Nazwa etapu"), "Przykładowy etap");
-  await userEvent.click(body.getByRole("button", { name: /zapisz/i }));
+  await userEvent.type(screen.getByLabelText("Nazwa etapu"), "Przykładowy etap");
+  await userEvent.click(screen.getByRole("button", { name: /zapisz/i }));
 
   // Submit the sheet form
   await userEvent.click(canvas.getByRole("button", { name: "Stwórz szablon" }));
@@ -120,12 +120,11 @@ SubmitError.test("Shows error toast when onCreateAction returns failure", async 
   // Edit the default empty step to give it a title (step title is required by validation)
   await userEvent.click(canvas.getByRole("button", { name: "Edytuj etap" }));
 
-  const body = within(document.body);
   await waitFor(async () => {
-    await expect(body.getByLabelText("Nazwa etapu")).toBeVisible();
+    await expect(screen.getByLabelText("Nazwa etapu")).toBeVisible();
   });
-  await userEvent.type(body.getByLabelText("Nazwa etapu"), "Przykładowy etap");
-  await userEvent.click(body.getByRole("button", { name: /zapisz/i }));
+  await userEvent.type(screen.getByLabelText("Nazwa etapu"), "Przykładowy etap");
+  await userEvent.click(screen.getByRole("button", { name: /zapisz/i }));
 
   // Submit the sheet form
   await userEvent.click(canvas.getByRole("button", { name: "Stwórz szablon" }));

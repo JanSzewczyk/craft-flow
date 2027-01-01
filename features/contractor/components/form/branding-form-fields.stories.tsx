@@ -1,7 +1,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button } from "@szum-tech/design-system";
-import * as React from "react";
 import { useForm } from "react-hook-form";
+// biome-ignore lint/style/noRestrictedImports: scoping queries to one element needs `within`, and the test context has no equivalent
 import { expect, fn, within } from "storybook/test";
 import preview from "~/.storybook/preview";
 import { type BrandingFormData, brandingSchema } from "~/features/contractor/schemas/branding-schema";
@@ -29,18 +29,18 @@ type FormWrapperProps = {
   defaultValues?: Partial<BrandingFormData>;
   logoState?: LogoState;
   files?: Array<File>;
-  onFilesChange?: (files: Array<File>) => void;
-  onUpload?: (
+  onFilesChange?(files: Array<File>): void;
+  onUpload?(
     files: Array<File>,
     options: {
-      onProgress: (file: File, progress: number) => void;
-      onSuccess: (file: File) => void;
-      onError: (file: File, error: Error) => void;
+      onProgress(file: File, progress: number): void;
+      onSuccess(file: File): void;
+      onError(file: File, error: Error): void;
     }
-  ) => Promise<void>;
-  onRemoveLogo?: () => void;
-  onFileReject?: (file: File, message: string) => void;
-  onSubmit?: (data: BrandingFormData) => void;
+  ): Promise<void>;
+  onRemoveLogo?(): void;
+  onFileReject?(file: File, message: string): void;
+  onSubmit?(data: BrandingFormData): void;
 };
 
 function FormWrapper({

@@ -1,8 +1,8 @@
 import { cn } from "@szum-tech/design-system/utils";
-import type { ReactNode } from "react";
+import type * as React from "react";
 
 type PhoneMockupProps = {
-  children: ReactNode;
+  children: React.ReactNode;
   className?: string;
 };
 

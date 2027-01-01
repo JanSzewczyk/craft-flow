@@ -1,4 +1,4 @@
-import { cache } from "react";
+import * as React from "react";
 
 import { type PhotoResolution, PLANS, type Plan, PlanId } from "~/features/billing/constants";
 import { detectClerkPlan } from "~/features/billing/server/api/detect-clerk-plan";
@@ -18,7 +18,7 @@ export function isValidPlanId(value: string): value is PlanId {
 
 // Utility
 
-export function getPlanIds(): PlanId[] {
+export function getPlanIds(): Array<PlanId> {
   return Object.values(PlanId);
 }
 
@@ -65,7 +65,7 @@ export async function getPlanFeatures(): Promise<PlanCapabilities> {
   };
 }
 
-export const getUserPlan = cache(async function (): Promise<SupabaseServiceResult<Plan>> {
+export const getUserPlan = React.cache(async function (): Promise<SupabaseServiceResult<Plan>> {
   const planId = (await detectClerkPlan()) ?? PlanId.BASIC;
   const plan = plansMap.get(planId);
   if (!plan) {

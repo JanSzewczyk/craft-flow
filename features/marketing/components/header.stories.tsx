@@ -1,3 +1,4 @@
+// biome-ignore lint/style/noRestrictedImports: scoping queries to one element needs `within`, and the test context has no equivalent
 import { expect, screen, waitFor, within } from "storybook/test";
 import preview from "~/.storybook/preview";
 import { MarketingHeader } from "./header";

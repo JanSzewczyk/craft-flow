@@ -1,6 +1,5 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button } from "@szum-tech/design-system";
-import * as React from "react";
 import { useForm } from "react-hook-form";
 import { expect, waitFor } from "storybook/test";
 import preview from "~/.storybook/preview";

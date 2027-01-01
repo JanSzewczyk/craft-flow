@@ -32,7 +32,7 @@ async function loadData() {
 
     let onboardingData = onboarding;
 
-    if (onboardingError && onboardingError.isNotFound) {
+    if (onboardingError?.isNotFound) {
       const [error, createdOnboarding] = await createOnboardingState({
         contractorId: userId,
         currentStep: OnboardingStep.COMPANY_DETAILS

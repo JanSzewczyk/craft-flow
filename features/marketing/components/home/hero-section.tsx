@@ -2,7 +2,6 @@ import { Avatar, AvatarFallback, Badge, Button, Card, Separator } from "@szum-te
 
 import { ArrowRight, Menu, Smartphone, Zap } from "lucide-react";
 import Link from "next/link";
-import React from "react";
 
 export function HeroSection() {
   return (

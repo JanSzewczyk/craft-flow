@@ -18,16 +18,16 @@ import {
 } from "@szum-tech/design-system";
 
 import { BarChart3Icon, MailIcon, ShieldIcon } from "lucide-react";
-import { useState } from "react";
+import * as React from "react";
 import { BrandLogo } from "~/components/ui/brand-logo";
 
 export type CookiePreferences = { analytics: boolean; marketing: boolean };
 
 type CookieSettingsModalProps = {
   open: boolean;
-  onOpenChange: (open: boolean) => void;
-  onSave: (preferences: CookiePreferences) => void;
-  onRejectOptional: () => void;
+  onOpenChange(open: boolean): void;
+  onSave(preferences: CookiePreferences): void;
+  onRejectOptional(): void;
   defaultPreferences?: CookiePreferences;
 };
 
@@ -62,17 +62,17 @@ export function CookieSettingsModal({
   onRejectOptional,
   defaultPreferences = { analytics: true, marketing: false }
 }: CookieSettingsModalProps) {
-  const [preferences, setPreferences] = useState<CookiePreferences>(defaultPreferences);
+  const [preferences, setPreferences] = React.useState<CookiePreferences>(defaultPreferences);
 
-  const getChecked = (id: (typeof COOKIE_CATEGORIES)[number]["id"]) => {
+  function getChecked(id: (typeof COOKIE_CATEGORIES)[number]["id"]) {
     if (id === "essential") return true;
     return preferences[id];
-  };
+  }
 
-  const handleToggle = (id: (typeof COOKIE_CATEGORIES)[number]["id"], value: boolean) => {
+  function handleToggle(id: (typeof COOKIE_CATEGORIES)[number]["id"], value: boolean) {
     if (id === "essential") return;
     setPreferences((prev) => ({ ...prev, [id]: value }));
-  };
+  }
 
   return (
     <Dialog onOpenChange={onOpenChange} open={open}>

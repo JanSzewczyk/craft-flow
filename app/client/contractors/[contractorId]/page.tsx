@@ -11,7 +11,6 @@ import {
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import * as React from "react";
 import { ContractorDetailsContent } from "~/features/crm/components";
 import { getClientContractor } from "~/features/projects/server/services/projects.service";
 import { withRequestContext } from "~/lib/request-context";

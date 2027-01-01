@@ -32,7 +32,7 @@ export async function uploadFile(
   return [null, data];
 }
 
-export async function deleteFile(bucket: string, paths: string[]): Promise<SupabaseServiceResult<void>> {
+export async function deleteFile(bucket: string, paths: Array<string>): Promise<SupabaseServiceResult<void>> {
   const { error } = await supabaseAdmin.storage.from(bucket).remove(paths);
   if (error) {
     return [

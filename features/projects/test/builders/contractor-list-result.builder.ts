@@ -1,7 +1,7 @@
 import { build } from "mimicry-js";
 
 import type { ContractorListResult } from "~/features/projects/types/contractor";
-import { paginationMetaBuilder } from "../../../../tests/builders/pagination.builder";
+import { paginationMetaBuilder } from "~/tests/builders/pagination.builder";
 
 import { clientContractorListItemBuilder } from "./client-contractor-list-item.builder";
 

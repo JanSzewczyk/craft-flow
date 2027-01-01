@@ -3,13 +3,13 @@ export {};
 declare global {
   interface CustomJwtSessionClaims {
     metadata?: {
-      roles?: string[];
+      roles?: Array<string>;
       onboardingComplete?: boolean;
     };
   }
 
   interface UserPublicMetadata {
     onboardingComplete?: boolean;
-    roles?: string[];
+    roles?: Array<string>;
   }
 }

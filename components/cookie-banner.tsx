@@ -3,23 +3,23 @@
 import { Button, Card, CardAction, CardContent, CardFooter, CardHeader, CardTitle } from "@szum-tech/design-system";
 
 import { CookieIcon, XIcon } from "lucide-react";
-import { useState } from "react";
+import * as React from "react";
 import { type CookiePreferences, CookieSettingsModal } from "~/components/cookie-settings-modal";
 
 export function CookieBanner() {
-  const [isVisible, setIsVisible] = useState(true);
-  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isVisible, setIsVisible] = React.useState(true);
+  const [isModalOpen, setIsModalOpen] = React.useState(false);
 
-  const setCookieConsent = (value: boolean) => {
+  function setCookieConsent(value: boolean) {
     document.cookie = `cookieConsent=${value}; path=/; max-age=${60 * 60 * 24 * 365}; SameSite=Lax`;
     setIsVisible(false);
-  };
+  }
 
-  const saveCookiePreferences = (preferences: CookiePreferences) => {
+  function saveCookiePreferences(preferences: CookiePreferences) {
     document.cookie = `cookieConsent=true; path=/; max-age=${60 * 60 * 24 * 365}; SameSite=Lax`;
     document.cookie = `cookiePreferences=${JSON.stringify(preferences)}; path=/; max-age=${60 * 60 * 24 * 365}; SameSite=Lax`;
     setIsVisible(false);
-  };
+  }
 
   if (!isVisible) return null;
 
@@ -38,6 +38,7 @@ export function CookieBanner() {
               aria-label="Zamknij"
               className="text-muted-foreground hover:text-foreground transition-colors"
               onClick={() => setCookieConsent(false)}
+              type="button"
             >
               <XIcon className="size-5" />
             </button>

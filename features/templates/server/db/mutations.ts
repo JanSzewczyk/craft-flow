@@ -1,12 +1,12 @@
 import { eq } from "drizzle-orm";
 
-import { createLogger } from "~/lib/logger";
+import { getLogger } from "@logtape/logtape";
 import { db, type DbClient } from "~/lib/supabase/db";
 import { categorizeSupabaseError, SupabaseServiceError, type SupabaseServiceResult } from "~/lib/supabase/errors";
 
 import { templates, type Template } from "./schema";
 
-const logger = createLogger({ module: "templates-db" });
+const log = getLogger(["app", "templates", "db"]);
 const RESOURCE_NAME = "Template";
 
 export async function createTemplate({
@@ -31,15 +31,15 @@ export async function createTemplate({
 
     if (!template) {
       const error = SupabaseServiceError.unknown("Failed to insert template — no row returned");
-      logger.error({ contractorId, errorCode: error.code }, "Insert returned no rows");
+      log.error("Insert returned no rows", { contractorId, errorCode: error.code });
       return [error, null];
     }
 
-    logger.info({ contractorId, templateId: template.id }, "Created template");
+    log.info("Created template", { contractorId, templateId: template.id });
     return [null, template];
   } catch (error) {
     const serviceError = categorizeSupabaseError(error, RESOURCE_NAME);
-    logger.error({ contractorId, errorCode: serviceError.code }, "Failed to create template");
+    log.error("Failed to create template", { contractorId, errorCode: serviceError.code });
     return [serviceError, null];
   }
 }
@@ -67,15 +67,15 @@ export async function updateTemplate({
 
     if (!row) {
       const error = SupabaseServiceError.notFound(RESOURCE_NAME);
-      logger.error({ id, errorCode: error.code }, "Update returned no rows");
+      log.error("Update returned no rows", { id, errorCode: error.code });
       return [error, null];
     }
 
-    logger.info({ id }, "Updated template");
+    log.info("Updated template", { id });
     return [null, row];
   } catch (error) {
     const serviceError = categorizeSupabaseError(error, RESOURCE_NAME);
-    logger.error({ id, errorCode: serviceError.code }, "Failed to update template");
+    log.error("Failed to update template", { id, errorCode: serviceError.code });
     return [serviceError, null];
   }
 }
@@ -92,15 +92,15 @@ export async function deleteTemplate({
 
     if (!row) {
       const error = SupabaseServiceError.notFound(RESOURCE_NAME);
-      logger.error({ id, errorCode: error.code }, "Delete returned no rows");
+      log.error("Delete returned no rows", { id, errorCode: error.code });
       return [error, null];
     }
 
-    logger.info({ id }, "Deleted template");
+    log.info("Deleted template", { id });
     return [null, row];
   } catch (error) {
     const serviceError = categorizeSupabaseError(error, RESOURCE_NAME);
-    logger.error({ id, errorCode: serviceError.code }, "Failed to delete template");
+    log.error("Failed to delete template", { id, errorCode: serviceError.code });
     return [serviceError, null];
   }
 }

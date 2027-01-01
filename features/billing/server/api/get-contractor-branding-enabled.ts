@@ -1,10 +1,10 @@
 import "server-only";
 
 import { clerkClient } from "@clerk/nextjs/server";
+import { getLogger } from "@logtape/logtape";
 import { PLANS } from "~/features/billing/constants/plans";
-import { createLogger } from "~/lib/logger";
 
-const logger = createLogger({ module: "billing-branding" });
+const log = getLogger(["app", "billing", "api"]);
 
 export async function getContractorBrandingEnabled(contractorId: string): Promise<boolean> {
   try {
@@ -17,7 +17,7 @@ export async function getContractorBrandingEnabled(contractorId: string): Promis
     const plan = PLANS.find((p) => p.clerkSlug === activeItem.planId);
     return plan?.limits.branding ?? false;
   } catch (err) {
-    logger.warn({ contractorId, err }, "Failed to fetch branding plan from Clerk — defaulting to no branding");
+    log.warn("Failed to fetch branding plan from Clerk — defaulting to no branding", { contractorId, error: err });
     return false;
   }
 }

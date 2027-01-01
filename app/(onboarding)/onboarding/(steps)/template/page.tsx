@@ -1,4 +1,5 @@
 import { auth } from "@clerk/nextjs/server";
+import { getLogger } from "@logtape/logtape";
 import { StepperContent } from "@szum-tech/design-system";
 import { redirect } from "next/navigation";
 import { TemplateForm } from "~/features/onboarding/components/forms/template-form";
@@ -7,36 +8,35 @@ import { submitTemplateAction } from "~/features/onboarding/server/actions/submi
 import { getCachedOnboardingState } from "~/features/onboarding/server/db";
 import { getOnboardingPlanConfig } from "~/features/onboarding/server/services/step-service";
 import { type TemplateFormData } from "~/features/templates/schemas/template-schema";
-import { createLogger } from "~/lib/logger";
+import { withRequestContext } from "~/lib/request-context";
 
-const logger = createLogger({ module: "onboarding-template-page" });
+const log = getLogger(["app", "onboarding-template", "page"]);
 
 async function loadData() {
-  const { isAuthenticated, userId } = await auth();
-  if (!isAuthenticated) {
-    logger.error("User not authenticated");
-    redirect("/sign-in");
-  }
-  logger.info({ userId }, "Loading onboarding template page data");
+  return withRequestContext(async () => {
+    const { isAuthenticated, userId } = await auth();
+    if (!isAuthenticated) {
+      log.error("User not authenticated");
+      redirect("/sign-in");
+    }
+    log.info("Loading onboarding template page data", { userId });
 
-  const config = await getOnboardingPlanConfig(OnboardingStep.TEMPLATE);
-  if (!config) throw new Error("onboarding branding page data is missing");
+    const config = await getOnboardingPlanConfig(OnboardingStep.TEMPLATE);
+    if (!config) throw new Error("onboarding branding page data is missing");
 
-  const [onboardingError, onboardingState] = await getCachedOnboardingState({ contractorId: userId });
-  if (onboardingError) {
-    logger.error(
-      {
+    const [onboardingError, onboardingState] = await getCachedOnboardingState({ contractorId: userId });
+    if (onboardingError) {
+      log.error("Failed to load onboarding data", {
         userId,
         errorCode: onboardingError.code,
         isRetryable: onboardingError.isRetryable
-      },
-      "Failed to load onboarding data"
-    );
-    throw onboardingError;
-  }
+      });
+      throw onboardingError;
+    }
 
-  logger.info({ userId }, "Successfully loaded template page data");
-  return { onboardingState, config };
+    log.info("Successfully loaded template page data", { userId });
+    return { onboardingState, config };
+  });
 }
 
 export default async function TemplatePage() {

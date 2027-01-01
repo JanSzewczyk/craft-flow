@@ -1,11 +1,11 @@
 import "server-only";
 
 import { clerkClient } from "@clerk/nextjs/server";
+import { getLogger } from "@logtape/logtape";
 import { type Role } from "~/features/auth/constants/roles";
 import { categorizeClerkError, ClerkServiceError, type ClerkServiceResult } from "~/lib/clerk/errors";
-import { createLogger } from "~/lib/logger";
 
-const logger = createLogger({ module: "auth" });
+const log = getLogger(["app", "auth", "api"]);
 
 /**
  * Require that the user holds at least one of the specified roles.
@@ -22,14 +22,14 @@ export async function requireRole(userId: string, roles: Role[]): Promise<ClerkS
     const userRoles = user.publicMetadata.roles ?? [];
 
     if (!roles.some((r) => userRoles.includes(r))) {
-      logger.warn({ userId, requiredRoles: roles }, "User missing required role");
+      log.warn("User missing required role", { userId, requiredRoles: roles });
       return [ClerkServiceError.permissionDenied(`Required roles: ${roles.join(", ")}`), null];
     }
 
     return [null, undefined];
   } catch (error) {
     const serviceError = categorizeClerkError(error, "User");
-    logger.error({ userId, errorCode: serviceError.code }, "Failed to verify role");
+    log.error("Failed to verify role", { userId, errorCode: serviceError.code });
     return [serviceError, null];
   }
 }

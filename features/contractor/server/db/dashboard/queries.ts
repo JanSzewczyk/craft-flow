@@ -2,13 +2,13 @@ import { cache } from "react";
 
 import { and, count, desc, eq, gte } from "drizzle-orm";
 
+import { getLogger } from "@logtape/logtape";
 import { clients } from "~/features/crm/server/db/schema";
 import { projects } from "~/features/projects/server/db/schema";
-import { createLogger } from "~/lib/logger";
 import { db, type DbClient } from "~/lib/supabase/db";
 import { categorizeSupabaseError, type SupabaseServiceResult } from "~/lib/supabase/errors";
 
-const logger = createLogger({ module: "contractor-dashboard-db" });
+const log = getLogger(["app", "contractor-dashboard", "db"]);
 const RESOURCE_NAME = "DashboardData";
 
 export type RecentActivityItem = {
@@ -38,7 +38,7 @@ export async function getActiveProjectsCount({
     return [null, value];
   } catch (error) {
     const serviceError = categorizeSupabaseError(error, RESOURCE_NAME);
-    logger.error({ contractorId, errorCode: serviceError.code }, "Failed to get active projects count");
+    log.error("Failed to get active projects count", { contractorId, errorCode: serviceError.code });
     return [serviceError, null];
   }
 }
@@ -69,7 +69,7 @@ export async function getCompletedProjectsThisMonth({
     return [null, value];
   } catch (error) {
     const serviceError = categorizeSupabaseError(error, RESOURCE_NAME);
-    logger.error({ contractorId, errorCode: serviceError.code }, "Failed to get completed projects this month");
+    log.error("Failed to get completed projects this month", { contractorId, errorCode: serviceError.code });
     return [serviceError, null];
   }
 }
@@ -103,7 +103,7 @@ export async function getRecentActivity({
     return [null, rows];
   } catch (error) {
     const serviceError = categorizeSupabaseError(error, RESOURCE_NAME);
-    logger.error({ contractorId, errorCode: serviceError.code }, "Failed to get recent activity");
+    log.error("Failed to get recent activity", { contractorId, errorCode: serviceError.code });
     return [serviceError, null];
   }
 }

@@ -12,12 +12,6 @@ vi.mock("~/features/onboarding/server/services/step-service", () => ({
 vi.mock("~/features/onboarding/server/db", () => ({
   updateStepData: mocks.updateStepData
 }));
-vi.mock("~/lib/logger", () => {
-  const noop = { info: vi.fn(), warn: vi.fn(), error: vi.fn(), debug: vi.fn(), child: vi.fn() };
-  noop.child.mockReturnValue(noop);
-  return { default: noop, createLogger: vi.fn(() => noop) };
-});
-
 import { submitCompanyDetailsAction } from "~/features/onboarding/server/actions/submit-company-details";
 import { companyDetailsFormBuilder, onboardingStateBuilder } from "~/features/onboarding/test/builders";
 

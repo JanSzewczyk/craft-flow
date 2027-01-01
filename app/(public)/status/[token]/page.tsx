@@ -3,6 +3,7 @@ import * as React from "react";
 import { WrenchIcon } from "lucide-react";
 import { type Metadata } from "next";
 
+import { getLogger } from "@logtape/logtape";
 import { Badge, Button, Card, CardContent, Header } from "@szum-tech/design-system";
 import Image from "next/image";
 import Link from "next/link";
@@ -10,29 +11,33 @@ import { notFound } from "next/navigation";
 import { BrandLogo } from "~/features/marketing/components/brand-logo";
 import { ClientTracker, GuestTimeline } from "~/features/projects/components";
 import { updateClientViewAction } from "~/features/projects/server/actions/update-client-view.action";
-import { ProjectStatus } from "~/features/projects/types/project";
 import { getPublicProjectView } from "~/features/projects/server/services/projects.service";
-import { createLogger } from "~/lib/logger";
+import { ProjectStatus } from "~/features/projects/types/project";
+import { withRequestContext } from "~/lib/request-context";
 
-const logger = createLogger({ module: "guest-project-page" });
+const log = getLogger(["app", "guest-project", "page"]);
 
 async function loadData({ token }: { token: string }) {
-  const [error, publicProjectView] = await getPublicProjectView({ token });
+  return withRequestContext(async () => {
+    const [error, publicProjectView] = await getPublicProjectView({ token });
 
-  if (error) {
-    logger.warn({ token, errorCode: error.code }, "Failed to load public project");
-    notFound();
-  }
+    if (error) {
+      log.warn("Failed to load public project", { errorCode: error.code });
+      notFound();
+    }
 
-  logger.info({ token, projectId: publicProjectView.id }, "Successfully loaded public project");
-  return { publicProjectView };
+    log.info("Successfully loaded public project", { projectId: publicProjectView.id });
+    return { publicProjectView };
+  });
 }
 
 export async function generateMetadata({ params }: PageProps<"/status/[token]">): Promise<Metadata> {
-  const { token } = await params;
-  const [, project] = await getPublicProjectView({ token });
+  return withRequestContext(async () => {
+    const { token } = await params;
+    const [, project] = await getPublicProjectView({ token });
 
-  return { title: project ? `${project.name} | CraftFlow` : "Projekt | CraftFlow" };
+    return { title: project ? `${project.name} | CraftFlow` : "Projekt | CraftFlow" };
+  });
 }
 
 export default async function GuestProjectPage({ params }: PageProps<"/status/[token]">) {

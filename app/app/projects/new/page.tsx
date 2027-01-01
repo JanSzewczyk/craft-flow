@@ -2,6 +2,7 @@ import { InfoIcon } from "lucide-react";
 import { type Metadata } from "next";
 
 import { auth } from "@clerk/nextjs/server";
+import { getLogger } from "@logtape/logtape";
 import {
   Alert,
   AlertDescription,
@@ -20,41 +21,43 @@ import { CreateProjectForm } from "~/features/projects/components/forms/create-p
 import { createProjectAction } from "~/features/projects/server/actions/create-project.action";
 import { isProjectActivationAtLimit } from "~/features/projects/server/services/projects.service";
 import { getTemplatesByContractor } from "~/features/templates/server/db";
-import { createLogger } from "~/lib/logger";
+import { withRequestContext } from "~/lib/request-context";
+
+const log = getLogger(["app", "new-project", "page"]);
 
 export const metadata: Metadata = {
   title: "Nowy projekt"
 };
 
-const logger = createLogger({ module: "new-project-page" });
-
 async function loadData() {
-  const { isAuthenticated, userId } = await auth();
-  if (!isAuthenticated) {
-    logger.error("User not authenticated");
-    redirect("/sign-in");
-  }
+  return withRequestContext(async () => {
+    const { isAuthenticated, userId } = await auth();
+    if (!isAuthenticated) {
+      log.error("User not authenticated");
+      redirect("/sign-in");
+    }
 
-  const [[templatesError, templates], [clientsError, clients], atLimit] = await Promise.all([
-    getTemplatesByContractor({ contractorId: userId }),
-    getClientsByContractorId({ contractorId: userId }),
-    isProjectActivationAtLimit(userId)
-  ]);
+    const [[templatesError, templates], [clientsError, clients], atLimit] = await Promise.all([
+      getTemplatesByContractor({ contractorId: userId }),
+      getClientsByContractorId({ contractorId: userId }),
+      isProjectActivationAtLimit(userId)
+    ]);
 
-  if (templatesError) {
-    logger.error({ userId, errorCode: templatesError.code }, "Failed to load templates");
-    throw templatesError;
-  }
-  if (clientsError) {
-    logger.error({ userId, errorCode: clientsError.code }, "Failed to load clients");
-    throw clientsError;
-  }
+    if (templatesError) {
+      log.error("Failed to load templates", { userId, errorCode: templatesError.code });
+      throw templatesError;
+    }
+    if (clientsError) {
+      log.error("Failed to load clients", { userId, errorCode: clientsError.code });
+      throw clientsError;
+    }
 
-  return {
-    templates,
-    clients,
-    atLimit
-  };
+    return {
+      templates,
+      clients,
+      atLimit
+    };
+  });
 }
 
 export default async function NewProjectPage() {

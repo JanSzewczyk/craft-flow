@@ -1,14 +1,13 @@
 import { and, eq, isNull } from "drizzle-orm";
 
-import { createLogger } from "~/lib/logger";
+import { getLogger } from "@logtape/logtape";
+import { type Client } from "~/features/crm/types/client";
 import { db, type DbClient } from "~/lib/supabase/db";
 import { categorizeSupabaseError, SupabaseServiceError, type SupabaseServiceResult } from "~/lib/supabase/errors";
 
-import { type Client } from "~/features/crm/types/client";
-
 import { clients } from "./schema";
 
-const logger = createLogger({ module: "crm-db" });
+const log = getLogger(["app", "crm", "db"]);
 const RESOURCE_NAME = "Client";
 
 type ClientInput = Pick<Client, "name" | "email" | "phone" | "clerkUserId">;
@@ -31,15 +30,15 @@ export async function createClientByContractorId({
     const row = rows[0];
     if (!row) {
       const error = SupabaseServiceError.unknown(`Failed to create ${RESOURCE_NAME} — no row returned`);
-      logger.error({ contractorId, errorCode: error.code }, "Insert returned no rows");
+      log.error("Insert returned no rows", { contractorId, errorCode: error.code });
       return [error, null];
     }
 
-    logger.info({ contractorId, clientId: row.id }, "Created client");
+    log.info("Created client", { contractorId, clientId: row.id });
     return [null, row];
   } catch (error) {
     const serviceError = categorizeSupabaseError(error, RESOURCE_NAME);
-    logger.error({ contractorId, errorCode: serviceError.code }, "Failed to create client");
+    log.error("Failed to create client", { contractorId, errorCode: serviceError.code });
     return [serviceError, null];
   }
 }
@@ -62,15 +61,15 @@ export async function updateClient({
 
     if (!row) {
       const error = SupabaseServiceError.notFound(RESOURCE_NAME);
-      logger.error({ id, errorCode: error.code }, "Update returned no rows");
+      log.error("Update returned no rows", { id, errorCode: error.code });
       return [error, null];
     }
 
-    logger.info({ id }, "Updated client");
+    log.info("Updated client", { id });
     return [null, row];
   } catch (error) {
     const serviceError = categorizeSupabaseError(error, RESOURCE_NAME);
-    logger.error({ id, errorCode: serviceError.code }, "Failed to update client");
+    log.error("Failed to update client", { id, errorCode: serviceError.code });
     return [serviceError, null];
   }
 }
@@ -92,11 +91,11 @@ export async function linkClientsByEmail({
       .returning({ id: clients.id });
 
     const linkedCount = rows.length;
-    logger.info({ email, linkedCount }, "Linked clients by email");
+    log.info("Linked clients by email", { clerkUserId, linkedCount });
     return [null, { linkedCount }];
   } catch (error) {
     const serviceError = categorizeSupabaseError(error, RESOURCE_NAME);
-    logger.error({ email, errorCode: serviceError.code }, "Failed to link clients by email");
+    log.error("Failed to link clients by email", { clerkUserId, errorCode: serviceError.code });
     return [serviceError, null];
   }
 }
@@ -113,11 +112,11 @@ export async function deleteClient({
 
     if (!row) {
       const error = SupabaseServiceError.notFound(RESOURCE_NAME);
-      logger.error({ id, errorCode: error.code }, "Delete returned no rows");
+      log.error("Delete returned no rows", { id, errorCode: error.code });
       return [error, null];
     }
 
-    logger.info({ id }, "Deleted client");
+    log.info("Deleted client", { id });
     return [null, row];
   } catch (error) {
     if (error && typeof error === "object" && "code" in error && (error as { code: string }).code === "23503") {
@@ -127,11 +126,11 @@ export async function deleteClient({
         isFkConstraint: true,
         isRetryable: false
       });
-      logger.warn({ id, errorCode: fkError.code }, "Cannot delete client with associated projects");
+      log.warn("Cannot delete client with associated projects", { id, errorCode: fkError.code });
       return [fkError, null];
     }
     const serviceError = categorizeSupabaseError(error, RESOURCE_NAME);
-    logger.error({ id, errorCode: serviceError.code }, "Failed to delete client");
+    log.error("Failed to delete client", { id, errorCode: serviceError.code });
     return [serviceError, null];
   }
 }

@@ -45,8 +45,8 @@ export default defineConfig({
         // API route handlers
         "**/app/api/**/route.ts",
 
-        // Server-action support files (logger factory, error mapper)
-        "**/server/actions/**/{logger,map-service-error}.ts",
+        // Server-action error mappers
+        "**/server/actions/**/map-service-error.ts",
 
         // Drizzle ORM schema declarations
         "**/server/db/**/schema.ts",
@@ -92,6 +92,7 @@ export default defineConfig({
             "sb-original/default-loader",
             "sb-original/image-context",
             "@clerk/react",
+            "@logtape/logtape",
             "@react-email/render",
             "@supabase/supabase-js",
             "@t3-oss/env-nextjs",

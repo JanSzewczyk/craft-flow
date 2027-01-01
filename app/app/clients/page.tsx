@@ -2,6 +2,7 @@ import { PlusIcon } from "lucide-react";
 import { type Metadata } from "next";
 
 import { auth } from "@clerk/nextjs/server";
+import { getLogger } from "@logtape/logtape";
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -19,33 +20,38 @@ import { ClientsDataTable } from "~/features/crm/components/clients-data-table/c
 import { ClientsEmptyState } from "~/features/crm/components/clients-empty-state";
 import { deleteClientAction } from "~/features/crm/server/actions/delete-client.action";
 import { getClientList } from "~/features/crm/server/services/clients.service";
-import { createLogger } from "~/lib/logger";
+import { withRequestContext } from "~/lib/request-context";
 import { parseSearchParams } from "~/utils/search-params";
+
+const log = getLogger(["app", "clients", "page"]);
 
 export const metadata: Metadata = {
   title: "Baza Klientów"
 };
 
-const logger = createLogger({ module: "clients-page" });
-
 async function loadData(searchParams: PageProps<"/app/clients">["searchParams"]) {
-  const { isAuthenticated, userId } = await auth();
-  if (!isAuthenticated) {
-    logger.error("User not authenticated");
-    redirect("/sign-in");
-  }
+  return withRequestContext(async () => {
+    const { isAuthenticated, userId } = await auth();
+    if (!isAuthenticated) {
+      log.error("User not authenticated");
+      redirect("/sign-in");
+    }
 
-  const params = await searchParams;
-  const { search, page } = parseSearchParams(params);
+    const params = await searchParams;
+    const { search, page } = parseSearchParams(params);
 
-  const [listError, listResult] = await getClientList({ contractorId: userId, options: { search, page, perPage: 10 } });
-  if (listError) {
-    logger.error({ userId, errorCode: listError.code }, "Failed to load client list");
-    throw listError;
-  }
+    const [listError, listResult] = await getClientList({
+      contractorId: userId,
+      options: { search, page, perPage: 10 }
+    });
+    if (listError) {
+      log.error("Failed to load client list", { userId, errorCode: listError.code });
+      throw listError;
+    }
 
-  logger.info({ userId }, "Successfully loaded clients page data");
-  return { search, listResult };
+    log.info("Successfully loaded clients page data", { userId });
+    return { search, listResult };
+  });
 }
 
 export default async function ClientsPage({ searchParams }: PageProps<"/app/clients">) {

@@ -1,9 +1,9 @@
 import { type BillingPlan } from "@clerk/backend";
 import { clerkClient } from "@clerk/nextjs/server";
+import { getLogger } from "@logtape/logtape";
 import { categorizeClerkError, type ClerkServiceResult } from "~/lib/clerk/errors";
-import { createLogger } from "~/lib/logger";
 
-const logger = createLogger({ module: "clerk-billing" });
+const log = getLogger(["app", "billing", "api"]);
 
 /**
  * Fetches all available billing plans from Clerk
@@ -15,14 +15,15 @@ export async function getVisibleBillingPlans(): Promise<ClerkServiceResult<Array
     const result = await client.billing.getPlanList({ payerType: "user" });
     const data = result.data.filter((plan) => plan.publiclyVisible);
 
-    logger.debug({ totalCount: data.length }, "Fetched billing plans successfully");
+    log.debug("Fetched billing plans successfully", { totalCount: data.length });
     return [null, data];
   } catch (error) {
     const serviceError = categorizeClerkError(error, "Billing plans");
-    logger.error(
-      { errorCode: serviceError.code, isRetryable: serviceError.isRetryable, operation: "getBillingPlans" },
-      "Failed to fetch billing plans"
-    );
+    log.error("Failed to fetch billing plans", {
+      errorCode: serviceError.code,
+      isRetryable: serviceError.isRetryable,
+      operation: "getBillingPlans"
+    });
     return [serviceError, null];
   }
 }

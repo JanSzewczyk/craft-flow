@@ -3,21 +3,11 @@
 import { useEffect } from "react";
 
 import { Button } from "@szum-tech/design-system";
-import logger from "~/lib/logger";
 
 export default function GlobalError({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
   useEffect(() => {
-    // Log the error to the console and logging service
-    logger.error(
-      {
-        error: {
-          message: error.message,
-          stack: error.stack,
-          digest: error.digest
-        }
-      },
-      "Global error occurred"
-    );
+    // LogTape is configured only on the server
+    console.error("Global error occurred", error);
   }, [error]);
 
   return (

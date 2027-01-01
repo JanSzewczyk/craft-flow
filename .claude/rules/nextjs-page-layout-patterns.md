@@ -38,28 +38,30 @@ export async function generateMetadata({ params }: PageProps<"/route/[id]">): Pr
 Every page that fetches data must use a `loadData` helper. Never call data functions directly in the component body.
 
 ```ts
-const logger = createLogger({ module: "resource-detail-page" });
+const log = getLogger(["app", "resource-detail", "page"]);
 
 async function loadData({ id }: { id: string }) {
-  // 1. Auth guard (protected pages only)
-  const { isAuthenticated, userId } = await auth();
-  if (!isAuthenticated) {
-    logger.error("User not authenticated");
-    redirect("/sign-in");
-  }
+  return withRequestContext(async () => {
+    // 1. Auth guard (protected pages only)
+    const { isAuthenticated, userId } = await auth();
+    if (!isAuthenticated) {
+      log.error("User not authenticated");
+      redirect("/sign-in");
+    }
 
-  // 2. Fetch data
-  const [error, resource] = await getResource({ ownerId: userId, resourceId: id });
+    // 2. Fetch data
+    const [error, resource] = await getResource({ ownerId: userId, resourceId: id });
 
-  // 3. Error handling
-  if (error) {
-    logger.error({ userId, id, errorCode: error.code }, "Failed to load resource detail");
-    notFound(); // or: redirect("/...") or: throw error
-  }
+    // 3. Error handling
+    if (error) {
+      log.error("Failed to load resource detail", { userId, id, errorCode: error.code });
+      notFound(); // or: redirect("/...") or: throw error
+    }
 
-  // 4. Success log
-  logger.info({ userId, id }, "Successfully loaded resource detail");
-  return { resource };
+    // 4. Success log
+    log.info("Successfully loaded resource detail", { userId, id });
+    return { resource };
+  });
 }
 ```
 
@@ -100,16 +102,19 @@ Parse and validate before use. Never read raw search params inside components �
 
 ```ts
 async function loadData(searchParams: PageProps<"/app/resources">["searchParams"]) {
-  // ...auth...
-  const params = await searchParams;
-  const { search, page } = parseSearchParams(params); // project utility
-  // ...fetch with parsed params...
+  return withRequestContext(async () => {
+    // ...auth...
+    const params = await searchParams;
+    const { search, page } = parseSearchParams(params); // project utility
+    // ...fetch with parsed params...
+  });
 }
 ```
 
 ### 6. Logging conventions
 
-- Module-level logger: `const logger = createLogger({ module: "resource-page" })`
+- Module-level logger: `const log = getLogger(["app", "resource", "page"])`
+- `loadData` and a `generateMetadata` that reads data run inside `withRequestContext`, so their lines carry the `requestId`.
 - Always include `userId` and `errorCode` on error logs.
 - Always include `userId` and the loaded resource identifier on success logs.
 - Log only at the layer where the error originates — do not re-log higher up.
@@ -144,23 +149,25 @@ export default async function GroupLayout({ children, params }: LayoutProps<"/ap
 Every layout must have a `loadData` function. It fetches only the data needed for **chrome** (navigation, header badges, sidebar state). Page-specific data always stays in `page.tsx`. Same rules as page `loadData` — auth guard, error handling, logging.
 
 ```ts
-const logger = createLogger({ module: "workspace-layout" });
+const log = getLogger(["app", "workspace", "layout"]);
 
 async function loadData({ workspaceId }: { workspaceId: string }) {
-  const { isAuthenticated, userId } = await auth();
-  if (!isAuthenticated) {
-    logger.error("User not authenticated");
-    redirect("/sign-in");
-  }
+  return withRequestContext(async () => {
+    const { isAuthenticated, userId } = await auth();
+    if (!isAuthenticated) {
+      log.error("User not authenticated");
+      redirect("/sign-in");
+    }
 
-  const [error, workspace] = await getWorkspace({ ownerId: userId, workspaceId });
-  if (error) {
-    logger.error({ userId, workspaceId, errorCode: error.code }, "Failed to load layout chrome data");
-    notFound();
-  }
+    const [error, workspace] = await getWorkspace({ ownerId: userId, workspaceId });
+    if (error) {
+      log.error("Failed to load layout chrome data", { userId, workspaceId, errorCode: error.code });
+      notFound();
+    }
 
-  logger.info({ userId, workspaceId }, "Successfully loaded layout chrome data");
-  return { workspace };
+    log.info("Successfully loaded layout chrome data", { userId, workspaceId });
+    return { workspace };
+  });
 }
 ```
 
@@ -169,16 +176,18 @@ async function loadData({ workspaceId }: { workspaceId: string }) {
 When the layout only verifies auth without loading a resource, `loadData` handles the guard and returns nothing.
 
 ```ts
-const logger = createLogger({ module: "app-layout" });
+const log = getLogger(["app", "app-shell", "layout"]);
 
 async function loadData() {
-  const { isAuthenticated, userId } = await auth();
-  if (!isAuthenticated) {
-    logger.error("User not authenticated");
-    redirect("/sign-in");
-  }
+  return withRequestContext(async () => {
+    const { isAuthenticated, userId } = await auth();
+    if (!isAuthenticated) {
+      log.error("User not authenticated");
+      redirect("/sign-in");
+    }
 
-  logger.info({ userId }, "Layout auth guard passed");
+    log.info("Layout auth guard passed", { userId });
+  });
 }
 ```
 
@@ -187,19 +196,21 @@ async function loadData() {
 When some chrome data is non-critical (failure degrades gracefully), fetch it silently inside `loadData` — no separate error handling for that specific call.
 
 ```ts
-const logger = createLogger({ module: "app-layout" });
+const log = getLogger(["app", "app-shell", "layout"]);
 
 async function loadData() {
-  const { isAuthenticated, userId } = await auth();
-  if (!isAuthenticated) {
-    logger.error("User not authenticated");
-    redirect("/sign-in");
-  }
+  return withRequestContext(async () => {
+    const { isAuthenticated, userId } = await auth();
+    if (!isAuthenticated) {
+      log.error("User not authenticated");
+      redirect("/sign-in");
+    }
 
-  const [, plan] = await getUserPlan({ userId }); // silent — nav badge degrades gracefully
+    const [, plan] = await getUserPlan({ userId }); // silent — nav badge degrades gracefully
 
-  logger.info({ userId }, "Successfully loaded layout chrome data");
-  return { plan };
+    log.info("Successfully loaded layout chrome data", { userId });
+    return { plan };
+  });
 }
 ```
 
@@ -249,7 +260,8 @@ export default async function Page({ params }: PageProps<"/public/[token]">) {
 
 **Page (`page.tsx`):**
 - [ ] `loadData()` function declared — no data fetching in the component body
-- [ ] `createLogger({ module: "..." })` at module level
+- [ ] `getLogger(["app", module, "page"])` at module level
+- [ ] `loadData` wrapped in `withRequestContext`
 - [ ] Auth guard at the top of `loadData` (protected routes)
 - [ ] Errors handled with the correct response: `notFound()` / `redirect()` / `throw`
 - [ ] Success and error logs with correct context fields

@@ -1,22 +1,21 @@
 import { and, count, desc, eq, ilike, or, sql } from "drizzle-orm";
 
-import { createLogger } from "~/lib/logger";
-import { db, type DbClient } from "~/lib/supabase/db";
-import { categorizeSupabaseError, SupabaseServiceError, type SupabaseServiceResult } from "~/lib/supabase/errors";
-import { projects } from "~/lib/supabase/schema";
-
+import { getLogger } from "@logtape/logtape";
 import {
   type Client,
   type ClientListItem,
   type ClientListOptions,
   type ClientListResult
 } from "~/features/crm/types/client";
+import { db, type DbClient } from "~/lib/supabase/db";
+import { categorizeSupabaseError, SupabaseServiceError, type SupabaseServiceResult } from "~/lib/supabase/errors";
+import { projects } from "~/lib/supabase/schema";
 
 import { clients } from "./schema";
 
-export type { ClientListItem, ClientListOptions, ClientListResult };
+const log = getLogger(["app", "crm", "db"]);
 
-const logger = createLogger({ module: "crm-db" });
+export type { ClientListItem, ClientListOptions, ClientListResult };
 
 export async function getClientsByContractorId({
   contractorId,
@@ -30,7 +29,7 @@ export async function getClientsByContractorId({
     return [null, rows];
   } catch (error) {
     const serviceError = categorizeSupabaseError(error, "Client");
-    logger.error({ contractorId, errorCode: serviceError.code }, "Failed to get clients");
+    log.error("Failed to get clients", { contractorId, errorCode: serviceError.code });
     return [serviceError, null];
   }
 }
@@ -48,14 +47,14 @@ export async function getClientById({
 
     if (!row) {
       const error = SupabaseServiceError.notFound("Client");
-      logger.error({ id, errorCode: error.code }, "Client not found");
+      log.error("Client not found", { id, errorCode: error.code });
       return [error, null];
     }
 
     return [null, row];
   } catch (error) {
     const serviceError = categorizeSupabaseError(error, "Client");
-    logger.error({ id, errorCode: serviceError.code }, "Failed to get client");
+    log.error("Failed to get client", { id, errorCode: serviceError.code });
     return [serviceError, null];
   }
 }
@@ -141,7 +140,7 @@ export async function getClientListByContractorId({
     ];
   } catch (error) {
     const serviceError = categorizeSupabaseError(error, "Client");
-    logger.error({ contractorId, errorCode: serviceError.code }, "Failed to get client list");
+    log.error("Failed to get client list", { contractorId, errorCode: serviceError.code });
     return [serviceError, null];
   }
 }
@@ -159,7 +158,7 @@ export async function getClientCountByContractorId({
     return [null, row?.value ?? 0];
   } catch (error) {
     const serviceError = categorizeSupabaseError(error, "Client");
-    logger.error({ contractorId, errorCode: serviceError.code }, "Failed to count clients");
+    log.error("Failed to count clients", { contractorId, errorCode: serviceError.code });
     return [serviceError, null];
   }
 }
@@ -180,14 +179,14 @@ export async function getOptionalClientByContractorIdAndEmail({
       .where(and(eq(clients.contractorId, contractorId), eq(clients.email, email)));
 
     if (!row) {
-      logger.warn({ contractorId, email }, "Client not found");
+      log.warn("Client not found", { contractorId });
       return [null, null];
     }
 
     return [null, row];
   } catch (error) {
     const serviceError = categorizeSupabaseError(error, "Client");
-    logger.error({ errorCode: serviceError.code, contractorId, email }, "Failed to get client");
+    log.error("Failed to get client", { errorCode: serviceError.code, contractorId });
     return [serviceError, null];
   }
 }
@@ -204,7 +203,7 @@ export async function getClientsByClerkUserId({
     return [null, rows];
   } catch (error) {
     const serviceError = categorizeSupabaseError(error, "Client");
-    logger.error({ clerkUserId, errorCode: serviceError.code }, "Failed to get clients by clerkUserId");
+    log.error("Failed to get clients by clerkUserId", { clerkUserId, errorCode: serviceError.code });
     return [serviceError, null];
   }
 }

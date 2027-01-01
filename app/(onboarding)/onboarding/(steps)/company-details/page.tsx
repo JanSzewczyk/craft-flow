@@ -1,4 +1,5 @@
 import { auth } from "@clerk/nextjs/server";
+import { getLogger } from "@logtape/logtape";
 import { StepperContent } from "@szum-tech/design-system";
 import { notFound, redirect } from "next/navigation";
 import { CompanyDetailsForm } from "~/features/onboarding/components/forms/company-details-form";
@@ -6,59 +7,55 @@ import { OnboardingStep } from "~/features/onboarding/constants/onboarding-steps
 import { type CompanyDetailsFormData } from "~/features/onboarding/schemas";
 import { submitCompanyDetailsAction } from "~/features/onboarding/server/actions/submit-company-details";
 import { createOnboardingState, getCachedOnboardingState } from "~/features/onboarding/server/db";
-import { createLogger } from "~/lib/logger";
+import { withRequestContext } from "~/lib/request-context";
 
-const logger = createLogger({ module: "onboarding-company-details-page" });
+const log = getLogger(["app", "onboarding-company-details", "page"]);
 
 async function loadData() {
-  const { isAuthenticated, userId } = await auth();
-  if (!isAuthenticated) {
-    logger.error("User not authenticated");
-    redirect("/sign-in");
-  }
-  logger.info({ userId }, "Loading onboarding company-details page data");
+  return withRequestContext(async () => {
+    const { isAuthenticated, userId } = await auth();
+    if (!isAuthenticated) {
+      log.error("User not authenticated");
+      redirect("/sign-in");
+    }
+    log.info("Loading onboarding company-details page data", { userId });
 
-  const [onboardingError, onboarding] = await getCachedOnboardingState({ contractorId: userId });
-  if (onboardingError && !onboardingError.isNotFound) {
-    logger.error(
-      {
+    const [onboardingError, onboarding] = await getCachedOnboardingState({ contractorId: userId });
+    if (onboardingError && !onboardingError.isNotFound) {
+      log.error("Failed to load onboarding data", {
         userId,
         errorCode: onboardingError.code,
         isRetryable: onboardingError.isRetryable
-      },
-      "Failed to load onboarding data"
-    );
-    throw onboardingError;
-  }
+      });
+      throw onboardingError;
+    }
 
-  let onboardingData = onboarding;
+    let onboardingData = onboarding;
 
-  if (onboardingError && onboardingError.isNotFound) {
-    const [error, createdOnboarding] = await createOnboardingState({
-      contractorId: userId,
-      currentStep: OnboardingStep.COMPANY_DETAILS
-    });
-    if (error) {
-      logger.error(
-        {
+    if (onboardingError && onboardingError.isNotFound) {
+      const [error, createdOnboarding] = await createOnboardingState({
+        contractorId: userId,
+        currentStep: OnboardingStep.COMPANY_DETAILS
+      });
+      if (error) {
+        log.error("Failed to create onboarding state for new user", {
           userId,
           errorCode: error.code,
           isRetryable: error.isRetryable
-        },
-        "Failed to create onboarding state for new user"
-      );
-      throw error;
+        });
+        throw error;
+      }
+      onboardingData = createdOnboarding;
     }
-    onboardingData = createdOnboarding;
-  }
 
-  if (!onboardingData) {
-    logger.error({ userId }, "Onboarding data is null after handling not found case");
-    notFound();
-  }
+    if (!onboardingData) {
+      log.error("Onboarding data is null after handling not found case", { userId });
+      notFound();
+    }
 
-  logger.info({ userId }, "Successfully loaded page data");
-  return { onboardingState: onboardingData };
+    log.info("Successfully loaded page data", { userId });
+    return { onboardingState: onboardingData };
+  });
 }
 
 export default async function CompanyDetailsPage() {

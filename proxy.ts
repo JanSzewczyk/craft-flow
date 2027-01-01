@@ -1,7 +1,9 @@
 import { clerkMiddleware, createRouteMatcher } from "@clerk/nextjs/server";
-import { NextResponse } from "next/server";
+import { getLogger } from "@logtape/logtape";
+import { type NextRequest, NextResponse } from "next/server";
 import { Role } from "~/features/auth/constants/roles";
-import logger from "~/lib/logger";
+
+const log = getLogger(["app", "proxy"]);
 
 const isPublicRoute = createRouteMatcher([
   "/",
@@ -52,18 +54,31 @@ function hasRoles(sessionClaims: CustomJwtSessionClaims | null): boolean {
   return Array.isArray(roles) && roles.length > 0;
 }
 
-export const proxy = clerkMiddleware(async (auth, request) => {
-  const startTime = Date.now();
-  const requestId = crypto.randomUUID();
+// The guest status link carries the project's public token in the path
+function loggablePath(pathname: string): string {
+  return pathname.replace(/^\/status\/[^/]+/, "/status/[token]");
+}
 
-  const requestLogger = logger.child({
-    requestId,
+// Forwards the request ID to the handlers (withRequestContext reads it there) and echoes it to the client
+function nextWithRequestId(request: NextRequest, requestId: string): NextResponse {
+  const headers = new Headers(request.headers);
+  headers.set("X-Request-ID", requestId);
+  const response = NextResponse.next({ request: { headers } });
+  response.headers.set("X-Request-ID", requestId);
+  return response;
+}
+
+export const proxy = clerkMiddleware(async (auth, request) => {
+  const requestId = crypto.randomUUID();
+  const requestLogger = log.with({ requestId });
+
+  // The path without the query string, which may hold personal data or a token. There is no "completed" line:
+  // the proxy returns before the route runs, so it knows neither the status nor the duration.
+  requestLogger.info("Incoming request", {
     method: request.method,
-    url: request.url,
+    path: loggablePath(request.nextUrl.pathname),
     userAgent: request.headers.get("user-agent")
   });
-
-  requestLogger.info("Incoming request");
 
   // Handle /account-issue page
   if (isAccountIssuePage(request)) {
@@ -78,11 +93,7 @@ export const proxy = clerkMiddleware(async (auth, request) => {
     }
 
     // User is logged in but has no roles — allow access to error page
-    const response = NextResponse.next();
-    response.headers.set("X-Request-ID", requestId);
-    const duration = Date.now() - startTime;
-    requestLogger.info({ status: response.status, duration }, "Request completed");
-    return response;
+    return nextWithRequestId(request, requestId);
   }
 
   // Protect non-public routes
@@ -98,11 +109,11 @@ export const proxy = clerkMiddleware(async (auth, request) => {
       const onboardingComplete = sessionClaims?.metadata?.onboardingComplete;
       if (roles.includes(Role.CONTRACTOR)) {
         const destination = onboardingComplete ? "/app/dashboard" : "/onboarding";
-        requestLogger.info({ userId, destination }, "Redirecting authenticated user from entrance route");
+        requestLogger.info("Redirecting authenticated user from entrance route", { userId, destination });
         return NextResponse.redirect(new URL(destination, request.url));
       }
       if (roles.includes(Role.CLIENT)) {
-        requestLogger.info({ userId, destination: "/client" }, "Redirecting authenticated client from entrance route");
+        requestLogger.info("Redirecting authenticated client from entrance route", { userId, destination: "/client" });
         return NextResponse.redirect(new URL("/client", request.url));
       }
     }
@@ -114,7 +125,7 @@ export const proxy = clerkMiddleware(async (auth, request) => {
     const { userId, sessionClaims } = await auth();
 
     if (userId && !hasRoles(sessionClaims) && !isOnboardingRoute(request)) {
-      requestLogger.warn({ userId }, "User has no roles assigned, redirecting to account issue page");
+      requestLogger.warn("User has no roles assigned, redirecting to account issue page", { userId });
       return NextResponse.redirect(new URL("/account-issue", request.url));
     }
 
@@ -135,7 +146,7 @@ export const proxy = clerkMiddleware(async (auth, request) => {
       // CLIENT: blokuj dostęp do tras kontraktora
       if (roles.includes(Role.CLIENT) && !roles.includes(Role.CONTRACTOR)) {
         if (isAppRoute(request) || isOnboardingRoute(request)) {
-          requestLogger.warn({ userId }, "CLIENT user attempted to access contractor route, redirecting");
+          requestLogger.warn("CLIENT user attempted to access contractor route, redirecting", { userId });
           return NextResponse.redirect(new URL("/client", request.url));
         }
       }
@@ -147,20 +158,13 @@ export const proxy = clerkMiddleware(async (auth, request) => {
             ? "/app/dashboard"
             : "/onboarding"
           : "/";
-        requestLogger.warn({ userId }, "Non-CLIENT user attempted to access client portal, redirecting");
+        requestLogger.warn("Non-CLIENT user attempted to access client portal, redirecting", { userId });
         return NextResponse.redirect(new URL(destination, request.url));
       }
     }
   }
 
-  const response = NextResponse.next();
-
-  response.headers.set("X-Request-ID", requestId);
-
-  const duration = Date.now() - startTime;
-  requestLogger.info({ status: response.status, duration }, "Request completed");
-
-  return response;
+  return nextWithRequestId(request, requestId);
 });
 
 // Configure which routes to run proxy on

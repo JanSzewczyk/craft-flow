@@ -1,10 +1,10 @@
 import "server-only";
 
 import { clerkClient } from "@clerk/nextjs/server";
+import { getLogger } from "@logtape/logtape";
 import { categorizeClerkError, type ClerkServiceResult } from "~/lib/clerk/errors";
-import { createLogger } from "~/lib/logger";
 
-const logger = createLogger({ module: "auth" });
+const log = getLogger(["app", "auth", "api"]);
 
 type UserMetadata = {
   roles: Array<string>;
@@ -17,11 +17,11 @@ export async function setUserMetadata(userId: string, metadata: UserMetadata): P
     await client.users.updateUserMetadata(userId, {
       publicMetadata: metadata
     });
-    logger.info({ userId }, "Set metadata for user");
+    log.info("Set metadata for user", { userId });
     return [null, undefined];
   } catch (error) {
     const serviceError = categorizeClerkError(error, "User metadata");
-    logger.error({ userId, errorCode: serviceError.code }, "Failed to set user metadata");
+    log.error("Failed to set user metadata", { userId, errorCode: serviceError.code });
     return [serviceError, null];
   }
 }

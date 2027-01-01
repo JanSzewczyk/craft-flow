@@ -1,6 +1,7 @@
 import { type Metadata } from "next";
 
 import { auth } from "@clerk/nextjs/server";
+import { getLogger } from "@logtape/logtape";
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -14,29 +15,31 @@ import { redirect } from "next/navigation";
 import { CompanyProfileForm } from "~/features/contractor/components";
 import { updateCompanyProfileAction } from "~/features/contractor/server/actions/company/update-company-profile.action";
 import { getCompanyProfile } from "~/features/contractor/server/services/company-profile.service";
-import { createLogger } from "~/lib/logger";
+import { withRequestContext } from "~/lib/request-context";
+
+const log = getLogger(["app", "company-edit", "page"]);
 
 export const metadata: Metadata = {
   title: "Edytuj dane firmy"
 };
 
-const logger = createLogger({ module: "company-edit-page" });
-
 async function loadData() {
-  const { isAuthenticated, userId } = await auth();
-  if (!isAuthenticated) {
-    logger.error("User not authenticated");
-    redirect("/sign-in");
-  }
+  return withRequestContext(async () => {
+    const { isAuthenticated, userId } = await auth();
+    if (!isAuthenticated) {
+      log.error("User not authenticated");
+      redirect("/sign-in");
+    }
 
-  const [error, data] = await getCompanyProfile(userId);
-  if (error) {
-    logger.error({ userId, errorCode: error.code }, "Failed to load company profile for edit");
-    throw error;
-  }
+    const [error, data] = await getCompanyProfile(userId);
+    if (error) {
+      log.error("Failed to load company profile for edit", { userId, errorCode: error.code });
+      throw error;
+    }
 
-  logger.info({ userId }, "Successfully loaded company edit page data");
-  return { data };
+    log.info("Successfully loaded company edit page data", { userId });
+    return { data };
+  });
 }
 
 export default async function CompanyEditPage() {

@@ -1,5 +1,6 @@
 import { cache } from "react";
 
+import { getLogger } from "@logtape/logtape";
 import { Role } from "~/features/auth/constants/roles";
 import { requireRole } from "~/features/auth/server/api/require-role";
 import { type CompanyDetailsFormData } from "~/features/contractor/schemas";
@@ -7,12 +8,11 @@ import { updateContractorProfile } from "~/features/contractor/server/db/contrac
 import { getContractorProfile } from "~/features/contractor/server/db/contractor-profile/queries";
 import { type ContractorProfile } from "~/features/contractor/server/db/contractor-profile/schema";
 import { deleteAddress, insertAddress, updateAddress } from "~/features/shared/server/db/addresses";
-import { createLogger } from "~/lib/logger";
 import { type ServiceResult } from "~/lib/services/errors";
 import { withTransaction } from "~/lib/supabase/db";
 import { categorizeSupabaseError } from "~/lib/supabase/errors";
 
-const logger = createLogger({ module: "company-profile-service" });
+const log = getLogger(["app", "company-profile", "service"]);
 
 // ---------------------------------------------------------------------------
 // Read (cached)
@@ -24,11 +24,11 @@ export type CompanyProfile = Pick<
 >;
 
 export const getCompanyProfile = cache(async function (userId: string): Promise<ServiceResult<CompanyProfile>> {
-  logger.info({ userId }, "Loading company profile data");
+  log.info("Loading company profile data", { userId });
 
   const [profileErr, profile] = await getContractorProfile({ contractorId: userId });
   if (profileErr) {
-    logger.error({ userId, errorCode: profileErr.code }, "Failed to load contractor profile");
+    log.error("Failed to load contractor profile", { userId, errorCode: profileErr.code });
     return [profileErr, null];
   }
 
@@ -54,17 +54,17 @@ export async function updateCompanyProfile(
   userId: string,
   data: CompanyDetailsFormData
 ): Promise<ServiceResult<CompanyProfile>> {
-  logger.info({ userId }, "Updating company profile");
+  log.info("Updating company profile", { userId });
 
   const [roleErr] = await requireRole(userId, [Role.CONTRACTOR]);
   if (roleErr) {
-    logger.warn({ userId, operation: "updateCompanyProfile", errorCode: roleErr.code }, "Role check failed");
+    log.warn("Role check failed", { userId, operation: "updateCompanyProfile", errorCode: roleErr.code });
     return [roleErr, null];
   }
 
   const [profileErr, profile] = await getContractorProfile({ contractorId: userId });
   if (profileErr) {
-    logger.error({ userId, operation: "updateCompanyProfile", errorCode: profileErr.code }, "Profile not found");
+    log.error("Profile not found", { userId, operation: "updateCompanyProfile", errorCode: profileErr.code });
     return [profileErr, null];
   }
 
@@ -120,20 +120,17 @@ export async function updateCompanyProfile(
     });
   } catch (error) {
     const serviceError = categorizeSupabaseError(error, "CompanyProfile");
-    logger.error({ userId, operation: "updateCompanyProfile", errorCode: serviceError.code }, "Transaction failed");
+    log.error("Transaction failed", { userId, operation: "updateCompanyProfile", errorCode: serviceError.code });
     return [serviceError, null];
   }
 
   const [fetchErr, updated] = await getContractorProfile({ contractorId: userId });
   if (fetchErr) {
-    logger.error(
-      { userId, operation: "updateCompanyProfile", errorCode: fetchErr.code },
-      "Re-fetch after update failed"
-    );
+    log.error("Re-fetch after update failed", { userId, operation: "updateCompanyProfile", errorCode: fetchErr.code });
     return [fetchErr, null];
   }
 
-  logger.info({ userId }, "Company profile updated successfully");
+  log.info("Company profile updated successfully", { userId });
   return [
     null,
     {

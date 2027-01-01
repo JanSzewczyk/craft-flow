@@ -4,10 +4,10 @@
  */
 
 import { isClerkAPIResponseError, isNetworkError } from "@clerk/shared/error";
-import { createLogger } from "~/lib/logger";
+import { getLogger } from "@logtape/logtape";
 import { BaseServiceError, type ServiceErrorOptions, type ServiceResult } from "~/lib/services/errors";
 
-const clerkLogger = createLogger({ module: "clerk" });
+const log = getLogger(["app", "clerk"]);
 
 /**
  * Service error contract for Clerk operations
@@ -91,15 +91,13 @@ export class ClerkServiceError extends BaseServiceError {
 
   static fromClerkError(error: unknown, resourceName?: string): ClerkServiceError {
     if (isClerkAPIResponseError(error)) {
-      clerkLogger.error(
-        {
-          statusCode: error.status,
-          clerkTraceId: error.clerkTraceId,
-          error: error.message,
-          errors: error.errors
-        },
-        "Clerk API error"
-      );
+      // Codes only: Clerk's messages and error details can quote an email or a phone number
+      log.error("Clerk API error", {
+        statusCode: error.status,
+        clerkTraceId: error.clerkTraceId,
+        errorCodes: error.errors.map(({ code }) => code),
+        resourceName
+      });
 
       if (error.status === 404) {
         return new ClerkServiceError({
@@ -159,6 +157,11 @@ export class ClerkServiceError extends BaseServiceError {
           cause: error
         });
       }
+    }
+
+    // An API error with an unexpected status falls through; it is already logged above
+    if (!isClerkAPIResponseError(error)) {
+      log.error("Clerk request failed", { error, resourceName });
     }
 
     // Check for network errors

@@ -1,13 +1,13 @@
 import { and, count, desc, eq, ilike } from "drizzle-orm";
 
-import { createLogger } from "~/lib/logger";
+import { getLogger } from "@logtape/logtape";
 import { db, type DbClient } from "~/lib/supabase/db";
 import { categorizeSupabaseError, SupabaseServiceError, type SupabaseServiceResult } from "~/lib/supabase/errors";
 import { type PaginationMeta } from "~/types/pagination";
 
 import { templates, type Template } from "./schema";
 
-const logger = createLogger({ module: "templates-db" });
+const log = getLogger(["app", "templates", "db"]);
 const RESOURCE_NAME = "Template";
 
 export async function getTemplatesByContractor({
@@ -22,7 +22,7 @@ export async function getTemplatesByContractor({
     return [null, rows];
   } catch (error) {
     const serviceError = categorizeSupabaseError(error, RESOURCE_NAME);
-    logger.error({ contractorId, errorCode: serviceError.code }, "Failed to get templates");
+    log.error("Failed to get templates", { contractorId, errorCode: serviceError.code });
     return [serviceError, null];
   }
 }
@@ -39,14 +39,14 @@ export async function getTemplateById({
 
     if (!template) {
       const error = SupabaseServiceError.notFound(RESOURCE_NAME);
-      logger.error({ templateId, errorCode: error.code }, "Template not found");
+      log.error("Template not found", { templateId, errorCode: error.code });
       return [error, null];
     }
 
     return [null, template];
   } catch (error) {
     const serviceError = categorizeSupabaseError(error, RESOURCE_NAME);
-    logger.error({ templateId, errorCode: serviceError.code }, "Failed to get template");
+    log.error("Failed to get template", { templateId, errorCode: serviceError.code });
     return [serviceError, null];
   }
 }
@@ -133,7 +133,7 @@ export async function getTemplateListByContractor({
     ];
   } catch (error) {
     const serviceError = categorizeSupabaseError(error, RESOURCE_NAME);
-    logger.error({ contractorId, errorCode: serviceError.code }, "Failed to get template list");
+    log.error("Failed to get template list", { contractorId, errorCode: serviceError.code });
     return [serviceError, null];
   }
 }
@@ -154,7 +154,7 @@ export async function getTemplateCountByContractor({
     return [null, row?.value ?? 0];
   } catch (error) {
     const serviceError = categorizeSupabaseError(error, RESOURCE_NAME);
-    logger.error({ contractorId, errorCode: serviceError.code }, "Failed to count templates");
+    log.error("Failed to count templates", { contractorId, errorCode: serviceError.code });
     return [serviceError, null];
   }
 }

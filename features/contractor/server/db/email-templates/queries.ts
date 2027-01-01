@@ -1,12 +1,12 @@
 import { and, eq } from "drizzle-orm";
 
-import { createLogger } from "~/lib/logger";
+import { getLogger } from "@logtape/logtape";
 import { db, type DbClient } from "~/lib/supabase/db";
 import { categorizeSupabaseError, SupabaseServiceError, type SupabaseServiceResult } from "~/lib/supabase/errors";
 
 import { emailTemplates, type EmailTemplate, type EmailTemplateType } from "./schema";
 
-const logger = createLogger({ module: "email-templates-db" });
+const log = getLogger(["app", "email-templates", "db"]);
 const RESOURCE_NAME = "EmailTemplate";
 
 export async function getEmailTemplatesByContractor({
@@ -21,7 +21,7 @@ export async function getEmailTemplatesByContractor({
     return [null, rows];
   } catch (error) {
     const serviceError = categorizeSupabaseError(error, RESOURCE_NAME);
-    logger.error({ contractorId, errorCode: serviceError.code }, "Failed to get email templates");
+    log.error("Failed to get email templates", { contractorId, errorCode: serviceError.code });
     return [serviceError, null];
   }
 }
@@ -44,14 +44,14 @@ export async function getEmailTemplateByType({
 
     if (!row) {
       const error = SupabaseServiceError.notFound(RESOURCE_NAME);
-      logger.error({ contractorId, type, errorCode: error.code }, "Email template not found");
+      log.error("Email template not found", { contractorId, type, errorCode: error.code });
       return [error, null];
     }
 
     return [null, row];
   } catch (error) {
     const serviceError = categorizeSupabaseError(error, RESOURCE_NAME);
-    logger.error({ contractorId, type, errorCode: serviceError.code }, "Failed to get email template");
+    log.error("Failed to get email template", { contractorId, type, errorCode: serviceError.code });
     return [serviceError, null];
   }
 }

@@ -1,12 +1,12 @@
 import { eq } from "drizzle-orm";
 
-import { createLogger } from "~/lib/logger";
+import { getLogger } from "@logtape/logtape";
 import { db, type DbClient } from "~/lib/supabase/db";
 import { categorizeSupabaseError, SupabaseServiceError, type SupabaseServiceResult } from "~/lib/supabase/errors";
 
 import { contractorProfile, type ContractorProfileRow } from "./schema";
 
-const logger = createLogger({ module: "contractor-db" });
+const log = getLogger(["app", "contractor", "db"]);
 const RESOURCE_NAME = "ContractorProfile";
 
 type UpsertData = Pick<ContractorProfileRow, "companyName" | "industry" | "email" | "phone" | "nip" | "regon"> &
@@ -34,15 +34,15 @@ export async function upsertContractorProfile({
     const row = rows[0];
     if (!row) {
       const error = SupabaseServiceError.unknown(`Failed to upsert ${RESOURCE_NAME} — no row returned`);
-      logger.error({ contractorId, errorCode: error.code }, "Upsert returned no rows");
+      log.error("Upsert returned no rows", { contractorId, errorCode: error.code });
       return [error, null];
     }
 
-    logger.info({ contractorId }, "Upserted contractor profile");
+    log.info("Upserted contractor profile", { contractorId });
     return [null, row];
   } catch (error) {
     const serviceError = categorizeSupabaseError(error, RESOURCE_NAME);
-    logger.error({ contractorId, errorCode: serviceError.code }, "Failed to upsert contractor profile");
+    log.error("Failed to upsert contractor profile", { contractorId, errorCode: serviceError.code });
     return [serviceError, null];
   }
 }
@@ -65,15 +65,15 @@ export async function updateContractorProfile({
 
     if (!row) {
       const error = SupabaseServiceError.notFound(RESOURCE_NAME);
-      logger.error({ contractorId, errorCode: error.code }, "Update returned no rows");
+      log.error("Update returned no rows", { contractorId, errorCode: error.code });
       return [error, null];
     }
 
-    logger.info({ contractorId }, "Updated contractor profile");
+    log.info("Updated contractor profile", { contractorId });
     return [null, row];
   } catch (error) {
     const serviceError = categorizeSupabaseError(error, RESOURCE_NAME);
-    logger.error({ contractorId, errorCode: serviceError.code }, "Failed to update contractor profile");
+    log.error("Failed to update contractor profile", { contractorId, errorCode: serviceError.code });
     return [serviceError, null];
   }
 }

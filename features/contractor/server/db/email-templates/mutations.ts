@@ -1,10 +1,10 @@
-import { createLogger } from "~/lib/logger";
+import { getLogger } from "@logtape/logtape";
 import { db, type DbClient } from "~/lib/supabase/db";
 import { categorizeSupabaseError, SupabaseServiceError, type SupabaseServiceResult } from "~/lib/supabase/errors";
 
 import { emailTemplates, type EmailTemplate, type EmailTemplateType } from "./schema";
 
-const logger = createLogger({ module: "email-templates-db" });
+const log = getLogger(["app", "email-templates", "db"]);
 const RESOURCE_NAME = "EmailTemplate";
 
 type UpsertEmailTemplateData = {
@@ -35,15 +35,15 @@ export async function upsertEmailTemplate({
     const row = rows[0];
     if (!row) {
       const error = SupabaseServiceError.unknown(`Failed to upsert ${RESOURCE_NAME} — no row returned`);
-      logger.error({ contractorId, errorCode: error.code }, "Upsert returned no rows");
+      log.error("Upsert returned no rows", { contractorId, errorCode: error.code });
       return [error, null];
     }
 
-    logger.info({ contractorId, type: data.type }, "Upserted email template");
+    log.info("Upserted email template", { contractorId, type: data.type });
     return [null, row];
   } catch (error) {
     const serviceError = categorizeSupabaseError(error, RESOURCE_NAME);
-    logger.error({ contractorId, errorCode: serviceError.code }, "Failed to upsert email template");
+    log.error("Failed to upsert email template", { contractorId, errorCode: serviceError.code });
     return [serviceError, null];
   }
 }

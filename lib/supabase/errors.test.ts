@@ -1,8 +1,5 @@
-vi.mock("~/lib/logger", () => {
-  const noop = { info: vi.fn(), warn: vi.fn(), error: vi.fn(), debug: vi.fn(), child: vi.fn() };
-  noop.child.mockReturnValue(noop);
-  return { default: noop, createLogger: vi.fn(() => noop) };
-});
+import { configureSync, resetSync } from "@logtape/logtape";
+import { createLogRecorder } from "@logtape/testing/recorder";
 
 import { categorizeSupabaseError, isSupabaseServiceError, SupabaseServiceError } from "./errors";
 
@@ -211,5 +208,61 @@ describe("categorizeSupabaseError", () => {
   test("uses default resource name when not provided", () => {
     const result = categorizeSupabaseError(new Error("fail"));
     expect(result).toBeInstanceOf(SupabaseServiceError);
+  });
+});
+
+describe("database error logging", () => {
+  const recorder = createLogRecorder();
+
+  beforeEach(() => {
+    recorder.clear();
+    configureSync({
+      loggers: [
+        { category: "app", sinks: ["recorder"] },
+        { category: ["logtape", "meta"], sinks: [] }
+      ],
+      reset: true,
+      sinks: { recorder: recorder.sink }
+    });
+  });
+
+  afterEach(() => {
+    resetSync();
+  });
+
+  function loggedError() {
+    return recorder.records[0]?.properties.error as Error & Record<string, unknown>;
+  }
+
+  test("logs the driver error of a failed query without its SQL, parameters and row values", () => {
+    const driverError = Object.assign(new Error('duplicate key value violates unique constraint "clients_email"'), {
+      code: "23505",
+      detail: "Key (email)=(jan@example.com) already exists.",
+      constraint_name: "clients_email"
+    });
+    const queryError = Object.assign(
+      new Error("Failed query: insert into clients\nparams: jan@example.com", { cause: driverError }),
+      {
+        query: "insert into clients",
+        params: ["jan@example.com"]
+      }
+    );
+
+    categorizeSupabaseError(queryError, "Client");
+
+    const error = loggedError();
+    expect(error.message).toBe(driverError.message);
+    expect(error.code).toBe("23505");
+    expect(error.stack).toContain("errors.test.ts");
+    expect(JSON.stringify([error.message, error.stack, Object.entries(error)])).not.toContain("jan@example.com");
+  });
+
+  test("masks a value that Postgres quotes in its message", () => {
+    const error = Object.assign(new Error('invalid input syntax for type uuid: "s3cr3t"'), { code: "22P02" });
+
+    categorizeSupabaseError(error, "Project");
+
+    expect(loggedError().message).toBe('invalid input syntax for type uuid: "[redacted]"');
+    expect(loggedError().stack).not.toContain("s3cr3t");
   });
 });

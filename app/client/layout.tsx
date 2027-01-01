@@ -1,29 +1,32 @@
 import * as React from "react";
 
 import { auth } from "@clerk/nextjs/server";
+import { getLogger } from "@logtape/logtape";
 import { SidebarInset, SidebarProvider } from "@szum-tech/design-system";
 import { redirect } from "next/navigation";
 import { Role } from "~/features/auth/constants/roles";
 import { ClientHeader, ClientSidebar } from "~/features/crm/components";
-import { createLogger } from "~/lib/logger";
+import { withRequestContext } from "~/lib/request-context";
 
-const logger = createLogger({ module: "client-layout" });
+const log = getLogger(["app", "client", "layout"]);
 
 async function loadData() {
-  const { isAuthenticated, userId, sessionClaims } = await auth();
+  return withRequestContext(async () => {
+    const { isAuthenticated, userId, sessionClaims } = await auth();
 
-  if (!isAuthenticated || !userId) {
-    logger.error("User not authenticated on client portal layout");
-    redirect("/sign-in");
-  }
+    if (!isAuthenticated || !userId) {
+      log.error("User not authenticated on client portal layout");
+      redirect("/sign-in");
+    }
 
-  const roles = sessionClaims?.metadata?.roles ?? [];
-  if (!roles.includes(Role.CLIENT)) {
-    logger.warn({ userId }, "Non-client user attempted to access client portal");
-    redirect("/");
-  }
+    const roles = sessionClaims?.metadata?.roles ?? [];
+    if (!roles.includes(Role.CLIENT)) {
+      log.warn("Non-client user attempted to access client portal", { userId });
+      redirect("/");
+    }
 
-  logger.info({ userId }, "Client portal layout auth guard passed");
+    log.info("Client portal layout auth guard passed", { userId });
+  });
 }
 
 export default async function ClientPortalLayout({ children }: LayoutProps<"/client">) {

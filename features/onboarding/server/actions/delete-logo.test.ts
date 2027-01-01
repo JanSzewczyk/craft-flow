@@ -10,12 +10,6 @@ vi.mock("~/lib/supabase/storage", () => ({
   deleteFile: mocks.deleteFile,
   getPathFromPublicUrl: mocks.getPathFromPublicUrl
 }));
-vi.mock("~/lib/logger", () => {
-  const noop = { info: vi.fn(), warn: vi.fn(), error: vi.fn(), debug: vi.fn(), child: vi.fn() };
-  noop.child.mockReturnValue(noop);
-  return { default: noop, createLogger: vi.fn(() => noop) };
-});
-
 import { deleteLogo } from "~/features/onboarding/server/actions/delete-logo";
 
 // ─── Fixtures ─────────────────────────────────────────────────────────────────

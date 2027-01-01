@@ -1,6 +1,7 @@
 import * as React from "react";
 
 import { auth } from "@clerk/nextjs/server";
+import { getLogger } from "@logtape/logtape";
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -14,29 +15,31 @@ import { notFound, redirect } from "next/navigation";
 import { ProjectDetailTabsNav, ProjectSidebar } from "~/features/projects/components";
 import { deleteProjectAction } from "~/features/projects/server/actions/delete-project.action";
 import { updateProjectStatusAction } from "~/features/projects/server/actions/update-project-status.action";
-import { ProjectStatus } from "~/features/projects/types/project";
 import { getContractorProject, isProjectActivationAtLimit } from "~/features/projects/server/services/projects.service";
-import { createLogger } from "~/lib/logger";
+import { ProjectStatus } from "~/features/projects/types/project";
+import { withRequestContext } from "~/lib/request-context";
 
-const logger = createLogger({ module: "project-detail-layout" });
+const log = getLogger(["app", "project-detail", "layout"]);
 
 async function loadData({ projectId }: { projectId: string }) {
-  const { isAuthenticated, userId } = await auth();
-  if (!isAuthenticated) {
-    logger.error("User not authenticated");
-    redirect("/sign-in");
-  }
+  return withRequestContext(async () => {
+    const { isAuthenticated, userId } = await auth();
+    if (!isAuthenticated) {
+      log.error("User not authenticated");
+      redirect("/sign-in");
+    }
 
-  const [error, project] = await getContractorProject({ contractorId: userId, projectId });
-  if (error) {
-    logger.error({ userId, projectId, errorCode: error.code }, "Failed to load project layout");
-    notFound();
-  }
+    const [error, project] = await getContractorProject({ contractorId: userId, projectId });
+    if (error) {
+      log.error("Failed to load project layout", { userId, projectId, errorCode: error.code });
+      notFound();
+    }
 
-  const atLimit = project.status === ProjectStatus.DRAFT ? await isProjectActivationAtLimit(userId) : false;
+    const atLimit = project.status === ProjectStatus.DRAFT ? await isProjectActivationAtLimit(userId) : false;
 
-  logger.info({ userId, projectId }, "Successfully loaded project layout");
-  return { project, atLimit };
+    log.info("Successfully loaded project layout", { userId, projectId });
+    return { project, atLimit };
+  });
 }
 
 export default async function ProjectDetailLayout({ children, params }: LayoutProps<"/app/projects/[projectId]">) {

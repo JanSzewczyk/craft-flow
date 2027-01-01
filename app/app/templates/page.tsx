@@ -1,6 +1,7 @@
 import { type Metadata } from "next";
 
 import { auth } from "@clerk/nextjs/server";
+import { getLogger } from "@logtape/logtape";
 import {
   Badge,
   Breadcrumb,
@@ -22,42 +23,44 @@ import { TemplatesEmptyState } from "~/features/templates/components/templates-e
 import { deleteTemplateAction } from "~/features/templates/server/actions/delete-template.action";
 import { duplicateTemplateAction } from "~/features/templates/server/actions/duplicate-template.action";
 import { getTemplateList, getTemplateLimits } from "~/features/templates/server/services/templates.service";
-import { createLogger } from "~/lib/logger";
+import { withRequestContext } from "~/lib/request-context";
 import { parseSearchParams } from "~/utils/search-params";
+
+const log = getLogger(["app", "templates", "page"]);
 
 export const metadata: Metadata = {
   title: "Moje Szablony"
 };
 
-const logger = createLogger({ module: "templates-page" });
-
 async function loadData(searchParams: PageProps<"/app/templates">["searchParams"]) {
-  const { isAuthenticated, userId } = await auth();
-  if (!isAuthenticated) {
-    logger.error("User not authenticated");
-    redirect("/sign-in");
-  }
+  return withRequestContext(async () => {
+    const { isAuthenticated, userId } = await auth();
+    if (!isAuthenticated) {
+      log.error("User not authenticated");
+      redirect("/sign-in");
+    }
 
-  const params = await searchParams;
-  const { search, page } = parseSearchParams(params);
+    const params = await searchParams;
+    const { search, page } = parseSearchParams(params);
 
-  const [listError, listResult] = await getTemplateList({
-    contractorId: userId,
-    options: { search, page, perPage: 12 }
+    const [listError, listResult] = await getTemplateList({
+      contractorId: userId,
+      options: { search, page, perPage: 12 }
+    });
+    if (listError) {
+      log.error("Failed to load template list", { userId, errorCode: listError.code });
+      throw listError;
+    }
+
+    const [limitsError, limits] = await getTemplateLimits({ contractorId: userId });
+    if (limitsError) {
+      log.error("Failed to load template limits", { userId, errorCode: limitsError.code });
+      throw limitsError;
+    }
+
+    log.info("Successfully loaded templates page data", { userId });
+    return { search, listResult, limits };
   });
-  if (listError) {
-    logger.error({ userId, errorCode: listError.code }, "Failed to load template list");
-    throw listError;
-  }
-
-  const [limitsError, limits] = await getTemplateLimits({ contractorId: userId });
-  if (limitsError) {
-    logger.error({ userId, errorCode: limitsError.code }, "Failed to load template limits");
-    throw limitsError;
-  }
-
-  logger.info({ userId }, "Successfully loaded templates page data");
-  return { search, listResult, limits };
 }
 
 export default async function TemplatesPage({ searchParams }: PageProps<"/app/templates">) {

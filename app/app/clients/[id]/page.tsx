@@ -1,6 +1,7 @@
 import { type Metadata } from "next";
 
 import { auth } from "@clerk/nextjs/server";
+import { getLogger } from "@logtape/logtape";
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -14,29 +15,31 @@ import { notFound, redirect } from "next/navigation";
 import { ClientDetailsContent } from "~/features/crm/components/client-details-content";
 import { updateClientAction } from "~/features/crm/server/actions/update-client.action";
 import { getContractorClient } from "~/features/crm/server/services/clients.service";
-import { createLogger } from "~/lib/logger";
+import { withRequestContext } from "~/lib/request-context";
+
+const log = getLogger(["app", "client-detail", "page"]);
 
 export const metadata: Metadata = {
   title: "Szczegóły Klienta"
 };
 
-const logger = createLogger({ module: "client-detail-page" });
-
 async function loadData({ id }: { id: string }) {
-  const { isAuthenticated, userId } = await auth();
-  if (!isAuthenticated) {
-    logger.error("User not authenticated");
-    redirect("/sign-in");
-  }
+  return withRequestContext(async () => {
+    const { isAuthenticated, userId } = await auth();
+    if (!isAuthenticated) {
+      log.error("User not authenticated");
+      redirect("/sign-in");
+    }
 
-  const [error, client] = await getContractorClient({ contractorId: userId, clientId: id });
-  if (error) {
-    logger.error({ userId, clientId: id, errorCode: error.code }, "Failed to load client detail");
-    notFound();
-  }
+    const [error, client] = await getContractorClient({ contractorId: userId, clientId: id });
+    if (error) {
+      log.error("Failed to load client detail", { userId, clientId: id, errorCode: error.code });
+      notFound();
+    }
 
-  logger.info({ userId, clientId: id }, "Successfully loaded client detail");
-  return { client };
+    log.info("Successfully loaded client detail", { userId, clientId: id });
+    return { client };
+  });
 }
 
 export default async function ClientDetailPage({ params }: PageProps<"/app/clients/[id]">) {

@@ -1,5 +1,5 @@
 import { auth } from "@clerk/nextjs/server";
-import { cache } from "react";
+import * as React from "react";
 import { PLANS, type PlanId } from "~/features/billing/constants";
 
 /**
@@ -25,4 +25,4 @@ async function _detectClerkPlan(): Promise<PlanId | null> {
   return null;
 }
 
-export const detectClerkPlan = cache(_detectClerkPlan);
+export const detectClerkPlan = React.cache(_detectClerkPlan);

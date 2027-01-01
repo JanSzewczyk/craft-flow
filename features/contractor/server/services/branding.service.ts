@@ -1,5 +1,5 @@
 import { getLogger } from "@logtape/logtape";
-import { cache } from "react";
+import * as React from "react";
 import { Role } from "~/features/auth/constants/roles";
 import { requireRole } from "~/features/auth/server/api/require-role";
 import type { BrandingFormData } from "~/features/contractor/schemas/branding-schema";
@@ -21,7 +21,7 @@ const log = getLogger(["app", "branding", "service"]);
 
 export type BrandingData = Pick<ContractorProfile, "brandColor" | "logoUrl">;
 
-export const getBrandingData = cache(async function (userId: string): Promise<ServiceResult<BrandingData>> {
+export const getBrandingData = React.cache(async function (userId: string): Promise<ServiceResult<BrandingData>> {
   log.info("Loading branding data", { userId });
 
   const [profileErr, profile] = await getContractorProfile({ contractorId: userId });
@@ -38,7 +38,7 @@ export type EmailTemplateData = {
   body: string;
 };
 
-export const getEmailTemplateData = cache(async function ({
+export const getEmailTemplateData = React.cache(async function ({
   contractorId
 }: {
   contractorId: string;

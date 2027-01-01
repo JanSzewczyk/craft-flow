@@ -45,10 +45,16 @@ export function SmartLinksIllustration() {
                 </div>
               </div>
               {/* Action buttons */}
-              <button className="bg-primary w-full rounded-xl py-3 text-sm font-bold text-white shadow-md">
+              <button
+                className="bg-primary w-full rounded-xl py-3 text-sm font-bold text-white shadow-md"
+                type="button"
+              >
                 Zobacz zdjęcia
               </button>
-              <button className="w-full rounded-xl bg-slate-100 py-3 text-sm font-bold text-slate-900 dark:bg-slate-800 dark:text-slate-100">
+              <button
+                className="w-full rounded-xl bg-slate-100 py-3 text-sm font-bold text-slate-900 dark:bg-slate-800 dark:text-slate-100"
+                type="button"
+              >
                 Opłać fakturę
               </button>
             </div>

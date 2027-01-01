@@ -2,7 +2,6 @@
 
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@szum-tech/design-system";
 import { useRouter } from "next/navigation";
-import * as React from "react";
 import { ContractorDetailsContent } from "~/features/crm/components/portal/contractor-details-content";
 import type { ClientContractorListItem } from "~/features/projects/types/contractor";
 

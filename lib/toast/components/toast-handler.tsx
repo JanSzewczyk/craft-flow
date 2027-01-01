@@ -24,6 +24,7 @@ function readAndClearToastCookie(): ToastMessage | null {
 export function ToastHandler() {
   const pathname = usePathname();
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `pathname` reruns the effect after each navigation
   React.useEffect(() => {
     const toastMessage = readAndClearToastCookie();
     if (!toastMessage) return;
@@ -43,6 +44,8 @@ export function ToastHandler() {
         break;
       case "info":
         toast.info(message, options);
+        break;
+      default:
         break;
     }
   }, [pathname]);

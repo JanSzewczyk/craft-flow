@@ -1,5 +1,5 @@
 import { getLogger } from "@logtape/logtape";
-import { cache } from "react";
+import * as React from "react";
 import {
   getProjectCountsByStatus,
   getProjectListByContractor,
@@ -26,5 +26,5 @@ async function _getProjectStatusCounts(userId: string): Promise<SupabaseServiceR
   return getProjectCountsByStatus({ contractorId: userId });
 }
 
-export const getCachedProjectList = cache(_getProjectList);
-export const getCachedProjectStatusCounts = cache(_getProjectStatusCounts);
+export const getCachedProjectList = React.cache(_getProjectList);
+export const getCachedProjectStatusCounts = React.cache(_getProjectStatusCounts);

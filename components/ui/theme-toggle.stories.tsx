@@ -26,11 +26,11 @@ Default.test("Theme cycling behavior", async ({ canvas, step, userEvent }) => {
   const button = canvas.getByRole("button");
 
   // Get initial theme from aria-label
-  const getThemeFromLabel = () => {
+  function getThemeFromLabel() {
     const label = button.getAttribute("aria-label") || "";
     const match = label.match(/Current: (System|Light|Dark) theme/);
     return match ? match[1] : null;
-  };
+  }
 
   const initialTheme = getThemeFromLabel();
 
@@ -121,13 +121,13 @@ export const InitialState = meta.story({
 export const FullThemeCycle = meta.story({
   play: async ({ canvas, step, userEvent }) => {
     const button = canvas.getByRole("button");
-    const themesVisited: string[] = [];
+    const themesVisited: Array<string> = [];
 
-    const getThemeFromLabel = (): string => {
+    function getThemeFromLabel(): string {
       const label = button.getAttribute("aria-label") || "";
       const match = label.match(/Current: (System|Light|Dark) theme/);
       return match?.[1] ?? "Unknown";
-    };
+    }
 
     // Record initial theme
     const initialTheme = getThemeFromLabel();
@@ -178,11 +178,11 @@ export const KeyboardAccessibilityEnter = meta.story({
   play: async ({ canvas, step, userEvent }) => {
     const button = canvas.getByRole("button");
 
-    const getThemeFromLabel = () => {
+    function getThemeFromLabel() {
       const label = button.getAttribute("aria-label") || "";
       const match = label.match(/Current: (System|Light|Dark) theme/);
       return match ? match[1] : null;
-    };
+    }
 
     const initialTheme = getThemeFromLabel();
 
@@ -220,11 +220,11 @@ export const KeyboardAccessibilitySpace = meta.story({
   play: async ({ canvas, step, userEvent }) => {
     const button = canvas.getByRole("button");
 
-    const getThemeFromLabel = () => {
+    function getThemeFromLabel() {
       const label = button.getAttribute("aria-label") || "";
       const match = label.match(/Current: (System|Light|Dark) theme/);
       return match ? match[1] : null;
-    };
+    }
 
     const initialTheme = getThemeFromLabel();
 
@@ -297,11 +297,11 @@ export const TooltipShowsThemeName = meta.story({
   play: async ({ canvas, step, userEvent }) => {
     const button = canvas.getByRole("button");
 
-    const getThemeFromLabel = () => {
+    function getThemeFromLabel() {
       const label = button.getAttribute("aria-label") || "";
       const match = label.match(/Current: (System|Light|Dark) theme/);
       return match ? match[1] : null;
-    };
+    }
 
     await step("Hover and verify tooltip shows current theme", async () => {
       const currentTheme = getThemeFromLabel();
@@ -354,7 +354,7 @@ export const AccessibleAriaLabels = meta.story({
   play: async ({ canvas, step, userEvent }) => {
     const button = canvas.getByRole("button");
 
-    const getThemeInfo = () => {
+    function getThemeInfo() {
       const label = button.getAttribute("aria-label") || "";
       const currentMatch = label.match(/Current: (System|Light|Dark) theme/);
       const nextMatch = label.match(/Click to switch to (System|Light|Dark) theme/);
@@ -362,7 +362,7 @@ export const AccessibleAriaLabels = meta.story({
         current: currentMatch ? currentMatch[1] : null,
         next: nextMatch ? nextMatch[1] : null
       };
-    };
+    }
 
     await step("Verify aria-label contains current and next theme info", async () => {
       const { current, next } = getThemeInfo();

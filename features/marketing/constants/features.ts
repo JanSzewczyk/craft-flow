@@ -7,7 +7,7 @@ export type FeatureSectionConfig = Omit<FeatureSectionProps, "illustration" | "c
   ctaIcon?: "camera";
 };
 
-export const FEATURES_CONFIG: FeatureSectionConfig[] = [
+export const FEATURES_CONFIG: Array<FeatureSectionConfig> = [
   {
     badge: {
       icon: CheckCircle,

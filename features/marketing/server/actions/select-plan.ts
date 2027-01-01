@@ -30,7 +30,7 @@ export async function selectPlan(planId: string): RedirectAction {
     }
 
     const clerkPlanIds = clerkPlansResult?.map((plan) => plan.slug) ?? [];
-    const localPlanIds: PlanId[] = PLANS.map((plan) => plan.id);
+    const localPlanIds: Array<PlanId> = PLANS.map((plan) => plan.id);
 
     const isValidClerkPlan = clerkPlanIds.includes(planId);
     const isValidLocalPlan = localPlanIds.includes(planId as PlanId);

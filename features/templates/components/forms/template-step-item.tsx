@@ -40,11 +40,11 @@ export function TemplateStepItemForm({ templateStep, canRemove, onUpdate, onRemo
         <Button aria-label="Edytuj etap" onClick={handleOpenEditDialog} size="icon" type="button" variant="ghost">
           <PencilIcon className="size-4" />
         </Button>
-        {canRemove && (
+        {canRemove ? (
           <Button aria-label="Usuń etap" onClick={onRemove} size="icon" type="button" variant="ghost">
             <TrashIcon className="size-4" />
           </Button>
-        )}
+        ) : null}
       </div>
 
       {isEditModalOpen ? (

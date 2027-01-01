@@ -4,11 +4,10 @@ import { getLogger } from "@logtape/logtape";
 import { render } from "@react-email/render";
 import { type CreateEmailResponseSuccess, Resend } from "resend";
 import { env } from "~/data/env/server";
+import { ContactEmail } from "~/features/contact/components/templates/contact-email";
 import type { ContactFormData } from "~/features/contact/schemas/contact-schema";
 import type { ActionResponse } from "~/lib/action-types";
 import { withRequestContext } from "~/lib/request-context";
-
-import { ContactEmail } from "../../components/templates/contact-email";
 
 const log = getLogger(["app", "contact", "actions"]);
 

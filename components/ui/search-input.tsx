@@ -33,6 +33,7 @@ export function SearchInput({ defaultValue, placeholder, className }: SearchInpu
   );
 
   React.useEffect(() => {
+    // biome-ignore lint/nursery/useReactCompiler: resets the input when the URL value changes; needs a refactor to drop the effect
     setValue(defaultValue);
   }, [defaultValue]);
 

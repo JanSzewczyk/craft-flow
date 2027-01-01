@@ -2,7 +2,6 @@
 
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@szum-tech/design-system";
 import { useRouter } from "next/navigation";
-import * as React from "react";
 import { ClientDetailsContent } from "~/features/crm/components/client-details-content";
 import type { ClientFormData } from "~/features/crm/schemas/client-schema";
 import type { Client } from "~/features/crm/types/client";

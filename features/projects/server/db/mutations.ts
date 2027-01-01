@@ -162,12 +162,12 @@ export async function reorderProjectSteps({
   dbClient = db
 }: {
   projectId: string;
-  steps: { id: string; orderIndex: number }[];
+  steps: Array<{ id: string; orderIndex: number }>;
   dbClient?: DbClient;
-}): Promise<SupabaseServiceResult<ProjectStep[]>> {
+}): Promise<SupabaseServiceResult<Array<ProjectStep>>> {
   try {
     const updated = await dbClient.transaction(async (tx) => {
-      const rows: ProjectStep[] = [];
+      const rows: Array<ProjectStep> = [];
       for (const step of steps) {
         const [row] = await tx
           .update(projectSteps)
@@ -214,7 +214,7 @@ export async function createProjectSteps({
   projectId: string;
   steps: Array<Pick<ProjectStep, "title" | "description" | "orderIndex">>;
   dbClient?: DbClient;
-}): Promise<SupabaseServiceResult<ProjectStep[]>> {
+}): Promise<SupabaseServiceResult<Array<ProjectStep>>> {
   try {
     const rows = await dbClient
       .insert(projectSteps)

@@ -44,10 +44,14 @@ export function OnboardingSuccess({
   const confetti = React.useMemo(
     () =>
       Array.from({ length: 50 }, (_, i) => ({
+        // biome-ignore lint/nursery/useReactCompiler: random confetti, generated once per mount
         color: CONFETTI_COLORS[Math.floor(Math.random() * CONFETTI_COLORS.length)],
+        // biome-ignore lint/nursery/useReactCompiler: random confetti, generated once per mount
         delay: `${Math.random() * 3}s`,
+        // biome-ignore lint/nursery/useReactCompiler: random confetti, generated once per mount
         duration: `${2 + Math.random() * 3}s`,
         id: i,
+        // biome-ignore lint/nursery/useReactCompiler: random confetti, generated once per mount
         left: `${Math.random() * 100}%`
       })),
     []

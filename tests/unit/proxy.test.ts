@@ -16,11 +16,11 @@ vi.mock("@clerk/nextjs/server", () => ({
     middlewareCallback = callback;
     return callback;
   }),
-  createRouteMatcher: vi.fn((patterns: string[]) => {
+  createRouteMatcher: vi.fn((patterns: Array<string>) => {
     return (request: NextRequest) => {
       const url = new URL(request.url);
       return patterns.some((p) => {
-        const regex = new RegExp("^" + p.replace("(.*)", ".*") + "$");
+        const regex = new RegExp(`^${p.replace("(.*)", ".*")}$`);
         return regex.test(url.pathname);
       });
     };

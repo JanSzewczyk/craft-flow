@@ -7,7 +7,7 @@ export function ContactFAQ() {
   return (
     <Accordion className="w-full" collapsible type="single">
       {CONTACT_FAQ_ITEMS.map((item, index) => (
-        <AccordionItem key={index} value={`contact-faq-${index}`}>
+        <AccordionItem key={item.question} value={`contact-faq-${index}`}>
           <AccordionTrigger>{item.question}</AccordionTrigger>
           <AccordionContent>
             <p className="text-body-sm text-muted-foreground">{item.answer}</p>

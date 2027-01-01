@@ -30,7 +30,7 @@ export function PlanLimitWidget({
         <CardContent className="space-y-2">
           <div className="flex items-center justify-between">
             <span className="text-muted-foreground text-heading-h4 uppercase">{planName}</span>
-            {isNearLimit && <AlertTriangleIcon aria-hidden="true" className="text-warning size-5" />}
+            {isNearLimit ? <AlertTriangleIcon aria-hidden="true" className="text-warning size-5" /> : null}
           </div>
 
           <div className="space-y-1">
@@ -43,25 +43,27 @@ export function PlanLimitWidget({
             </p>
           </div>
 
-          {!isUnlimited && <Progress className={isNearLimit ? "[&>div]:bg-warning" : undefined} value={usagePercent} />}
+          {!isUnlimited ? (
+            <Progress className={isNearLimit ? "[&>div]:bg-warning" : undefined} value={usagePercent} />
+          ) : null}
 
           <p className="text-muted-foreground text-body-sm">
             Licznik zresetuje się{" "}
             {periodResetDate.toLocaleDateString("pl-PL", { day: "numeric", month: "long", year: "numeric" })}
           </p>
 
-          {isNearLimit && (
+          {isNearLimit ? (
             <p className="text-small">
               Zbliżasz się do limitu swojego planu. Ulepsz konto, aby móc prowadzić nieograniczoną liczbę projektów
               jednocześnie.
             </p>
-          )}
+          ) : null}
 
-          {planId !== PlanId.PREMIUM && (
+          {planId !== PlanId.PREMIUM ? (
             <Button asChild>
               <Link href="/app/settings">Zmień plan</Link>
             </Button>
-          )}
+          ) : null}
         </CardContent>
       </Card>
     </aside>

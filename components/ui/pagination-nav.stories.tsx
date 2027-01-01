@@ -1,7 +1,7 @@
 import { expect } from "storybook/test";
 import preview from "~/.storybook/preview";
+import { paginationMetaBuilder } from "~/tests/builders/pagination.builder";
 import type { PaginationMeta } from "~/types/pagination";
-import { paginationMetaBuilder } from "../../tests/builders/pagination.builder";
 import { PaginationNav } from "./pagination-nav";
 
 const firstPagePagination: PaginationMeta = paginationMetaBuilder.one({ traits: "firstPage" });

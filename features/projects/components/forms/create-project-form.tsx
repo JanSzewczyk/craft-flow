@@ -27,10 +27,9 @@ import { useRouter } from "next/navigation";
 import * as React from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import type { Client } from "~/features/crm/types/client";
+import { type ProjectFormData, projectSchema } from "~/features/projects/schemas/project-schema";
 import type { Template } from "~/features/templates/server/db/schema";
 import type { RedirectAction } from "~/lib/action-types";
-
-import { type ProjectFormData, projectSchema } from "../../schemas/project-schema";
 
 type CreateProjectFormProps = {
   clients: Array<Client>;

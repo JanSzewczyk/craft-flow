@@ -28,7 +28,7 @@ import {
   SparklesIcon
 } from "lucide-react";
 import Link from "next/link";
-import React, { useTransition } from "react";
+import * as React from "react";
 import { type Plan, PlanId } from "~/features/billing/constants";
 import type { PlanFeatureFlags } from "~/features/billing/server";
 import { INDUSTRIES } from "~/features/onboarding/constants";
@@ -51,7 +51,7 @@ export function OnboardingSummary({
   onFinalizeAction,
   onBackAction
 }: OnboardingSummaryProps) {
-  const [isPending, startTransition] = useTransition();
+  const [isPending, startTransition] = React.useTransition();
 
   function handleFinalize() {
     startTransition(async () => {
@@ -105,7 +105,7 @@ export function OnboardingSummary({
         <ItemSeparator />
 
         {/* Branding — conditional */}
-        {planFeatures.branding && (
+        {planFeatures.branding ? (
           <>
             <Item>
               <ItemMedia>
@@ -115,20 +115,20 @@ export function OnboardingSummary({
                 <ItemTitle className="text-muted-foreground font-bold uppercase">Wygląd Portalu</ItemTitle>
                 <ItemDescription>
                   <span className="mt-1 flex items-center gap-6">
-                    {branding?.logoUrl && (
+                    {branding?.logoUrl ? (
                       <span className="text-foreground flex items-center gap-2 text-base font-medium">
                         <Avatar className="size-10">
                           <AvatarImage src={branding?.logoUrl} />
                         </Avatar>
                         Logo przesłane
                       </span>
-                    )}
-                    {branding?.brandColor && (
+                    ) : null}
+                    {branding?.brandColor ? (
                       <span className="flex items-center gap-3">
                         <ColorSwatch color={branding.brandColor} />
                         <span className="text-muted-foreground font-code uppercase">{branding.brandColor}</span>
                       </span>
-                    )}
+                    ) : null}
                   </span>
                 </ItemDescription>
               </ItemContent>
@@ -143,7 +143,7 @@ export function OnboardingSummary({
             </Item>
             <ItemSeparator />
           </>
-        )}
+        ) : null}
 
         {/* Szablon */}
         <Item>
@@ -162,18 +162,18 @@ export function OnboardingSummary({
                 <React.Fragment key={step.title}>
                   <div>
                     <p className="text-foreground text-sm font-semibold">{step.title}</p>
-                    {step.description && (
+                    {step.description ? (
                       <p className="text-muted-foreground text-body-xs mt-0.5">{step.description}</p>
-                    )}
+                    ) : null}
                   </div>
-                  {i < (templateConfig.steps?.length ?? 0) - 1 && (
+                  {i < (templateConfig.steps?.length ?? 0) - 1 ? (
                     <ArrowRightIcon className="text-muted-foreground/40 size-4 shrink-0" />
-                  )}
+                  ) : null}
                 </React.Fragment>
               ))}
-              {!templateConfig?.steps?.length && (
+              {!templateConfig?.steps?.length ? (
                 <span className="text-muted-foreground/60 text-base font-medium">—</span>
-              )}
+              ) : null}
             </div>
           </ItemContent>
           <ItemActions>
@@ -201,14 +201,14 @@ export function OnboardingSummary({
                 </ItemHeader>
                 <ItemDescription className="inline-flex items-center gap-x-3">
                   <span className="text-foreground">E-mail powitalny</span>
-                  {emailConfig?.emailSubject && (
+                  {emailConfig?.emailSubject ? (
                     <>
                       <span className="bg-muted-foreground/30 size-1 rounded-full" />
                       <em className="text-muted-foreground text-sm font-normal not-italic">
                         &bdquo;{emailConfig.emailSubject}...&ldquo;
                       </em>
                     </>
-                  )}
+                  ) : null}
                 </ItemDescription>
               </ItemContent>
               <ItemActions>

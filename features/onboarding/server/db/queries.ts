@@ -1,7 +1,7 @@
 import { getLogger } from "@logtape/logtape";
 
 import { eq } from "drizzle-orm";
-import { cache } from "react";
+import * as React from "react";
 import { type DbClient, db } from "~/lib/supabase/db";
 import { categorizeSupabaseError, SupabaseServiceError, type SupabaseServiceResult } from "~/lib/supabase/errors";
 
@@ -33,4 +33,4 @@ export async function getOnboardingState({
   }
 }
 
-export const getCachedOnboardingState = cache(getOnboardingState);
+export const getCachedOnboardingState = React.cache(getOnboardingState);

@@ -8,7 +8,7 @@ import * as React from "react";
 
 type Theme = "system" | "light" | "dark";
 
-const THEME_CYCLE: Theme[] = ["system", "light", "dark"];
+const THEME_CYCLE: Array<Theme> = ["system", "light", "dark"];
 
 const THEME_LABELS: Record<Theme, string> = {
   dark: "Dark theme",
@@ -37,26 +37,27 @@ export function ThemeToggle() {
 
   // Prevent hydration mismatch by only rendering after mount
   React.useEffect(() => {
+    // biome-ignore lint/nursery/useReactCompiler: next-themes needs a mounted flag to avoid a hydration mismatch
     setMounted(true);
   }, []);
 
   const currentTheme: Theme = (theme as Theme) ?? "system";
 
-  const cycleTheme = () => {
+  function cycleTheme() {
     const currentIndex = THEME_CYCLE.indexOf(currentTheme);
     const nextIndex = (currentIndex + 1) % THEME_CYCLE.length;
     const nextTheme = THEME_CYCLE[nextIndex];
     if (nextTheme) {
       setTheme(nextTheme);
     }
-  };
+  }
 
-  const handleKeyDown = (event: React.KeyboardEvent) => {
+  function handleKeyDown(event: React.KeyboardEvent) {
     if (event.key === "Enter" || event.key === " ") {
       event.preventDefault();
       cycleTheme();
     }
-  };
+  }
 
   // Render placeholder during SSR to prevent hydration mismatch
   if (!mounted) {
@@ -67,7 +68,7 @@ export function ThemeToggle() {
     );
   }
 
-  const renderIcon = () => {
+  function renderIcon() {
     // When theme is "system", show icon based on resolved theme
     if (currentTheme === "system") {
       return <MonitorIcon aria-hidden="true" className="size-4" />;
@@ -77,14 +78,14 @@ export function ThemeToggle() {
       return <SunIcon aria-hidden="true" className="size-4" />;
     }
     return <MoonIcon aria-hidden="true" className="size-4" />;
-  };
+  }
 
-  const getNextThemeLabel = (): string => {
+  function getNextThemeLabel(): string {
     const currentIndex = THEME_CYCLE.indexOf(currentTheme);
     const nextIndex = (currentIndex + 1) % THEME_CYCLE.length;
     const nextTheme = THEME_CYCLE[nextIndex];
     return nextTheme ? THEME_LABELS[nextTheme] : THEME_LABELS.system;
-  };
+  }
 
   return (
     <Tooltip>

@@ -10,7 +10,6 @@ import {
 } from "@szum-tech/design-system";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import * as React from "react";
 import { ProjectDetailTabsNav, ProjectSidebar } from "~/features/projects/components";
 import { deleteProjectAction } from "~/features/projects/server/actions/delete-project.action";
 import { updateProjectStatusAction } from "~/features/projects/server/actions/update-project-status.action";

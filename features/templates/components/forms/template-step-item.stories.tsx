@@ -1,6 +1,6 @@
 import { Sortable, SortableItem } from "@szum-tech/design-system";
 import type * as React from "react";
-import { expect, fn, waitFor, within } from "storybook/test";
+import { expect, fn, screen, waitFor } from "storybook/test";
 import preview from "~/.storybook/preview";
 import { TemplateStepItemForm } from "./template-step-item";
 
@@ -99,7 +99,7 @@ OpenEditDialog.test("Opens edit dialog when Edit button is clicked", async ({ ca
   await userEvent.click(editButton!);
 
   await waitFor(async () => {
-    await expect(within(document.body).getByText("Edytuj etap")).toBeVisible();
+    await expect(screen.getByText("Edytuj etap")).toBeVisible();
   });
 });
 
@@ -110,7 +110,7 @@ OpenEditDialog.test("Edit dialog shows pre-filled step title", async ({ canvas, 
   await userEvent.click(editButton!);
 
   await waitFor(async () => {
-    const titleInput = within(document.body).getByLabelText("Nazwa etapu");
+    const titleInput = screen.getByLabelText("Nazwa etapu");
     await expect(titleInput).toHaveValue("Pomiary");
   });
 });

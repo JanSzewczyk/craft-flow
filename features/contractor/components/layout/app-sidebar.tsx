@@ -32,9 +32,9 @@ type AppSidebarProps = {
 export function AppSidebar({ plan }: AppSidebarProps) {
   const pathname = usePathname();
 
-  const isActive = (segment: string) => {
+  function isActive(segment: string) {
     return pathname.startsWith(`/app/${segment}`);
-  };
+  }
 
   const isCompanyGroupActive = COMPANY_NAV_GROUP.items.some((item) => isActive(item.segment));
 

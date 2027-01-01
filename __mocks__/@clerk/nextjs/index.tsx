@@ -10,13 +10,13 @@ export const SignInButton = fn(({ children }: { children: React.ReactNode }) => 
   return <>{children}</>;
 }).mockName("SignInButton");
 
-export const ClerkProvider = ({ children }: { children: React.ReactNode }) => {
+export function ClerkProvider({ children }: { children: React.ReactNode }) {
   return <>{children}</>;
-};
+}
 
-export const UserButton = ({ children }: { children: React.ReactNode }) => {
+export function UserButton({ children }: { children: React.ReactNode }) {
   return <>{children}</>;
-};
+}
 
 const signOut = fn().mockName("signOut");
 

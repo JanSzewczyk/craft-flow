@@ -3,7 +3,7 @@
 import { Avatar, AvatarFallback, AvatarImage, Button } from "@szum-tech/design-system";
 
 import { BarChart3Icon, HomeIcon, LayoutDashboardIcon, SettingsIcon, UsersIcon } from "lucide-react";
-import type React from "react";
+import type * as React from "react";
 import { PhoneMockup } from "~/features/onboarding/components/phone-mockup";
 
 type BrandingPreviewProps = {

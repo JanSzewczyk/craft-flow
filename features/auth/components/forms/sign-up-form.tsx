@@ -1,14 +1,12 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button, Field, FieldError, FieldGroup, FieldLabel, Input, Separator, toast } from "@szum-tech/design-system";
-import { ZapIcon } from "lucide-react";
-import * as React from "react";
 import { useForm } from "react-hook-form";
 import { GoogleButton } from "~/features/auth/components/google-button";
 import { type SignUpFormData, signUpSchema } from "~/features/auth/schemas/sign-up-schema";
 
 type SignUpFormProps = {
-  onEmailSignUp: (data: SignUpFormData) => Promise<{ error?: string }>;
-  onGoogleSignUp: () => void;
+  onEmailSignUp(data: SignUpFormData): Promise<{ error?: string }>;
+  onGoogleSignUp(): void;
   variant?: "contractor" | "client";
   defaultEmail?: string;
 };

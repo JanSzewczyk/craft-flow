@@ -38,7 +38,7 @@ const STATUS_VARIANTS: Record<string, BadgeVariant> = {
 };
 
 type RecentActivityListProps = {
-  items: RecentActivityItem[];
+  items: Array<RecentActivityItem>;
 };
 
 export function RecentActivityList({ items }: RecentActivityListProps) {
@@ -83,7 +83,7 @@ export function RecentActivityList({ items }: RecentActivityListProps) {
                     </ItemActions>
                   </Link>
                 </Item>
-                {index < items.length - 1 && <ItemSeparator key={`sep-${item.projectId}`} />}
+                {index < items.length - 1 ? <ItemSeparator key={`sep-${item.projectId}`} /> : null}
               </React.Fragment>
             ))}
           </ItemGroup>

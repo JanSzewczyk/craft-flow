@@ -7,7 +7,7 @@ import { DEFAULT_EMAIL_PLACEHOLDERS } from "~/features/onboarding/constants";
 
 type EmailTemplateFormFieldsProps = {
   form: UseFormReturn<EmailFormData>;
-  placeholders?: string[];
+  placeholders?: Array<string>;
 };
 
 export function EmailTemplateFormFields({

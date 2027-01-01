@@ -30,7 +30,7 @@ import {
   PrivacyRightItem
 } from "~/features/marketing/components";
 
-const SECTIONS: readonly LegalSidebarSection[] = [
+const SECTIONS: ReadonlyArray<LegalSidebarSection> = [
   { icon: <BuildingIcon className="size-4" />, id: "administrator-danych", number: 1, title: "Administrator danych" },
   {
     icon: <DatabaseIcon className="size-4" />,

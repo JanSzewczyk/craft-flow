@@ -1,5 +1,5 @@
 import { getLogger } from "@logtape/logtape";
-import { cache } from "react";
+import * as React from "react";
 import { Role } from "~/features/auth/constants/roles";
 import { requireRole } from "~/features/auth/server/api/require-role";
 import { getPlanFeatures } from "~/features/billing/server";
@@ -28,7 +28,7 @@ const log = getLogger(["app", "templates", "service"]);
 // Read service (cached for request deduplication during render)
 // ---------------------------------------------------------------------------
 
-export const getTemplateList = cache(async function ({
+export const getTemplateList = React.cache(async function ({
   contractorId,
   options
 }: {
@@ -47,7 +47,7 @@ export type TemplateLimits = {
   max: number | null;
 };
 
-export const getTemplateLimits = cache(async function ({
+export const getTemplateLimits = React.cache(async function ({
   contractorId
 }: {
   contractorId: string;

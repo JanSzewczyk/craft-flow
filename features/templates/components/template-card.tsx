@@ -113,7 +113,7 @@ export function TemplateCard({ item, isLastTemplate, onDeleteAction, onDuplicate
           {item.previewSteps.length > 0 ? (
             <ItemGroup>
               {item.previewSteps.map((step, index) => (
-                <Item className="px-0 py-1" key={index}>
+                <Item className="px-0 py-1" key={item.previewSteps.slice(0, index + 1).join("/")}>
                   <ItemMedia className="font-code size-6" variant="icon">
                     0{index + 1}
                   </ItemMedia>

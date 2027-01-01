@@ -8,9 +8,9 @@ import {
 } from "~/features/auth/schemas/email-verification-schema";
 
 type EmailVerificationFormProps = {
-  onVerify: (data: EmailVerificationFormData) => Promise<{ error?: string }>;
-  onResend: () => Promise<{ error?: string }>;
-  onReset?: () => void;
+  onVerify(data: EmailVerificationFormData): Promise<{ error?: string }>;
+  onResend(): Promise<{ error?: string }>;
+  onReset?(): void;
 };
 
 export function EmailVerificationForm({ onVerify, onResend, onReset }: EmailVerificationFormProps) {
@@ -82,7 +82,7 @@ export function EmailVerificationForm({ onVerify, onResend, onReset }: EmailVeri
           </button>
         </div>
 
-        {onReset && (
+        {onReset ? (
           <Button
             className="text-muted-foreground hover:text-foreground font-medium hover:underline"
             onClick={onReset}
@@ -91,7 +91,7 @@ export function EmailVerificationForm({ onVerify, onResend, onReset }: EmailVeri
           >
             Wróć do logowania
           </Button>
-        )}
+        ) : null}
       </div>
     </div>
   );

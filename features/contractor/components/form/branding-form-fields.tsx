@@ -43,18 +43,18 @@ export type LogoState = { mode: "none" } | { mode: "url"; url: string } | { mode
 type BrandingFormFieldsProps = {
   form: UseFormReturn<BrandingFormData>;
   logoState: LogoState;
-  files: File[];
-  onFilesChange: (files: File[]) => void;
-  onUpload: (
-    files: File[],
+  files: Array<File>;
+  onFilesChange(files: Array<File>): void;
+  onUpload(
+    files: Array<File>,
     options: {
-      onProgress: (file: File, progress: number) => void;
-      onSuccess: (file: File) => void;
-      onError: (file: File, error: Error) => void;
+      onProgress(file: File, progress: number): void;
+      onSuccess(file: File): void;
+      onError(file: File, error: Error): void;
     }
-  ) => Promise<void>;
-  onRemoveLogo: () => void;
-  onFileReject: (file: File, message: string) => void;
+  ): Promise<void>;
+  onRemoveLogo(): void;
+  onFileReject(file: File, message: string): void;
 };
 
 function getFilenameFromUrl(url: string): string {
@@ -79,7 +79,7 @@ export function BrandingFormFields({
     <FieldGroup>
       <Field>
         <FieldLabel>Logo firmy</FieldLabel>
-        {logoState.mode === "url" && (
+        {logoState.mode === "url" ? (
           <Item role="listitem" variant="outline">
             <ItemMedia variant="image">
               <Image alt="Logo firmy" className="max-h-16 max-w-32" height="64" src={logoState.url} width="64" />
@@ -93,8 +93,8 @@ export function BrandingFormFields({
               </Button>
             </ItemActions>
           </Item>
-        )}
-        {logoState.mode === "none" && (
+        ) : null}
+        {logoState.mode === "none" ? (
           <FileUpload
             accept="image/png, image/jpeg, image/svg+xml"
             maxFiles={1}
@@ -114,8 +114,8 @@ export function BrandingFormFields({
               </div>
             </FileUploadDropzone>
           </FileUpload>
-        )}
-        {logoState.mode === "file" && (
+        ) : null}
+        {logoState.mode === "file" ? (
           <FileUpload
             accept="image/png, image/jpeg, image/svg+xml"
             maxFiles={1}
@@ -139,7 +139,7 @@ export function BrandingFormFields({
               ))}
             </FileUploadList>
           </FileUpload>
-        )}
+        ) : null}
         <FieldError errors={[form.formState.errors.logoUrl]} />
       </Field>
 

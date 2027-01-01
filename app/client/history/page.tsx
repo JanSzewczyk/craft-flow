@@ -9,7 +9,6 @@ import {
 } from "@szum-tech/design-system";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import * as React from "react";
 import { ClientProjectCard, ClientProjectsEmptyState, ClientProjectsNav } from "~/features/crm/components";
 import { getClientProjects } from "~/features/projects/server/services/projects.service";
 import { ProjectStatus } from "~/features/projects/types/project";

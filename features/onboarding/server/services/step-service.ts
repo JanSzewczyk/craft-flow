@@ -22,10 +22,10 @@ type BaseOnboardingPlanConfig = {
   requestedStep: OnboardingStep;
   /** `true` when `requestedStep` was not active for this plan and got corrected. */
   wasRedirected: boolean;
-  steps: StepConfig[];
+  steps: Array<StepConfig>;
   firstStep: OnboardingStep;
   lastStep: OnboardingStep;
-  isStepActive: (step: OnboardingStep) => boolean;
+  isStepActive(step: OnboardingStep): boolean;
 };
 
 type FirstStepConfig = BaseOnboardingPlanConfig & {
@@ -54,7 +54,7 @@ export type OnboardingPlanBaseConfig = Omit<
  * All possible onboarding steps in order.
  * Steps with a `condition` are included only when the condition returns true.
  */
-const STEP_PIPELINE: readonly (StepConfig & { condition?: (features: PlanFeatureFlags) => boolean })[] = [
+const STEP_PIPELINE: ReadonlyArray<StepConfig & { condition?(features: PlanFeatureFlags): boolean }> = [
   { label: "Firma", step: OnboardingStep.COMPANY_DETAILS },
   { condition: (f) => f.branding, label: "Branding", step: OnboardingStep.BRANDING },
   { label: "Szablony", step: OnboardingStep.TEMPLATE },
@@ -65,7 +65,7 @@ const STEP_PIPELINE: readonly (StepConfig & { condition?: (features: PlanFeature
 /** Index of a step in the full (unfiltered) pipeline — used for fallback resolution. */
 const PIPELINE_ORDER = new Map(STEP_PIPELINE.map((entry, i) => [entry.step, i]));
 
-function resolveActiveSteps(features: PlanFeatureFlags): StepConfig[] {
+function resolveActiveSteps(features: PlanFeatureFlags): Array<StepConfig> {
   return STEP_PIPELINE.filter((entry) => !entry.condition || entry.condition(features)).map(({ step, label }) => ({
     label,
     step
@@ -76,7 +76,7 @@ function resolveActiveSteps(features: PlanFeatureFlags): StepConfig[] {
  * When the requested step is not active, find the closest preceding active step.
  * Falls back to the first active step if nothing precedes it.
  */
-function resolveClosestActiveStep(requestedStep: OnboardingStep, activeSteps: StepConfig[]): OnboardingStep {
+function resolveClosestActiveStep(requestedStep: OnboardingStep, activeSteps: Array<StepConfig>): OnboardingStep {
   const requestedOrder = PIPELINE_ORDER.get(requestedStep) ?? 0;
 
   // Walk active steps in reverse — first one whose pipeline order is <= requested wins.

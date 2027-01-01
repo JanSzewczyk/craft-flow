@@ -11,7 +11,6 @@ import {
   TabsList,
   TabsTrigger
 } from "@szum-tech/design-system";
-import * as React from "react";
 import { EMAIL_TEMPLATE_TABS } from "~/features/contractor/constants/email-template-tabs";
 import { EMAIL_VARIABLES } from "~/features/contractor/constants/email-variables";
 import type { EmailFormData } from "~/features/contractor/schemas/email-schema";

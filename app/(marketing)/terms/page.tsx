@@ -1,5 +1,4 @@
 import { CreditCardIcon, FileTextIcon, GavelIcon, InfoIcon, SettingsIcon, ShieldIcon, UserIcon } from "lucide-react";
-import * as React from "react";
 
 import {
   LegalBreadcrumbs,
@@ -10,7 +9,7 @@ import {
   type LegalSidebarSection
 } from "~/features/marketing/components";
 
-const SECTIONS: readonly LegalSidebarSection[] = [
+const SECTIONS: ReadonlyArray<LegalSidebarSection> = [
   {
     icon: <FileTextIcon className="size-4" />,
     id: "postanowienia-ogolne",

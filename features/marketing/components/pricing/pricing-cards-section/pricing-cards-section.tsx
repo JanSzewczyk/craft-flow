@@ -16,8 +16,8 @@ export function PricingCardsSection() {
 
       <div className="mb-24 grid grid-cols-1 items-center gap-8 md:grid-cols-3">
         {PLANS.map((plan, index) => (
-          <div key={plan.id} className={plan.featured && index === 1 ? "order-first md:order-0" : ""}>
-            <PricingCard plan={plan} onSelectAction={selectPlan} />
+          <div className={plan.featured && index === 1 ? "order-first md:order-0" : ""} key={plan.id}>
+            <PricingCard onSelectAction={selectPlan} plan={plan} />
           </div>
         ))}
       </div>

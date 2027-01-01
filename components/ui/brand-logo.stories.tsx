@@ -1,14 +1,12 @@
 import { expect } from "storybook/test";
-
+import preview from "~/.storybook/preview";
 import { BrandLogo, CraftFlowLogo } from "./brand-logo";
 
-import preview from "~/.storybook/preview";
-
 const meta = preview.meta({
-  title: "Components/UI/Brand Logo",
   parameters: {
     layout: "centered"
-  }
+  },
+  title: "Components/UI/Brand Logo"
 });
 
 export const BrandLogoStory = meta.story({

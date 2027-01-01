@@ -1,6 +1,5 @@
-import { Star } from "lucide-react";
-
 import { Avatar, AvatarFallback, Card, CardHeader } from "@szum-tech/design-system";
+import { Star } from "lucide-react";
 import { STARS, TESTIMONIALS } from "~/features/marketing/constants";
 
 type TestimonialCardProps = {
@@ -13,9 +12,9 @@ type TestimonialCardProps = {
 
 function StarRating() {
   return (
-    <div className="flex gap-0.5" aria-label="Ocena 5 na 5 gwiazdek">
+    <div aria-label="Ocena 5 na 5 gwiazdek" className="flex gap-0.5">
       {STARS.map((i) => (
-        <Star key={i} className="h-4 w-4 fill-yellow-400 text-yellow-400" aria-hidden="true" />
+        <Star aria-hidden="true" className="h-4 w-4 fill-yellow-400 text-yellow-400" key={i} />
       ))}
     </div>
   );

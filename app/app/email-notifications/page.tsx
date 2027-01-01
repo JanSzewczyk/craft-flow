@@ -1,5 +1,3 @@
-import { type Metadata } from "next";
-
 import { auth } from "@clerk/nextjs/server";
 import { getLogger } from "@logtape/logtape";
 import {
@@ -10,6 +8,7 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator
 } from "@szum-tech/design-system";
+import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getPlanFeatures } from "~/features/billing/server";
@@ -41,7 +40,7 @@ async function loadData() {
 
     const [error, data] = await getEmailTemplateData({ contractorId: userId });
     if (error) {
-      log.error("Failed to load email template data", { userId, errorCode: error.code });
+      log.error("Failed to load email template data", { errorCode: error.code, userId });
       throw error;
     }
 
@@ -75,7 +74,7 @@ export default async function EmailNotificationsPage() {
 
       {canUseEmails ? (
         <EmailNotificationsEditor
-          defaultValues={data ? { emailSubject: data.subject, emailBody: data.body } : null}
+          defaultValues={data ? { emailBody: data.body, emailSubject: data.subject } : null}
           onSaveAction={updateEmailTemplateAction}
         />
       ) : (

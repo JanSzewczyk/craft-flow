@@ -1,7 +1,5 @@
 "use client";
 
-import { useOptimistic, useTransition } from "react";
-
 import {
   Badge,
   Button,
@@ -19,9 +17,9 @@ import {
   TimelineTitle,
   toast
 } from "@szum-tech/design-system";
-import { type ProjectStep } from "~/features/projects/types/project";
-import { type Project } from "~/features/projects/server/db/schema";
-import { ProjectStatus } from "~/features/projects/types/project";
+import { useOptimistic, useTransition } from "react";
+import type { Project } from "~/features/projects/server/db/schema";
+import { ProjectStatus, type ProjectStep } from "~/features/projects/types/project";
 import { type ActionResponse, isActionSuccess } from "~/lib/action-types";
 import { formatDate } from "~/utils/date";
 
@@ -39,14 +37,14 @@ function getStepStatus(index: number, activeIndex: number): StepStatus {
 }
 
 const badgeVariantByStatus: Record<StepStatus, "success" | "primary" | "secondary"> = {
-  completed: "success",
   active: "primary",
+  completed: "success",
   pending: "secondary"
 };
 
 const badgeLabelByStatus: Record<StepStatus, string> = {
-  completed: "Ukończono",
   active: "W trakcie",
+  completed: "Ukończono",
   pending: "Oczekuje"
 };
 
@@ -72,7 +70,7 @@ export function ProjectTimeline({ project, onUpdateStepAction }: ProjectTimeline
 
   function handleComplete(step: ProjectStep) {
     startTransition(async () => {
-      updateOptimistic({ ...step, isCompleted: true, completedAt: new Date() });
+      updateOptimistic({ ...step, completedAt: new Date(), isCompleted: true });
       const result = await onUpdateStepAction(step.id, project.id, true);
       if (isActionSuccess(result)) {
         toast.success("Etap został ukończony");
@@ -103,7 +101,7 @@ export function ProjectTimeline({ project, onUpdateStepAction }: ProjectTimeline
         const isActive = step.id === activeStep?.id;
 
         return (
-          <TimelineItem key={step.id} className="pb-0">
+          <TimelineItem className="pb-0" key={step.id}>
             <TimelineDot />
             <TimelineConnector />
             <TimelineContent>
@@ -123,7 +121,7 @@ export function ProjectTimeline({ project, onUpdateStepAction }: ProjectTimeline
                   <TimelineDescription>Ukończono: {formatDate(step.completedAt)}</TimelineDescription>
                 ) : null}
                 {isActive && !isLocked ? (
-                  <Button size="sm" className="mt-2" onClick={() => handleComplete(step)}>
+                  <Button className="mt-2" onClick={() => handleComplete(step)} size="sm">
                     Oznacz jako ukończone
                   </Button>
                 ) : null}

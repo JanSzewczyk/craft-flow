@@ -1,22 +1,5 @@
 "use client";
 
-import * as React from "react";
-
-import {
-  CalendarIcon,
-  CheckIcon,
-  CopyIcon,
-  EyeIcon,
-  LinkIcon,
-  Loader2Icon,
-  MailIcon,
-  MoreHorizontalIcon,
-  PhoneIcon,
-  PlayIcon,
-  RefreshCwIcon,
-  Trash2Icon
-} from "lucide-react";
-
 import {
   AlertDialog,
   AlertDialogAction,
@@ -39,14 +22,30 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
   Separator,
-  toast,
   Tooltip,
   TooltipContent,
-  TooltipTrigger
+  TooltipTrigger,
+  toast
 } from "@szum-tech/design-system";
-import { type Project } from "~/features/projects/server/db/schema";
+
+import {
+  CalendarIcon,
+  CheckIcon,
+  CopyIcon,
+  EyeIcon,
+  LinkIcon,
+  Loader2Icon,
+  MailIcon,
+  MoreHorizontalIcon,
+  PhoneIcon,
+  PlayIcon,
+  RefreshCwIcon,
+  Trash2Icon
+} from "lucide-react";
+import * as React from "react";
+import type { Project } from "~/features/projects/server/db/schema";
 import { ProjectStatus } from "~/features/projects/types/project";
-import { type ActionResponse, type RedirectAction, isActionSuccess } from "~/lib/action-types";
+import { type ActionResponse, isActionSuccess, type RedirectAction } from "~/lib/action-types";
 import { formatRelativeTime } from "~/utils/date";
 import { getInitials } from "~/utils/users";
 
@@ -135,16 +134,16 @@ export function ProjectSidebar({
             <div className="min-w-0 flex-1 space-y-1">
               <p className="truncate font-medium">{client.name}</p>
               <a
-                href={`mailto:${client.email}`}
                 className="text-muted-foreground hover:text-foreground flex items-center gap-1.5 truncate text-sm transition-colors"
+                href={`mailto:${client.email}`}
               >
                 <MailIcon className="size-3.5 shrink-0" />
                 {client.email}
               </a>
               {client.phone ? (
                 <a
-                  href={`tel:${client.phone}`}
                   className="text-muted-foreground hover:text-foreground flex items-center gap-1.5 text-sm transition-colors"
+                  href={`tel:${client.phone}`}
                 >
                   <PhoneIcon className="size-3.5 shrink-0" />
                   {client.phone}
@@ -171,7 +170,7 @@ export function ProjectSidebar({
           </CardTitle>
         </CardHeader>
         <CardContent className="flex flex-col gap-4">
-          <ProjectProgressBar totalSteps={steps.length} completedSteps={completedSteps} />
+          <ProjectProgressBar completedSteps={completedSteps} totalSteps={steps.length} />
 
           <Separator />
 
@@ -216,7 +215,7 @@ export function ProjectSidebar({
                   <Tooltip>
                     <TooltipTrigger asChild>
                       <span className="flex-1">
-                        <Button className="w-full" startIcon={<PlayIcon />} disabled>
+                        <Button className="w-full" disabled startIcon={<PlayIcon />}>
                           Aktywuj projekt
                         </Button>
                       </span>
@@ -230,8 +229,8 @@ export function ProjectSidebar({
                     <AlertDialogTrigger asChild>
                       <Button
                         className="flex-1"
-                        startIcon={isPending ? <Loader2Icon className="animate-spin" /> : <PlayIcon />}
                         disabled={isPending}
+                        startIcon={isPending ? <Loader2Icon className="animate-spin" /> : <PlayIcon />}
                       >
                         Aktywuj projekt
                       </Button>
@@ -254,17 +253,17 @@ export function ProjectSidebar({
 
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
-                    <Button variant="outline" size="icon" aria-label="Więcej opcji" disabled={isPending}>
+                    <Button aria-label="Więcej opcji" disabled={isPending} size="icon" variant="outline">
                       <MoreHorizontalIcon />
                     </Button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end">
                     <DropdownMenuItem
-                      variant="error"
                       onSelect={(e) => {
                         e.preventDefault();
                         setIsDeleteOpen(true);
                       }}
+                      variant="error"
                     >
                       <Trash2Icon />
                       Usuń projekt
@@ -272,7 +271,7 @@ export function ProjectSidebar({
                   </DropdownMenuContent>
                 </DropdownMenu>
 
-                <AlertDialog open={isDeleteOpen} onOpenChange={setIsDeleteOpen}>
+                <AlertDialog onOpenChange={setIsDeleteOpen} open={isDeleteOpen}>
                   <AlertDialogContent>
                     <AlertDialogHeader>
                       <AlertDialogTitle>Usunąć projekt?</AlertDialogTitle>
@@ -295,9 +294,9 @@ export function ProjectSidebar({
                   <AlertDialogTrigger asChild>
                     <Button
                       className="flex-1"
-                      variant={completedSteps === steps.length ? "default" : "secondary"}
-                      startIcon={isPending ? <Loader2Icon className="animate-spin" /> : <CheckIcon />}
                       disabled={isPending}
+                      startIcon={isPending ? <Loader2Icon className="animate-spin" /> : <CheckIcon />}
+                      variant={completedSteps === steps.length ? "default" : "secondary"}
                     >
                       Zakończ projekt
                     </Button>
@@ -320,7 +319,7 @@ export function ProjectSidebar({
 
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
-                    <Button variant="outline" size="icon" aria-label="Więcej opcji" disabled={isPending}>
+                    <Button aria-label="Więcej opcji" disabled={isPending} size="icon" variant="outline">
                       <MoreHorizontalIcon />
                     </Button>
                   </DropdownMenuTrigger>
@@ -335,7 +334,7 @@ export function ProjectSidebar({
             ) : null}
 
             {isCompleted ? (
-              <Button className="w-full" variant="outline" startIcon={<LinkIcon />} onClick={handleCopyLink}>
+              <Button className="w-full" onClick={handleCopyLink} startIcon={<LinkIcon />} variant="outline">
                 Kopiuj link dla klienta
               </Button>
             ) : null}

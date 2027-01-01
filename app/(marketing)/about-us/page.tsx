@@ -1,4 +1,4 @@
-import { type Metadata } from "next";
+import type { Metadata } from "next";
 
 import {
   AboutHeroSection,
@@ -9,14 +9,14 @@ import {
 } from "~/features/marketing/components";
 
 export const metadata: Metadata = {
-  title: "O nas",
   description:
     "Poznaj historię CraftFlow – zbudowane przez rzemieślnika dla rzemieślników. Nasza misja: koniec z telefonami od klientów.",
   openGraph: {
-    title: "O nas – CraftFlow",
     description: "Zbudowane przez rzemieślnika dla rzemieślników.",
+    title: "O nas – CraftFlow",
     type: "website"
-  }
+  },
+  title: "O nas"
 };
 
 export default function AboutUsPage() {
@@ -27,13 +27,13 @@ export default function AboutUsPage() {
       <ValuesSection />
       <TeamSection />
       <BottomCtaSection
-        heading="Dołącz do społeczności rzemieślników"
-        subheading="Zacznij 14-dniowy bezpłatny okres próbny. Bez karty kredytowej."
-        ctaLabel="Wypróbuj CraftFlow za darmo"
         ctaHref="/pricing"
-        urgencyMessage="Ostatnia szansa na ten miesiąc"
+        ctaLabel="Wypróbuj CraftFlow za darmo"
+        heading="Dołącz do społeczności rzemieślników"
         socialProofCount="200+"
         socialProofLabel="klientów zadowolonych"
+        subheading="Zacznij 14-dniowy bezpłatny okres próbny. Bez karty kredytowej."
+        urgencyMessage="Ostatnia szansa na ten miesiąc"
       />
     </div>
   );

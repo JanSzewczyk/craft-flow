@@ -1,15 +1,12 @@
 "use client";
 
-import { useForm } from "react-hook-form";
-
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button } from "@szum-tech/design-system";
+import { useForm } from "react-hook-form";
 import { expect, waitFor } from "storybook/test";
-import { clientSchema, type ClientFormData } from "~/features/crm/schemas/client-schema";
-
-import { ClientFormFields } from "./client-form-fields";
-
 import preview from "~/.storybook/preview";
+import { type ClientFormData, clientSchema } from "~/features/crm/schemas/client-schema";
+import { ClientFormFields } from "./client-form-fields";
 
 function FormWrapper({
   defaultValues,
@@ -19,19 +16,19 @@ function FormWrapper({
   isEmailLocked?: boolean;
 }) {
   const form = useForm<ClientFormData>({
-    resolver: zodResolver(clientSchema),
     defaultValues: {
-      name: "",
       email: "",
+      name: "",
       phone: null,
       ...defaultValues
-    }
+    },
+    resolver: zodResolver(clientSchema)
   });
 
   return (
-    <form onSubmit={form.handleSubmit(() => {})} noValidate>
+    <form noValidate onSubmit={form.handleSubmit(() => {})}>
       <ClientFormFields form={form} isEmailLocked={isEmailLocked} />
-      <Button type="submit" className="mt-4">
+      <Button className="mt-4" type="submit">
         Zapisz
       </Button>
     </form>
@@ -39,11 +36,11 @@ function FormWrapper({
 }
 
 const meta = preview.meta({
-  title: "Features/CRM/Forms/Client Form Fields",
   component: ClientFormFields,
   parameters: {
     layout: "padded"
-  }
+  },
+  title: "Features/CRM/Forms/Client Form Fields"
 });
 
 export const EmptyForm = meta.story({
@@ -71,7 +68,7 @@ EmptyForm.test("Shows validation errors on empty submit", async ({ canvas, userE
 });
 
 export const LockedEmail = meta.story({
-  render: () => <FormWrapper isEmailLocked defaultValues={{ name: "Jan Kowalski", email: "jan@gmail.com" }} />
+  render: () => <FormWrapper defaultValues={{ email: "jan@gmail.com", name: "Jan Kowalski" }} isEmailLocked />
 });
 
 LockedEmail.test("Email field is disabled when locked", async ({ canvas }) => {
@@ -87,8 +84,8 @@ export const WithValues = meta.story({
   render: () => (
     <FormWrapper
       defaultValues={{
-        name: "Anna Nowak",
         email: "anna@test.pl",
+        name: "Anna Nowak",
         phone: "+48 123 456 789"
       }}
     />

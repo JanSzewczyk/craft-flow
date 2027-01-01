@@ -1,8 +1,3 @@
-import * as React from "react";
-
-import { CalendarCheckIcon, CalendarIcon, MailIcon, PhoneIcon } from "lucide-react";
-import { type Metadata } from "next";
-
 import { auth } from "@clerk/nextjs/server";
 import { getLogger } from "@logtape/logtape";
 import {
@@ -20,8 +15,11 @@ import {
   CardContent,
   Separator
 } from "@szum-tech/design-system";
+import { CalendarCheckIcon, CalendarIcon, MailIcon, PhoneIcon } from "lucide-react";
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
+import * as React from "react";
 import { ClientProjectTimeline } from "~/features/crm/components";
 import { ProjectProgressBar, ProjectStatusBadge } from "~/features/projects/components";
 import { getClientProject } from "~/features/projects/server/services/projects.service";
@@ -39,13 +37,13 @@ async function loadData({ projectId }: { projectId: string }) {
       redirect("/sign-in");
     }
 
-    const [err, project] = await getClientProject({ userId, projectId });
+    const [err, project] = await getClientProject({ projectId, userId });
     if (err) {
-      log.error("Failed to load client project detail", { userId, projectId, errorCode: err.code });
+      log.error("Failed to load client project detail", { errorCode: err.code, projectId, userId });
       notFound();
     }
 
-    log.info("Successfully loaded client project detail", { userId, projectId });
+    log.info("Successfully loaded client project detail", { projectId, userId });
     return { project };
   });
 }
@@ -56,7 +54,7 @@ export async function generateMetadata({ params }: PageProps<"/client/projects/[
     const { isAuthenticated, userId } = await auth();
     if (!isAuthenticated || !userId) return { title: "Projekt" };
 
-    const [, project] = await getClientProject({ userId, projectId });
+    const [, project] = await getClientProject({ projectId, userId });
     return { title: project?.name ?? "Projekt" };
   });
 }
@@ -99,7 +97,7 @@ export default async function ClientProjectDetailPage({ params }: PageProps<"/cl
 
         <div className="space-y-3">
           <h2 className="text-heading-h3">Postęp projektu</h2>
-          <ProjectProgressBar totalSteps={project.totalSteps} completedSteps={project.completedSteps} />
+          <ProjectProgressBar completedSteps={project.completedSteps} totalSteps={project.totalSteps} />
           <p className="text-mute">
             Zakończone etapy {project.completedSteps} z {project.totalSteps}
           </p>
@@ -129,7 +127,7 @@ export default async function ClientProjectDetailPage({ params }: PageProps<"/cl
                 {project.startedAt ? (
                   <div className="flex items-center justify-between gap-4">
                     <div className="text-muted-foreground flex items-center gap-1.5">
-                      <CalendarIcon className="size-3.5 shrink-0" aria-hidden="true" />
+                      <CalendarIcon aria-hidden="true" className="size-3.5 shrink-0" />
                       <span className="text-body-sm">Data rozpoczęcia</span>
                     </div>
                     <time className="text-body-sm font-medium" dateTime={project.startedAt.toISOString()}>
@@ -141,7 +139,7 @@ export default async function ClientProjectDetailPage({ params }: PageProps<"/cl
                 {project.completedAt ? (
                   <div className="flex items-center justify-between gap-4">
                     <div className="text-muted-foreground flex items-center gap-1.5">
-                      <CalendarCheckIcon className="size-3.5 shrink-0" aria-hidden="true" />
+                      <CalendarCheckIcon aria-hidden="true" className="size-3.5 shrink-0" />
                       <span className="text-body-sm">Data zakończenia</span>
                     </div>
                     <time className="text-body-sm font-medium" dateTime={project.completedAt.toISOString()}>
@@ -160,7 +158,7 @@ export default async function ClientProjectDetailPage({ params }: PageProps<"/cl
               <div className="flex items-center gap-3">
                 <Avatar className="size-12">
                   {project.contractorLogoUrl ? (
-                    <AvatarImage src={project.contractorLogoUrl} alt={project.contractorCompanyName} />
+                    <AvatarImage alt={project.contractorCompanyName} src={project.contractorLogoUrl} />
                   ) : null}
                   <AvatarFallback>{getInitials(project.contractorCompanyName)}</AvatarFallback>
                 </Avatar>
@@ -173,11 +171,11 @@ export default async function ClientProjectDetailPage({ params }: PageProps<"/cl
 
               <div className="flex flex-row justify-end gap-2">
                 {project.contractorPhone ? (
-                  <Button asChild variant="outline" size="sm" startIcon={<PhoneIcon />}>
+                  <Button asChild size="sm" startIcon={<PhoneIcon />} variant="outline">
                     <a href={`tel:${project.contractorPhone}`}>Zadzwoń</a>
                   </Button>
                 ) : null}
-                <Button asChild variant="outline" size="sm" startIcon={<MailIcon />}>
+                <Button asChild size="sm" startIcon={<MailIcon />} variant="outline">
                   <a href={`mailto:${project.contractorEmail}`}>Napisz</a>
                 </Button>
               </div>

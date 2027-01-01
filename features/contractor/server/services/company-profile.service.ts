@@ -1,14 +1,13 @@
-import { cache } from "react";
-
 import { getLogger } from "@logtape/logtape";
+import { cache } from "react";
 import { Role } from "~/features/auth/constants/roles";
 import { requireRole } from "~/features/auth/server/api/require-role";
-import { type CompanyDetailsFormData } from "~/features/contractor/schemas";
+import type { CompanyDetailsFormData } from "~/features/contractor/schemas";
 import { updateContractorProfile } from "~/features/contractor/server/db/contractor-profile/mutations";
 import { getContractorProfile } from "~/features/contractor/server/db/contractor-profile/queries";
-import { type ContractorProfile } from "~/features/contractor/server/db/contractor-profile/schema";
+import type { ContractorProfile } from "~/features/contractor/server/db/contractor-profile/schema";
 import { deleteAddress, insertAddress, updateAddress } from "~/features/shared/server/db/addresses";
-import { type ServiceResult } from "~/lib/services/errors";
+import type { ServiceResult } from "~/lib/services/errors";
 import { withTransaction } from "~/lib/supabase/db";
 import { categorizeSupabaseError } from "~/lib/supabase/errors";
 
@@ -28,20 +27,20 @@ export const getCompanyProfile = cache(async function (userId: string): Promise<
 
   const [profileErr, profile] = await getContractorProfile({ contractorId: userId });
   if (profileErr) {
-    log.error("Failed to load contractor profile", { userId, errorCode: profileErr.code });
+    log.error("Failed to load contractor profile", { errorCode: profileErr.code, userId });
     return [profileErr, null];
   }
 
   return [
     null,
     {
+      address: profile.address,
       companyName: profile.companyName,
-      industry: profile.industry,
-      phone: profile.phone,
-      nip: profile.nip,
-      regon: profile.regon,
       email: profile.email,
-      address: profile.address
+      industry: profile.industry,
+      nip: profile.nip,
+      phone: profile.phone,
+      regon: profile.regon
     }
   ];
 });
@@ -58,23 +57,23 @@ export async function updateCompanyProfile(
 
   const [roleErr] = await requireRole(userId, [Role.CONTRACTOR]);
   if (roleErr) {
-    log.warn("Role check failed", { userId, operation: "updateCompanyProfile", errorCode: roleErr.code });
+    log.warn("Role check failed", { errorCode: roleErr.code, operation: "updateCompanyProfile", userId });
     return [roleErr, null];
   }
 
   const [profileErr, profile] = await getContractorProfile({ contractorId: userId });
   if (profileErr) {
-    log.error("Profile not found", { userId, operation: "updateCompanyProfile", errorCode: profileErr.code });
+    log.error("Profile not found", { errorCode: profileErr.code, operation: "updateCompanyProfile", userId });
     return [profileErr, null];
   }
 
   const profileFields = {
     companyName: data.companyName,
+    email: data.email,
     industry: data.industry,
-    phone: data.phone,
     nip: data.nip,
-    regon: data.regon,
-    email: data.email
+    phone: data.phone,
+    regon: data.regon
   };
   const { address } = data;
   const existingAddressId = profile.addressId;
@@ -120,13 +119,13 @@ export async function updateCompanyProfile(
     });
   } catch (error) {
     const serviceError = categorizeSupabaseError(error, "CompanyProfile");
-    log.error("Transaction failed", { userId, operation: "updateCompanyProfile", errorCode: serviceError.code });
+    log.error("Transaction failed", { errorCode: serviceError.code, operation: "updateCompanyProfile", userId });
     return [serviceError, null];
   }
 
   const [fetchErr, updated] = await getContractorProfile({ contractorId: userId });
   if (fetchErr) {
-    log.error("Re-fetch after update failed", { userId, operation: "updateCompanyProfile", errorCode: fetchErr.code });
+    log.error("Re-fetch after update failed", { errorCode: fetchErr.code, operation: "updateCompanyProfile", userId });
     return [fetchErr, null];
   }
 
@@ -134,13 +133,13 @@ export async function updateCompanyProfile(
   return [
     null,
     {
+      address: updated.address,
       companyName: updated.companyName,
-      industry: updated.industry,
-      phone: updated.phone,
-      nip: updated.nip,
-      regon: updated.regon,
       email: updated.email,
-      address: updated.address
+      industry: updated.industry,
+      nip: updated.nip,
+      phone: updated.phone,
+      regon: updated.regon
     }
   ];
 }

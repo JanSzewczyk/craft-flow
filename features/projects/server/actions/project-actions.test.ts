@@ -1,14 +1,14 @@
 const mocks = vi.hoisted(() => ({
   auth: vi.fn(),
-  revalidatePath: vi.fn(),
-  redirect: vi.fn(),
-  setToastCookie: vi.fn(),
   createProject: vi.fn(),
   deleteProject: vi.fn(),
-  updateProjectStatus: vi.fn(),
-  updateStepCompletion: vi.fn(),
+  getProjectByPublicToken: vi.fn(),
+  redirect: vi.fn(),
+  revalidatePath: vi.fn(),
+  setToastCookie: vi.fn(),
   trackClientView: vi.fn(),
-  getProjectByPublicToken: vi.fn()
+  updateProjectStatus: vi.fn(),
+  updateStepCompletion: vi.fn()
 }));
 
 vi.mock("server-only", () => ({}));
@@ -19,14 +19,15 @@ vi.mock("~/lib/toast/server/toast.cookie", () => ({ setToastCookie: mocks.setToa
 vi.mock("~/features/projects/server/services/projects.service", () => ({
   createProject: mocks.createProject,
   softDeleteProject: mocks.deleteProject,
+  trackClientView: mocks.trackClientView,
   updateProjectStatus: mocks.updateProjectStatus,
-  updateStepCompletion: mocks.updateStepCompletion,
-  trackClientView: mocks.trackClientView
+  updateStepCompletion: mocks.updateStepCompletion
 }));
 vi.mock("~/features/projects/server/db/queries", () => ({
   getProjectByPublicToken: mocks.getProjectByPublicToken
 }));
-import { projectFormBuilder, projectBuilder } from "~/features/projects/test/builders";
+
+import { projectBuilder, projectFormBuilder } from "~/features/projects/test/builders";
 import { ProjectStatus } from "~/features/projects/types/project";
 import { SupabaseServiceError } from "~/lib/supabase/errors";
 
@@ -40,7 +41,7 @@ const AUTHENTICATED = { isAuthenticated: true, userId: "user-1" };
 const UNAUTHENTICATED = { isAuthenticated: false, userId: null };
 
 const formData = projectFormBuilder.one();
-const mockProject = projectBuilder.one({ overrides: { id: "proj-1", contractorId: "user-1" } });
+const mockProject = projectBuilder.one({ overrides: { contractorId: "user-1", id: "proj-1" } });
 
 beforeEach(() => {
   vi.resetAllMocks();
@@ -54,32 +55,32 @@ describe("createProjectAction", () => {
   test("returns error when unauthenticated", async () => {
     mocks.auth.mockResolvedValue(UNAUTHENTICATED);
     const result = await createProjectAction(formData);
-    expect(result).toEqual({ success: false, error: "Nie jesteś zalogowany" });
+    expect(result).toEqual({ error: "Nie jesteś zalogowany", success: false });
     expect(mocks.createProject).not.toHaveBeenCalled();
   });
 
   test("returns error when service fails with unknown error", async () => {
     mocks.createProject.mockResolvedValue([SupabaseServiceError.unknown(), null]);
     const result = await createProjectAction(formData);
-    expect(result).toEqual({ success: false, error: "Wystąpił błąd serwera. Spróbuj ponownie." });
+    expect(result).toEqual({ error: "Wystąpił błąd serwera. Spróbuj ponownie.", success: false });
   });
 
   test("returns error when service fails with not_found", async () => {
     mocks.createProject.mockResolvedValue([SupabaseServiceError.notFound("Resource"), null]);
     const result = await createProjectAction(formData);
-    expect(result).toEqual({ success: false, error: "Nie znaleziono wymaganego zasobu" });
+    expect(result).toEqual({ error: "Nie znaleziono wymaganego zasobu", success: false });
   });
 
   test("returns error when service fails with limit_exceeded", async () => {
     mocks.createProject.mockResolvedValue([SupabaseServiceError.limitExceeded(10), null]);
     const result = await createProjectAction(formData);
-    expect(result).toEqual({ success: false, error: "Przekroczono limit projektów dla aktualnego planu" });
+    expect(result).toEqual({ error: "Przekroczono limit projektów dla aktualnego planu", success: false });
   });
 
   test("returns error when permission denied", async () => {
     mocks.createProject.mockResolvedValue([SupabaseServiceError.unauthorized(), null]);
     const result = await createProjectAction(formData);
-    expect(result).toEqual({ success: false, error: "Brak uprawnień do wykonania tej operacji" });
+    expect(result).toEqual({ error: "Brak uprawnień do wykonania tej operacji", success: false });
   });
 
   test("redirects to project page on success", async () => {
@@ -108,26 +109,26 @@ describe("deleteProjectAction", () => {
   test("returns error when unauthenticated", async () => {
     mocks.auth.mockResolvedValue(UNAUTHENTICATED);
     const result = await deleteProjectAction("proj-1");
-    expect(result).toEqual({ success: false, error: "Nie jesteś zalogowany" });
+    expect(result).toEqual({ error: "Nie jesteś zalogowany", success: false });
     expect(mocks.deleteProject).not.toHaveBeenCalled();
   });
 
   test("returns error when service fails with not_found", async () => {
     mocks.deleteProject.mockResolvedValue([SupabaseServiceError.notFound("Project"), null]);
     const result = await deleteProjectAction("proj-1");
-    expect(result).toEqual({ success: false, error: "Nie znaleziono wymaganego zasobu" });
+    expect(result).toEqual({ error: "Nie znaleziono wymaganego zasobu", success: false });
   });
 
   test("returns error when permission denied", async () => {
     mocks.deleteProject.mockResolvedValue([SupabaseServiceError.unauthorized(), null]);
     const result = await deleteProjectAction("proj-1");
-    expect(result).toEqual({ success: false, error: "Brak uprawnień do wykonania tej operacji" });
+    expect(result).toEqual({ error: "Brak uprawnień do wykonania tej operacji", success: false });
   });
 
   test("returns error on unknown service error", async () => {
     mocks.deleteProject.mockResolvedValue([SupabaseServiceError.unknown(), null]);
     const result = await deleteProjectAction("proj-1");
-    expect(result).toEqual({ success: false, error: "Wystąpił błąd serwera. Spróbuj ponownie." });
+    expect(result).toEqual({ error: "Wystąpił błąd serwera. Spróbuj ponownie.", success: false });
   });
 
   test("sets toast and redirects to projects list on success", async () => {
@@ -150,26 +151,26 @@ describe("updateProjectStatusAction", () => {
   test("returns error when unauthenticated", async () => {
     mocks.auth.mockResolvedValue(UNAUTHENTICATED);
     const result = await updateProjectStatusAction("proj-1", ProjectStatus.ACTIVE);
-    expect(result).toEqual({ success: false, error: "Nie jesteś zalogowany" });
+    expect(result).toEqual({ error: "Nie jesteś zalogowany", success: false });
     expect(mocks.updateProjectStatus).not.toHaveBeenCalled();
   });
 
   test("returns error when service fails with not_found", async () => {
     mocks.updateProjectStatus.mockResolvedValue([SupabaseServiceError.notFound("Project"), null]);
     const result = await updateProjectStatusAction("proj-1", ProjectStatus.ACTIVE);
-    expect(result).toEqual({ success: false, error: "Nie znaleziono wymaganego zasobu" });
+    expect(result).toEqual({ error: "Nie znaleziono wymaganego zasobu", success: false });
   });
 
   test("returns error when permission denied", async () => {
     mocks.updateProjectStatus.mockResolvedValue([SupabaseServiceError.unauthorized(), null]);
     const result = await updateProjectStatusAction("proj-1", ProjectStatus.ACTIVE);
-    expect(result).toEqual({ success: false, error: "Brak uprawnień do wykonania tej operacji" });
+    expect(result).toEqual({ error: "Brak uprawnień do wykonania tej operacji", success: false });
   });
 
   test("returns error on unknown service error", async () => {
     mocks.updateProjectStatus.mockResolvedValue([SupabaseServiceError.unknown(), null]);
     const result = await updateProjectStatusAction("proj-1", ProjectStatus.ACTIVE);
-    expect(result).toEqual({ success: false, error: "Wystąpił błąd serwera. Spróbuj ponownie." });
+    expect(result).toEqual({ error: "Wystąpił błąd serwera. Spróbuj ponownie.", success: false });
   });
 
   test("revalidates project and projects paths on success", async () => {
@@ -182,13 +183,13 @@ describe("updateProjectStatusAction", () => {
   test("returns success with activation message when status is ACTIVE", async () => {
     mocks.updateProjectStatus.mockResolvedValue([null, undefined]);
     const result = await updateProjectStatusAction("proj-1", ProjectStatus.ACTIVE);
-    expect(result).toEqual({ success: true, data: undefined, message: "Projekt został aktywowany" });
+    expect(result).toEqual({ data: undefined, message: "Projekt został aktywowany", success: true });
   });
 
   test("returns success with completion message when status is COMPLETED", async () => {
     mocks.updateProjectStatus.mockResolvedValue([null, undefined]);
     const result = await updateProjectStatusAction("proj-1", ProjectStatus.COMPLETED);
-    expect(result).toEqual({ success: true, data: undefined, message: "Projekt został zakończony" });
+    expect(result).toEqual({ data: undefined, message: "Projekt został zakończony", success: true });
   });
 
   test("calls service with correct contractorId, projectId and newStatus", async () => {
@@ -196,8 +197,8 @@ describe("updateProjectStatusAction", () => {
     await updateProjectStatusAction("proj-1", ProjectStatus.ACTIVE);
     expect(mocks.updateProjectStatus).toHaveBeenCalledWith({
       contractorId: "user-1",
-      projectId: "proj-1",
-      newStatus: ProjectStatus.ACTIVE
+      newStatus: ProjectStatus.ACTIVE,
+      projectId: "proj-1"
     });
   });
 });
@@ -208,26 +209,26 @@ describe("updateStepCompletionAction", () => {
   test("returns error when unauthenticated", async () => {
     mocks.auth.mockResolvedValue(UNAUTHENTICATED);
     const result = await updateStepCompletionAction("step-1", "proj-1", true);
-    expect(result).toEqual({ success: false, error: "Nie jesteś zalogowany" });
+    expect(result).toEqual({ error: "Nie jesteś zalogowany", success: false });
     expect(mocks.updateStepCompletion).not.toHaveBeenCalled();
   });
 
   test("returns error when service fails with not_found", async () => {
     mocks.updateStepCompletion.mockResolvedValue([SupabaseServiceError.notFound("ProjectStep"), null]);
     const result = await updateStepCompletionAction("step-1", "proj-1", true);
-    expect(result).toEqual({ success: false, error: "Nie znaleziono wymaganego zasobu" });
+    expect(result).toEqual({ error: "Nie znaleziono wymaganego zasobu", success: false });
   });
 
   test("returns error when permission denied", async () => {
     mocks.updateStepCompletion.mockResolvedValue([SupabaseServiceError.unauthorized(), null]);
     const result = await updateStepCompletionAction("step-1", "proj-1", true);
-    expect(result).toEqual({ success: false, error: "Brak uprawnień do wykonania tej operacji" });
+    expect(result).toEqual({ error: "Brak uprawnień do wykonania tej operacji", success: false });
   });
 
   test("returns error on unknown service error", async () => {
     mocks.updateStepCompletion.mockResolvedValue([SupabaseServiceError.unknown(), null]);
     const result = await updateStepCompletionAction("step-1", "proj-1", true);
-    expect(result).toEqual({ success: false, error: "Wystąpił błąd serwera. Spróbuj ponownie." });
+    expect(result).toEqual({ error: "Wystąpił błąd serwera. Spróbuj ponownie.", success: false });
   });
 
   test("revalidates project path on success", async () => {
@@ -239,13 +240,13 @@ describe("updateStepCompletionAction", () => {
   test("returns success on step marked completed", async () => {
     mocks.updateStepCompletion.mockResolvedValue([null, undefined]);
     const result = await updateStepCompletionAction("step-1", "proj-1", true);
-    expect(result).toEqual({ success: true, data: undefined });
+    expect(result).toEqual({ data: undefined, success: true });
   });
 
   test("returns success on step marked uncompleted", async () => {
     mocks.updateStepCompletion.mockResolvedValue([null, undefined]);
     const result = await updateStepCompletionAction("step-1", "proj-1", false);
-    expect(result).toEqual({ success: true, data: undefined });
+    expect(result).toEqual({ data: undefined, success: true });
   });
 
   test("calls service with correct arguments", async () => {
@@ -253,9 +254,9 @@ describe("updateStepCompletionAction", () => {
     await updateStepCompletionAction("step-1", "proj-1", true);
     expect(mocks.updateStepCompletion).toHaveBeenCalledWith({
       contractorId: "user-1",
-      stepId: "step-1",
+      isCompleted: true,
       projectId: "proj-1",
-      isCompleted: true
+      stepId: "step-1"
     });
   });
 });

@@ -1,10 +1,9 @@
 "use server";
 
-import { z } from "zod";
-
 import { getLogger } from "@logtape/logtape";
+import { z } from "zod";
 import { Role } from "~/features/auth/constants/roles";
-import { type ActionResponse } from "~/lib/action-types";
+import type { ActionResponse } from "~/lib/action-types";
 import { withRequestContext } from "~/lib/request-context";
 
 import { setUserMetadata } from "../api/set-user-metadata";
@@ -21,24 +20,24 @@ export async function completeSignUp(userId: string): ActionResponse<true> {
 
     if (!result.success) {
       return {
-        success: false,
-        error: "Invalid user ID provided."
+        error: "Invalid user ID provided.",
+        success: false
       };
     }
 
     const [error] = await setUserMetadata(result.data.userId, {
-      roles: [Role.CONTRACTOR],
-      onboardingComplete: false
+      onboardingComplete: false,
+      roles: [Role.CONTRACTOR]
     });
 
     if (error) {
-      log.error("Failed to complete sign-up", { userId: result.data.userId, errorCode: error.code });
+      log.error("Failed to complete sign-up", { errorCode: error.code, userId: result.data.userId });
       return {
-        success: false,
-        error: "Nie udało się dokończyć rejestracji. Spróbuj ponownie później."
+        error: "Nie udało się dokończyć rejestracji. Spróbuj ponownie później.",
+        success: false
       };
     }
 
-    return { success: true, data: true };
+    return { data: true, success: true };
   });
 }

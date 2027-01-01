@@ -1,1 +1,1 @@
-export { insertAddress, updateAddress, deleteAddress, type AddressData } from "./mutations";
+export { type AddressData, deleteAddress, insertAddress, updateAddress } from "./mutations";

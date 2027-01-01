@@ -12,16 +12,16 @@ import { expect } from "storybook/test";
 import preview from "~/.storybook/preview";
 
 import { clientContractorListItemBuilder, contractorListResultBuilder } from "~/features/projects/test/builders";
-import { type ContractorListResult } from "~/features/projects/types/contractor";
+import type { ContractorListResult } from "~/features/projects/types/contractor";
 
 import { ContractorsDataTable } from "./contractors-data-table";
 
 const meta = preview.meta({
-  title: "Features/CRM/Portal/Contractors Data Table",
   component: ContractorsDataTable,
   parameters: {
     layout: "padded"
-  }
+  },
+  title: "Features/CRM/Portal/Contractors Data Table"
 });
 
 export const Default = meta.story({

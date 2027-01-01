@@ -9,7 +9,7 @@ declare global {
   }
 
   interface UserPublicMetadata {
-    roles?: string[];
     onboardingComplete?: boolean;
+    roles?: string[];
   }
 }

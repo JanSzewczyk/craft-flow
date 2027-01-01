@@ -1,12 +1,11 @@
 "use client";
 
-import { useCallback } from "react";
+import { Button, Select, SelectContent, SelectItem } from "@szum-tech/design-system";
 
 import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
-
-import { Button, Select, SelectContent, SelectItem } from "@szum-tech/design-system";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { type PaginationMeta } from "~/types/pagination";
+import { useCallback } from "react";
+import type { PaginationMeta } from "~/types/pagination";
 
 const PER_PAGE_OPTIONS = [5, 10, 20, 50] as const;
 
@@ -46,7 +45,7 @@ export function ProjectsPagination({ pagination }: ProjectsPaginationProps) {
 
   const handlePerPageChange = useCallback(
     (value: string) => {
-      updateParams({ perPage: value === "10" ? undefined : value, page: undefined });
+      updateParams({ page: undefined, perPage: value === "10" ? undefined : value });
     },
     [updateParams]
   );
@@ -55,7 +54,7 @@ export function ProjectsPagination({ pagination }: ProjectsPaginationProps) {
     <div className="flex items-center justify-between">
       <div className="text-mute flex items-center gap-2">
         <span>Wierszy na stronę:</span>
-        <Select value={String(perPage)} onValueChange={handlePerPageChange}>
+        <Select onValueChange={handlePerPageChange} value={String(perPage)}>
           <SelectContent>
             {PER_PAGE_OPTIONS.map((option) => (
               <SelectItem key={option} value={String(option)}>
@@ -70,12 +69,12 @@ export function ProjectsPagination({ pagination }: ProjectsPaginationProps) {
         <span className="text-mute">
           Strona {page} z {totalPages}
         </span>
-        <Button variant="outline" size="icon" disabled={!hasPrevPage} onClick={() => handlePageChange(page - 1)}>
-          <ChevronLeftIcon className="size-4" aria-hidden="true" />
+        <Button disabled={!hasPrevPage} onClick={() => handlePageChange(page - 1)} size="icon" variant="outline">
+          <ChevronLeftIcon aria-hidden="true" className="size-4" />
           <span className="sr-only">Poprzednia strona</span>
         </Button>
-        <Button variant="outline" size="icon" disabled={!hasNextPage} onClick={() => handlePageChange(page + 1)}>
-          <ChevronRightIcon className="size-4" aria-hidden="true" />
+        <Button disabled={!hasNextPage} onClick={() => handlePageChange(page + 1)} size="icon" variant="outline">
+          <ChevronRightIcon aria-hidden="true" className="size-4" />
           <span className="sr-only">Następna strona</span>
         </Button>
       </div>

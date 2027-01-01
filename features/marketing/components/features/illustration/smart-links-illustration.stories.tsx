@@ -1,16 +1,14 @@
 import { expect } from "storybook/test";
-
+import preview from "~/.storybook/preview";
 import { SmartLinksIllustration } from "./smart-links-illustration";
 
-import preview from "~/.storybook/preview";
-
 const meta = preview.meta({
-  title: "Marketing/Features/Smart Links Illustration",
   component: SmartLinksIllustration,
-  tags: ["autodocs"],
   parameters: {
     layout: "centered"
-  }
+  },
+  tags: ["autodocs"],
+  title: "Marketing/Features/Smart Links Illustration"
 });
 
 export const SmartLinksIllustrationStory = meta.story({ name: "Smart Links" });

@@ -1,7 +1,6 @@
-import { BuildingIcon, MapPinIcon } from "lucide-react";
-
 import { Card, CardContent, CardHeader, CardTitle } from "@szum-tech/design-system";
-import { type CompanyProfile } from "~/features/contractor/server/services/company-profile.service";
+import { BuildingIcon, MapPinIcon } from "lucide-react";
+import type { CompanyProfile } from "~/features/contractor/server/services/company-profile.service";
 
 type ProfileFieldProps = {
   label: string;
@@ -60,9 +59,9 @@ export function CompanyProfileCards({ companyProfile }: CompanyProfileCardsProps
               <ProfileField label="Kraj" value={companyProfile.address.country} />
               {companyProfile.address.additionalInfo ? (
                 <ProfileField
+                  className="sm:col-span-2"
                   label="Informacje dodatkowe"
                   value={companyProfile.address.additionalInfo}
-                  className="sm:col-span-2"
                 />
               ) : null}
             </div>

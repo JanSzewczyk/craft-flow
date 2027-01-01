@@ -1,11 +1,11 @@
 import { addressSchema } from "./adress.schema";
 
 const VALID_ADDRESS = {
-  street: "ul. Przykładowa 12",
-  postalCode: "00-001",
+  additionalInfo: null,
   city: "Warszawa",
   country: "Polska",
-  additionalInfo: null
+  postalCode: "00-001",
+  street: "ul. Przykładowa 12"
 };
 
 describe("addressSchema", () => {

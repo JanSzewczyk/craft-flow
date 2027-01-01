@@ -1,7 +1,6 @@
-import { build } from "mimicry-js";
-
 import { faker } from "@faker-js/faker";
-import { type ProjectFormData } from "~/features/projects/schemas/project-schema";
+import { build } from "mimicry-js";
+import type { ProjectFormData } from "~/features/projects/schemas/project-schema";
 
 /**
  * Builder for ProjectFormData test data (mode: existing client).
@@ -19,13 +18,13 @@ import { type ProjectFormData } from "~/features/projects/schemas/project-schema
  */
 export const projectFormBuilder = build<ProjectFormData>({
   fields: {
-    name: () => faker.lorem.words(3),
-    description: () => null,
-    templateId: () => faker.string.uuid(),
     client: () => ({
-      mode: "existing" as const,
-      clientId: faker.string.uuid()
-    })
+      clientId: faker.string.uuid(),
+      mode: "existing" as const
+    }),
+    description: () => null,
+    name: () => faker.lorem.words(3),
+    templateId: () => faker.string.uuid()
   },
   traits: {
     withDescription: {
@@ -49,14 +48,14 @@ export const projectFormBuilder = build<ProjectFormData>({
  */
 export const projectFormWithNewClientBuilder = build<ProjectFormData>({
   fields: {
-    name: () => faker.lorem.words(3),
-    description: () => null,
-    templateId: () => faker.string.uuid(),
     client: () => ({
+      email: faker.internet.email(),
       mode: "new" as const,
       name: faker.person.fullName(),
-      email: faker.internet.email(),
       phone: null
-    })
+    }),
+    description: () => null,
+    name: () => faker.lorem.words(3),
+    templateId: () => faker.string.uuid()
   }
 });

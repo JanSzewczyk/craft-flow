@@ -12,7 +12,7 @@ export function SmartLinksIllustration() {
           <div className="mt-8 flex flex-col items-center p-6 text-center">
             {/* Logo */}
             <div className="bg-primary/10 text-primary mb-4 flex size-16 items-center justify-center rounded-2xl">
-              <User className="size-8" aria-hidden="true" />
+              <User aria-hidden="true" className="size-8" />
             </div>
             <h4 className="text-foreground text-lg font-bold">Twój Portal Klienta</h4>
             <p className="text-muted-foreground mt-2 text-xs">

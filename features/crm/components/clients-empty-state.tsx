@@ -1,5 +1,3 @@
-import { PlusIcon, UsersIcon } from "lucide-react";
-
 import {
   Button,
   Empty,
@@ -9,6 +7,7 @@ import {
   EmptyMedia,
   EmptyTitle
 } from "@szum-tech/design-system";
+import { PlusIcon, UsersIcon } from "lucide-react";
 import Link from "next/link";
 
 export function ClientsEmptyState() {

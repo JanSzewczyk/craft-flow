@@ -1,21 +1,19 @@
 import { expect, fn, screen, waitFor } from "storybook/test";
-
+import preview from "~/.storybook/preview";
 import { CookieSettingsModal } from "./cookie-settings-modal";
 
-import preview from "~/.storybook/preview";
-
 const meta = preview.meta({
-  title: "Components/Cookie Settings Modal",
-  component: CookieSettingsModal,
   args: {
-    open: true,
     onOpenChange: fn(),
+    onRejectOptional: fn(),
     onSave: fn(),
-    onRejectOptional: fn()
+    open: true
   },
+  component: CookieSettingsModal,
   parameters: {
     layout: "centered"
-  }
+  },
+  title: "Components/Cookie Settings Modal"
 });
 
 export const DefaultPreferences = meta.story({});

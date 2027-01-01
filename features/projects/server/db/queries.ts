@@ -1,30 +1,29 @@
-import * as React from "react";
+import { getLogger } from "@logtape/logtape";
 
 import { and, asc, count, desc, eq, gte, ilike, inArray, ne, or, sql } from "drizzle-orm";
-
-import { getLogger } from "@logtape/logtape";
+import * as React from "react";
 import { contractorProfile } from "~/features/contractor/server/db/contractor-profile/schema";
 import { clients } from "~/features/crm/server/db/schema";
-import {
-  type ClientContractorListItem,
-  type ContractorListOptions,
-  type ContractorListResult
+import type {
+  ClientContractorListItem,
+  ContractorListOptions,
+  ContractorListResult
 } from "~/features/projects/types/contractor";
 import {
-  ProjectStatus,
   type ClientProjectListItem,
   type ProjectListItem,
   type ProjectListOptions,
   type ProjectListResult,
   type ProjectRow,
+  ProjectStatus,
   type ProjectStep
 } from "~/features/projects/types/project";
 import { isFilterableStatus, type ProjectStatusFilter } from "~/features/projects/types/project-filter";
 import { addresses } from "~/features/shared/server/db/schema";
-import { db, type DbClient } from "~/lib/supabase/db";
+import { type DbClient, db } from "~/lib/supabase/db";
 import { categorizeSupabaseError, SupabaseServiceError, type SupabaseServiceResult } from "~/lib/supabase/errors";
 
-import { projectSteps, projects, type Project } from "./schema";
+import { type Project, projectSteps, projects } from "./schema";
 
 const log = getLogger(["app", "projects", "db"]);
 
@@ -62,14 +61,14 @@ export const getProjectById = React.cache(async function ({
 
     if (!row) {
       const error = SupabaseServiceError.notFound("Project");
-      log.error("Project not found", { projectId, errorCode: error.code });
+      log.error("Project not found", { errorCode: error.code, projectId });
       return [error, null];
     }
 
     return [null, row];
   } catch (error) {
     const serviceError = categorizeSupabaseError(error, "Project");
-    log.error("Failed to get project", { projectId, errorCode: serviceError.code });
+    log.error("Failed to get project", { errorCode: serviceError.code, projectId });
     return [serviceError, null];
   }
 });
@@ -86,7 +85,7 @@ export async function getProjectSteps({
     return [null, rows];
   } catch (error) {
     const serviceError = categorizeSupabaseError(error, "ProjectStep");
-    log.error("Failed to get project steps", { projectId, errorCode: serviceError.code });
+    log.error("Failed to get project steps", { errorCode: serviceError.code, projectId });
     return [serviceError, null];
   }
 }
@@ -106,9 +105,9 @@ export async function getProjectListByContractor({
 
     const stepCountSubquery = dbClient
       .select({
+        completedSteps: sql<number>`count(*) filter (where ${projectSteps.isCompleted} = true)`.as("completed_steps"),
         projectId: projectSteps.projectId,
-        totalSteps: count().as("total_steps"),
-        completedSteps: sql<number>`count(*) filter (where ${projectSteps.isCompleted} = true)`.as("completed_steps")
+        totalSteps: count().as("total_steps")
       })
       .from(projectSteps)
       .groupBy(projectSteps.projectId)
@@ -130,17 +129,17 @@ export async function getProjectListByContractor({
     const [items, countResult] = await Promise.all([
       dbClient
         .select({
-          id: projects.id,
-          name: projects.name,
-          status: projects.status,
           clientName: clients.name,
-          lastClientViewAt: projects.lastClientViewAt,
-          startedAt: projects.startedAt,
           completedAt: projects.completedAt,
+          completedSteps: sql<number>`coalesce(${stepCountSubquery.completedSteps}, 0)`,
           createdAt: projects.createdAt,
-          updatedAt: projects.updatedAt,
+          id: projects.id,
+          lastClientViewAt: projects.lastClientViewAt,
+          name: projects.name,
+          startedAt: projects.startedAt,
+          status: projects.status,
           totalSteps: sql<number>`coalesce(${stepCountSubquery.totalSteps}, 0)`,
-          completedSteps: sql<number>`coalesce(${stepCountSubquery.completedSteps}, 0)`
+          updatedAt: projects.updatedAt
         })
         .from(projects)
         .innerJoin(clients, eq(projects.clientId, clients.id))
@@ -164,12 +163,12 @@ export async function getProjectListByContractor({
       {
         items,
         pagination: {
-          totalCount,
-          totalPages,
           currentPage: page,
-          perPage,
           hasNextPage: page < totalPages,
-          hasPrevPage: page > 1
+          hasPrevPage: page > 1,
+          perPage,
+          totalCount,
+          totalPages
         }
       }
     ];
@@ -192,8 +191,8 @@ export async function getProjectCountsByStatus({
   try {
     const rows = await dbClient
       .select({
-        status: projects.status,
-        count: count()
+        count: count(),
+        status: projects.status
       })
       .from(projects)
       .where(and(eq(projects.contractorId, contractorId), ne(projects.status, ProjectStatus.DELETED)))
@@ -201,8 +200,8 @@ export async function getProjectCountsByStatus({
 
     let all = 0;
     const counts: ProjectCountsByStatus = {
-      ALL: 0,
       ACTIVE: 0,
+      ALL: 0,
       ARCHIVED: 0,
       COMPLETED: 0,
       DRAFT: 0
@@ -301,9 +300,9 @@ export async function getProjectListByClientIds({
   try {
     const stepCountSubquery = dbClient
       .select({
+        completedSteps: sql<number>`count(*) filter (where ${projectSteps.isCompleted} = true)`.as("completed_steps"),
         projectId: projectSteps.projectId,
-        totalSteps: count().as("total_steps"),
-        completedSteps: sql<number>`count(*) filter (where ${projectSteps.isCompleted} = true)`.as("completed_steps")
+        totalSteps: count().as("total_steps")
       })
       .from(projectSteps)
       .groupBy(projectSteps.projectId)
@@ -311,16 +310,16 @@ export async function getProjectListByClientIds({
 
     const rows = await dbClient
       .select({
+        completedAt: projects.completedAt,
+        completedSteps: sql<number>`coalesce(${stepCountSubquery.completedSteps}, 0)`,
+        contractorCompanyName: contractorProfile.companyName,
+        createdAt: projects.createdAt,
         id: projects.id,
         name: projects.name,
-        status: projects.status,
-        contractorCompanyName: contractorProfile.companyName,
-        totalSteps: sql<number>`coalesce(${stepCountSubquery.totalSteps}, 0)`,
-        completedSteps: sql<number>`coalesce(${stepCountSubquery.completedSteps}, 0)`,
         startedAt: projects.startedAt,
-        completedAt: projects.completedAt,
-        updatedAt: projects.updatedAt,
-        createdAt: projects.createdAt
+        status: projects.status,
+        totalSteps: sql<number>`coalesce(${stepCountSubquery.totalSteps}, 0)`,
+        updatedAt: projects.updatedAt
       })
       .from(projects)
       .innerJoin(contractorProfile, eq(projects.contractorId, contractorProfile.id))
@@ -353,42 +352,42 @@ function buildContractorListItem(row: {
   addressAdditionalInfo: string | null;
 }): ClientContractorListItem {
   return {
-    id: row.id,
-    companyName: row.companyName,
-    industry: row.industry,
-    email: row.email,
-    phone: row.phone,
-    logoUrl: row.logoUrl,
-    brandColor: row.brandColor,
-    projectCount: row.projectCount,
     activeProjectCount: row.activeProjectCount,
     address: row.addressStreet
       ? {
-          street: row.addressStreet,
-          postalCode: row.addressPostalCode!,
+          additionalInfo: row.addressAdditionalInfo ?? null,
           city: row.addressCity!,
           country: row.addressCountry!,
-          additionalInfo: row.addressAdditionalInfo ?? null
+          postalCode: row.addressPostalCode!,
+          street: row.addressStreet
         }
-      : null
+      : null,
+    brandColor: row.brandColor,
+    companyName: row.companyName,
+    email: row.email,
+    id: row.id,
+    industry: row.industry,
+    logoUrl: row.logoUrl,
+    phone: row.phone,
+    projectCount: row.projectCount
   };
 }
 
 const CONTRACTOR_SELECT = (dbClient: DbClient) => ({
-  id: contractorProfile.id,
-  companyName: contractorProfile.companyName,
-  industry: contractorProfile.industry,
-  email: contractorProfile.email,
-  phone: contractorProfile.phone,
-  logoUrl: contractorProfile.logoUrl,
-  brandColor: contractorProfile.brandColor,
-  projectCount: sql<number>`cast(count(${projects.id}) as int)`,
   activeProjectCount: sql<number>`cast(count(${projects.id}) filter (where ${projects.status} = ${ProjectStatus.ACTIVE}) as int)`,
-  addressStreet: addresses.street,
-  addressPostalCode: addresses.postalCode,
+  addressAdditionalInfo: addresses.additionalInfo,
   addressCity: addresses.city,
   addressCountry: addresses.country,
-  addressAdditionalInfo: addresses.additionalInfo
+  addressPostalCode: addresses.postalCode,
+  addressStreet: addresses.street,
+  brandColor: contractorProfile.brandColor,
+  companyName: contractorProfile.companyName,
+  email: contractorProfile.email,
+  id: contractorProfile.id,
+  industry: contractorProfile.industry,
+  logoUrl: contractorProfile.logoUrl,
+  phone: contractorProfile.phone,
+  projectCount: sql<number>`cast(count(${projects.id}) as int)`
 });
 
 const CONTRACTOR_GROUP_BY = [
@@ -451,12 +450,12 @@ export async function getContractorListByClientIds({
       {
         items: rows.map(buildContractorListItem),
         pagination: {
-          totalCount,
-          totalPages,
           currentPage: page,
-          perPage,
           hasNextPage: page < totalPages,
-          hasPrevPage: page > 1
+          hasPrevPage: page > 1,
+          perPage,
+          totalCount,
+          totalPages
         }
       }
     ];
@@ -517,20 +516,20 @@ export async function getProjectLastClientViewAt({
 }): Promise<SupabaseServiceResult<Date | null>> {
   try {
     const row = await dbClient.query.projects.findFirst({
-      where: eq(projects.id, projectId),
-      columns: { lastClientViewAt: true }
+      columns: { lastClientViewAt: true },
+      where: eq(projects.id, projectId)
     });
 
     if (!row) {
       const error = SupabaseServiceError.notFound("Project");
-      log.error("Project not found for lastClientViewAt check", { projectId, errorCode: error.code });
+      log.error("Project not found for lastClientViewAt check", { errorCode: error.code, projectId });
       return [error, null];
     }
 
     return [null, row.lastClientViewAt ?? null];
   } catch (error) {
     const serviceError = categorizeSupabaseError(error, "Project");
-    log.error("Failed to get project lastClientViewAt", { projectId, errorCode: serviceError.code });
+    log.error("Failed to get project lastClientViewAt", { errorCode: serviceError.code, projectId });
     return [serviceError, null];
   }
 }

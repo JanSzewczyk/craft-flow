@@ -1,25 +1,25 @@
-import { type BaseServiceError } from "~/lib/services/errors";
+import type { BaseServiceError } from "~/lib/services/errors";
 
 export function mapProjectServiceError(error: BaseServiceError): { success: false; error: string } {
   if (error.isPermissionDenied) {
-    return { success: false, error: "Brak uprawnień do wykonania tej operacji" };
+    return { error: "Brak uprawnień do wykonania tej operacji", success: false };
   }
 
   if (error.isNotFound) {
-    return { success: false, error: "Nie znaleziono wymaganego zasobu" };
+    return { error: "Nie znaleziono wymaganego zasobu", success: false };
   }
 
   if (error.isAlreadyExists) {
-    return { success: false, error: "Klient o tym adresie e-mail już istnieje" };
+    return { error: "Klient o tym adresie e-mail już istnieje", success: false };
   }
 
   if (error.isValidation) {
-    return { success: false, error: "Dane są nieprawidłowe" };
+    return { error: "Dane są nieprawidłowe", success: false };
   }
 
   if (error.isLimitExceeded) {
-    return { success: false, error: "Przekroczono limit projektów dla aktualnego planu" };
+    return { error: "Przekroczono limit projektów dla aktualnego planu", success: false };
   }
 
-  return { success: false, error: "Wystąpił błąd serwera. Spróbuj ponownie." };
+  return { error: "Wystąpił błąd serwera. Spróbuj ponownie.", success: false };
 }

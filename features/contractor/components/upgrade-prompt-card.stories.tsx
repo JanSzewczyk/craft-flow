@@ -1,8 +1,6 @@
 import { expect } from "storybook/test";
-
-import { UpgradePromptCard } from "./upgrade-prompt-card";
-
 import preview from "~/.storybook/preview";
+import { UpgradePromptCard } from "./upgrade-prompt-card";
 
 /*
  * Test plan:
@@ -14,14 +12,14 @@ import preview from "~/.storybook/preview";
  */
 
 const meta = preview.meta({
-  title: "Features/Contractor/Upgrade Prompt Card",
   component: UpgradePromptCard,
   parameters: {
     layout: "padded",
     nextjs: {
       appDirectory: true
     }
-  }
+  },
+  title: "Features/Contractor/Upgrade Prompt Card"
 });
 
 // ---------------------------------------------------------------------------
@@ -29,10 +27,10 @@ const meta = preview.meta({
 // ---------------------------------------------------------------------------
 
 export const BrandingVariant = meta.story({
-  name: "Branding Variant",
   args: {
     variant: "branding"
-  }
+  },
+  name: "Branding Variant"
 });
 
 BrandingVariant.test("Renders all expected content", async ({ canvas, step }) => {
@@ -62,10 +60,10 @@ BrandingVariant.test("Upgrade button links to settings page", async ({ canvas })
 // ---------------------------------------------------------------------------
 
 export const EmailVariant = meta.story({
-  name: "Email Variant",
   args: {
     variant: "email"
-  }
+  },
+  name: "Email Variant"
 });
 
 EmailVariant.test("Renders all expected content", async ({ canvas, step }) => {

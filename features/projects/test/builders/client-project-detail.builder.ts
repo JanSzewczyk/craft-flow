@@ -1,6 +1,5 @@
-import { build } from "mimicry-js";
-
 import { faker } from "@faker-js/faker";
+import { build } from "mimicry-js";
 import { type ClientProjectDetail, ProjectStatus } from "~/features/projects/types/project";
 
 import { clientProjectStepBuilder } from "./client-project-step.builder";
@@ -19,46 +18,46 @@ import { clientProjectStepBuilder } from "./client-project-step.builder";
  */
 export const clientProjectDetailBuilder = build<ClientProjectDetail>({
   fields: {
-    id: () => faker.string.uuid(),
-    name: () => faker.lorem.words(3),
-    status: ProjectStatus.DRAFT,
-    contractorCompanyName: () => faker.company.name(),
-    totalSteps: () => 0,
-    completedSteps: () => 0,
-    startedAt: () => null,
     completedAt: () => null,
-    updatedAt: () => faker.date.recent(),
+    completedSteps: () => 0,
+    contractorCompanyName: () => faker.company.name(),
+    contractorEmail: () => faker.internet.email(),
+    contractorLogoUrl: () => null,
+    contractorPhone: () => null,
     createdAt: () => faker.date.past(),
     description: () => null,
-    contractorEmail: () => faker.internet.email(),
-    contractorPhone: () => null,
-    contractorLogoUrl: () => null,
-    steps: () => []
+    id: () => faker.string.uuid(),
+    name: () => faker.lorem.words(3),
+    startedAt: () => null,
+    status: ProjectStatus.DRAFT,
+    steps: () => [],
+    totalSteps: () => 0,
+    updatedAt: () => faker.date.recent()
   },
   traits: {
-    withSteps: {
-      overrides: {
-        steps: () => clientProjectStepBuilder.many(3),
-        totalSteps: () => 3,
-        completedSteps: () => 0,
-        status: ProjectStatus.ACTIVE,
-        startedAt: () => faker.date.past()
-      }
-    },
     withCompletedSteps: {
       overrides: {
-        steps: () => clientProjectStepBuilder.many(3, { traits: "completed" }),
-        totalSteps: () => 3,
+        completedAt: () => faker.date.recent(),
         completedSteps: () => 3,
-        status: ProjectStatus.COMPLETED,
         startedAt: () => faker.date.past(),
-        completedAt: () => faker.date.recent()
+        status: ProjectStatus.COMPLETED,
+        steps: () => clientProjectStepBuilder.many(3, { traits: "completed" }),
+        totalSteps: () => 3
       }
     },
     withContactInfo: {
       overrides: {
-        contractorPhone: () => faker.phone.number(),
-        contractorLogoUrl: () => faker.image.url()
+        contractorLogoUrl: () => faker.image.url(),
+        contractorPhone: () => faker.phone.number()
+      }
+    },
+    withSteps: {
+      overrides: {
+        completedSteps: () => 0,
+        startedAt: () => faker.date.past(),
+        status: ProjectStatus.ACTIVE,
+        steps: () => clientProjectStepBuilder.many(3),
+        totalSteps: () => 3
       }
     }
   }

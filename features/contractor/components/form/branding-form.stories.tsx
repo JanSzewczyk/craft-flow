@@ -1,7 +1,6 @@
 import { expect, fn, screen, waitFor } from "storybook/test";
-import { brandingFormBuilder } from "~/features/contractor/test/builders";
-
 import preview from "~/.storybook/preview";
+import { brandingFormBuilder } from "~/features/contractor/test/builders";
 
 import { BrandingForm } from "./branding-form";
 
@@ -21,19 +20,19 @@ import { BrandingForm } from "./branding-form";
  */
 
 const meta = preview.meta({
-  title: "Features/Contractor/Form/Branding Form",
+  args: {
+    onSaveAction: fn(
+      async () => ({ error: "Nie udało się zapisać zmian", success: false as const }) as unknown as never
+    ),
+    uploadLogoAction: fn(
+      async () => ({ data: { url: "https://example.com/logo.png" }, success: true as const }) as unknown as never
+    )
+  },
   component: BrandingForm,
   parameters: {
     layout: "padded"
   },
-  args: {
-    onSaveAction: fn(
-      async () => ({ success: false as const, error: "Nie udało się zapisać zmian" }) as unknown as never
-    ),
-    uploadLogoAction: fn(
-      async () => ({ success: true as const, data: { url: "https://example.com/logo.png" } }) as unknown as never
-    )
-  }
+  title: "Features/Contractor/Form/Branding Form"
 });
 
 // ---------------------------------------------------------------------------
@@ -71,17 +70,17 @@ EmptyForm.test("Action buttons are rendered and accessible", async ({ canvas }) 
 
 const existingBranding = brandingFormBuilder.one({
   overrides: {
-    logoUrl: "https://placehold.co/64x64/2563EB/white?text=Logo",
-    brandColor: "#2563EB"
+    brandColor: "#2563EB",
+    logoUrl: "https://placehold.co/64x64/2563EB/white?text=Logo"
   }
 });
 
 export const WithExistingBranding = meta.story({
-  name: "With Existing Branding",
   args: {
     defaultValues: existingBranding,
-    onSaveAction: fn(async () => ({ success: true as const, message: "Zapisano" }) as unknown as never)
-  }
+    onSaveAction: fn(async () => ({ message: "Zapisano", success: true as const }) as unknown as never)
+  },
+  name: "With Existing Branding"
 });
 
 WithExistingBranding.test("Renders existing logo instead of upload dropzone", async ({ canvas }) => {
@@ -111,13 +110,13 @@ WithExistingBranding.test("Calls onSaveAction when form is dirty and valid", asy
 // ---------------------------------------------------------------------------
 
 export const SubmitError = meta.story({
-  name: "Submit Error",
   args: {
     defaultValues: brandingFormBuilder.one({ overrides: { brandColor: "#2563EB" } }),
     onSaveAction: fn(
-      async () => ({ success: false as const, error: "Nie udało się zapisać zmian" }) as unknown as never
+      async () => ({ error: "Nie udało się zapisać zmian", success: false as const }) as unknown as never
     )
-  }
+  },
+  name: "Submit Error"
 });
 
 SubmitError.test("Shows error toast when onSaveAction returns failure", async ({ canvas, userEvent, args }) => {

@@ -1,20 +1,18 @@
 import { expect, fn, waitFor, within } from "storybook/test";
+import preview from "~/.storybook/preview";
 import { templateFormBuilder } from "~/features/templates/test/builders";
-
 import { TemplateForm } from "./template-form";
 
-import preview from "~/.storybook/preview";
-
 const meta = preview.meta({
-  title: "Features/Onboarding/Forms/Template Form",
+  args: {
+    onBackAction: fn(),
+    onContinueAction: fn(async () => ({ data: null, success: true as const })) as never
+  },
   component: TemplateForm,
   parameters: {
     layout: "padded"
   },
-  args: {
-    onContinueAction: fn(async () => ({ success: true as const, data: null })) as never,
-    onBackAction: fn()
-  }
+  title: "Features/Onboarding/Forms/Template Form"
 });
 
 export const DefaultSteps = meta.story({});

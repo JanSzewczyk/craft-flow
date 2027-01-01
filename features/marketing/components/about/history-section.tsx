@@ -1,6 +1,5 @@
-import { Mail } from "lucide-react";
-
 import { Button, Card } from "@szum-tech/design-system";
+import { Mail } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 
@@ -23,7 +22,7 @@ export function HistorySection() {
             </div>
 
             <div className="pt-4">
-              <Button asChild variant="outline" startIcon={<Mail aria-hidden="true" />}>
+              <Button asChild startIcon={<Mail aria-hidden="true" />} variant="outline">
                 <Link href="/contact">Skontaktuj się z nami</Link>
               </Button>
             </div>
@@ -31,12 +30,12 @@ export function HistorySection() {
 
           <div className="group relative overflow-hidden rounded-3xl">
             <Image
-              src="https://lh3.googleusercontent.com/aida-public/AB6AXuCNhFAVDT6HZQBc0WQQig7kwD0aL9uzm_-rXXYB2F2d1uAxVqMUuGNaKjjP7ipMTGolrG8fIqo-6hgUNdQfErB4PdGvYwKNSnqIWhkINgCjtBImH1fUvfSj3F2mwZ1fGrOF2tmDySK81DCYbzcXZ45R2E3wEomwPgjl1YOAMRkm0UO1J_slsgAMokOSFUfT4eYjPDKz_5XP0sw2zNE1Op2T6xEwtuXoGOj-9v1yt6gj7DUbM0rH3xuU2BCMfVL0uKAzpWY0eE-ltfw"
               alt="Artisan workshop with tools"
               className="h-full w-full object-cover grayscale transition-all duration-300 group-hover:grayscale-0"
-              width={800}
               height={600}
               loading="lazy"
+              src="https://lh3.googleusercontent.com/aida-public/AB6AXuCNhFAVDT6HZQBc0WQQig7kwD0aL9uzm_-rXXYB2F2d1uAxVqMUuGNaKjjP7ipMTGolrG8fIqo-6hgUNdQfErB4PdGvYwKNSnqIWhkINgCjtBImH1fUvfSj3F2mwZ1fGrOF2tmDySK81DCYbzcXZ45R2E3wEomwPgjl1YOAMRkm0UO1J_slsgAMokOSFUfT4eYjPDKz_5XP0sw2zNE1Op2T6xEwtuXoGOj-9v1yt6gj7DUbM0rH3xuU2BCMfVL0uKAzpWY0eE-ltfw"
+              width={800}
             />
           </div>
         </Card>

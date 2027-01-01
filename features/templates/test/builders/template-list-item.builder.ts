@@ -1,7 +1,6 @@
-import { build } from "mimicry-js";
-
 import { faker } from "@faker-js/faker";
-import { type TemplateListItem } from "~/features/templates/server/db/queries";
+import { build } from "mimicry-js";
+import type { TemplateListItem } from "~/features/templates/server/db/queries";
 
 /**
  * Builder for TemplateListItem test data.
@@ -19,38 +18,38 @@ import { type TemplateListItem } from "~/features/templates/server/db/queries";
  */
 export const templateListItemBuilder = build<TemplateListItem>({
   fields: {
-    id: () => faker.string.uuid(),
-    name: () => faker.lorem.sentence({ min: 3, max: 5 }),
-    description: () => faker.lorem.sentence(),
-    stepsCount: () => faker.number.int({ min: 4, max: 8 }),
-    previewSteps: () => [
-      faker.lorem.sentence({ min: 3, max: 5 }),
-      faker.lorem.sentence({ min: 3, max: 5 }),
-      faker.lorem.sentence({ min: 3, max: 5 })
-    ],
     createdAt: () => faker.date.past(),
+    description: () => faker.lorem.sentence(),
+    id: () => faker.string.uuid(),
+    name: () => faker.lorem.sentence({ max: 5, min: 3 }),
+    previewSteps: () => [
+      faker.lorem.sentence({ max: 5, min: 3 }),
+      faker.lorem.sentence({ max: 5, min: 3 }),
+      faker.lorem.sentence({ max: 5, min: 3 })
+    ],
+    stepsCount: () => faker.number.int({ max: 8, min: 4 }),
     updatedAt: () => faker.date.recent()
   },
   traits: {
+    manySteps: {
+      overrides: {
+        previewSteps: () => [
+          faker.lorem.sentence({ max: 5, min: 3 }),
+          faker.lorem.sentence({ max: 5, min: 3 }),
+          faker.lorem.sentence({ max: 5, min: 3 })
+        ],
+        stepsCount: 6
+      }
+    },
     noDescription: {
       overrides: {
         description: null
       }
     },
-    manySteps: {
-      overrides: {
-        stepsCount: 6,
-        previewSteps: () => [
-          faker.lorem.sentence({ min: 3, max: 5 }),
-          faker.lorem.sentence({ min: 3, max: 5 }),
-          faker.lorem.sentence({ min: 3, max: 5 })
-        ]
-      }
-    },
     singleStep: {
       overrides: {
-        stepsCount: 1,
-        previewSteps: () => [faker.lorem.words(2)]
+        previewSteps: () => [faker.lorem.words(2)],
+        stepsCount: 1
       }
     }
   }

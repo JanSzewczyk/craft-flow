@@ -1,12 +1,11 @@
 "use client";
 
-import * as React from "react";
+import { Button, SortableItemHandle } from "@szum-tech/design-system";
 
 import { GripVerticalIcon, PencilIcon, TrashIcon } from "lucide-react";
-
-import { Button, SortableItemHandle } from "@szum-tech/design-system";
+import * as React from "react";
 import { TemplateStepFormDialog } from "~/features/templates/components/forms/template-step-form-dialog";
-import { type TemplateStepFormData } from "~/features/templates/schemas";
+import type { TemplateStepFormData } from "~/features/templates/schemas";
 
 type TemplateStepItemFormProps = {
   templateStep: TemplateStepFormData;
@@ -38,11 +37,11 @@ export function TemplateStepItemForm({ templateStep, canRemove, onUpdate, onRemo
         ) : null}
       </div>
       <div className="flex items-center gap-2">
-        <Button type="button" variant="ghost" size="icon" aria-label="Edytuj etap" onClick={handleOpenEditDialog}>
+        <Button aria-label="Edytuj etap" onClick={handleOpenEditDialog} size="icon" type="button" variant="ghost">
           <PencilIcon className="size-4" />
         </Button>
         {canRemove && (
-          <Button type="button" variant="ghost" size="icon" aria-label="Usuń etap" onClick={onRemove}>
+          <Button aria-label="Usuń etap" onClick={onRemove} size="icon" type="button" variant="ghost">
             <TrashIcon className="size-4" />
           </Button>
         )}
@@ -50,10 +49,10 @@ export function TemplateStepItemForm({ templateStep, canRemove, onUpdate, onRemo
 
       {isEditModalOpen ? (
         <TemplateStepFormDialog
-          onOpenChange={setIsEditModalOpen}
-          onSubmit={handleUpdateTemplateStep}
           defaultValues={templateStep}
           mode="edit"
+          onOpenChange={setIsEditModalOpen}
+          onSubmit={handleUpdateTemplateStep}
         />
       ) : null}
     </div>

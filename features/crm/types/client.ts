@@ -1,4 +1,4 @@
-import { type PaginationMeta } from "~/types/pagination";
+import type { PaginationMeta } from "~/types/pagination";
 
 export type Client = {
   id: string;

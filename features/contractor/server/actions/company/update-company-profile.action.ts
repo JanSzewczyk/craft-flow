@@ -3,9 +3,9 @@
 import { auth } from "@clerk/nextjs/server";
 import { getLogger } from "@logtape/logtape";
 import { redirect } from "next/navigation";
-import { type CompanyDetailsFormData } from "~/features/contractor/schemas/company-details-schema";
+import type { CompanyDetailsFormData } from "~/features/contractor/schemas/company-details-schema";
 import { updateCompanyProfile } from "~/features/contractor/server";
-import { type RedirectAction } from "~/lib/action-types";
+import type { RedirectAction } from "~/lib/action-types";
 import { withRequestContext } from "~/lib/request-context";
 import { setToastCookie } from "~/lib/toast/server/toast.cookie";
 
@@ -18,7 +18,7 @@ export async function updateCompanyProfileAction(data: CompanyDetailsFormData): 
     const { isAuthenticated, userId } = await auth();
     if (!isAuthenticated) {
       log.warn("Unauthenticated access attempt", { operation: "updateCompanyProfileAction" });
-      return { success: false, error: "Nie jesteś zalogowany" };
+      return { error: "Nie jesteś zalogowany", success: false };
     }
 
     const [error] = await updateCompanyProfile(userId, data);

@@ -26,15 +26,15 @@ async function loadData() {
     const [onboardingError, onboarding] = await getCachedOnboardingState({ contractorId: userId });
     if (onboardingError) {
       log.error("Failed to load onboarding data", {
-        userId,
         errorCode: onboardingError.code,
-        isRetryable: onboardingError.isRetryable
+        isRetryable: onboardingError.isRetryable,
+        userId
       });
       throw onboardingError;
     }
 
     log.info("Successfully loaded summary page data", { userId });
-    return { onboardingState: onboarding, config };
+    return { config, onboardingState: onboarding };
   });
 }
 
@@ -61,11 +61,11 @@ export default async function SummaryPage() {
       </div>
 
       <OnboardingSummary
-        plan={config.plan}
-        onboardingState={onboardingState}
-        planFeatures={config.features}
-        onFinalizeAction={handleFinalize}
         onBackAction={handleBack}
+        onboardingState={onboardingState}
+        onFinalizeAction={handleFinalize}
+        plan={config.plan}
+        planFeatures={config.features}
       />
     </StepperContent>
   );

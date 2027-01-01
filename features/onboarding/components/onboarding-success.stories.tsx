@@ -1,31 +1,29 @@
 import { expect, waitFor } from "storybook/test";
-import { PLANS } from "~/features/billing/constants";
-
-import { OnboardingSuccess } from "./onboarding-success";
-
 import preview from "~/.storybook/preview";
+import { PLANS } from "~/features/billing/constants";
+import { OnboardingSuccess } from "./onboarding-success";
 
 const premiumPlan = PLANS.find((p) => p.id === "premium")!;
 const basicPlan = PLANS.find((p) => p.id === "basic")!;
 
 const meta = preview.meta({
-  title: "Features/Onboarding/Onboarding Success",
   component: OnboardingSuccess,
   parameters: {
     layout: "fullscreen"
-  }
+  },
+  title: "Features/Onboarding/Onboarding Success"
 });
 
 export const AllFeatures = meta.story({
-  name: "All Features",
   args: {
-    plan: premiumPlan,
-    features: { branding: true, whitelabelEmails: true },
     companyName: "Stolarnia u Jana",
+    features: { branding: true, whitelabelEmails: true },
     hasBranding: true,
     hasEmail: true,
+    plan: premiumPlan,
     templateCount: 5
-  }
+  },
+  name: "All Features"
 });
 
 AllFeatures.test("Renders all expected content", async ({ canvas }) => {
@@ -43,15 +41,15 @@ AllFeatures.test("Renders all expected content", async ({ canvas }) => {
 });
 
 export const BasicPlan = meta.story({
-  name: "Basic Plan",
   args: {
-    plan: basicPlan,
-    features: { branding: false, whitelabelEmails: false },
     companyName: "Warsztat ABC",
+    features: { branding: false, whitelabelEmails: false },
     hasBranding: false,
     hasEmail: false,
+    plan: basicPlan,
     templateCount: 3
-  }
+  },
+  name: "Basic Plan"
 });
 
 BasicPlan.test("Renders basic plan content without branding and email steps", async ({ canvas }) => {

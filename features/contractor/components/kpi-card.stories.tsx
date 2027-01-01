@@ -1,31 +1,29 @@
 import { FolderOpenIcon, HardHatIcon } from "lucide-react";
 
 import { expect } from "storybook/test";
-
+import preview from "~/.storybook/preview";
 import { KpiCard } from "./kpi-card";
 
-import preview from "~/.storybook/preview";
-
 const meta = preview.meta({
-  title: "Features/Contractor/Kpi Card",
   component: KpiCard,
-  parameters: {
-    layout: "centered"
-  },
   decorators: [
     (Story) => (
       <div className="w-72">
         <Story />
       </div>
     )
-  ]
+  ],
+  parameters: {
+    layout: "centered"
+  },
+  title: "Features/Contractor/Kpi Card"
 });
 
 export const DefaultCard = meta.story({
   args: {
+    icon: FolderOpenIcon,
     title: "Aktywne projekty",
     value: 7,
-    icon: FolderOpenIcon,
     variant: "default"
   }
 });
@@ -49,9 +47,9 @@ DefaultCard.test("Renders correctly", async ({ canvas, step }) => {
 
 export const WarningCard = meta.story({
   args: {
+    icon: HardHatIcon,
     title: "Limit projektów",
     value: "4/5",
-    icon: HardHatIcon,
     variant: "warning"
   }
 });
@@ -71,9 +69,9 @@ WarningCard.test("Renders correctly with warning styling", async ({ canvas, step
 
 export const InfinityValue = meta.story({
   args: {
+    icon: HardHatIcon,
     title: "Limit projektów",
     value: "∞",
-    icon: HardHatIcon,
     variant: "default"
   }
 });

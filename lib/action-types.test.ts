@@ -2,62 +2,62 @@ import { isActionFailed, isActionSuccess } from "./action-types";
 
 describe("isActionSuccess", () => {
   test("returns true for successful result", () => {
-    const result = { success: true as const, data: { id: "1" } };
+    const result = { data: { id: "1" }, success: true as const };
     expect(isActionSuccess(result)).toBe(true);
   });
 
   test("returns true for successful result with message", () => {
-    const result = { success: true as const, data: "value", message: "Sukces" };
+    const result = { data: "value", message: "Sukces", success: true as const };
     expect(isActionSuccess(result)).toBe(true);
   });
 
   test("returns true for successful result with undefined data", () => {
-    const result = { success: true as const, data: undefined };
+    const result = { data: undefined, success: true as const };
     expect(isActionSuccess(result)).toBe(true);
   });
 
   test("returns false for failed result", () => {
-    const result = { success: false as const, error: "Błąd" };
+    const result = { error: "Błąd", success: false as const };
     expect(isActionSuccess(result)).toBe(false);
   });
 
   test("returns false for failed result with fieldErrors", () => {
-    const result = { success: false as const, error: "Błąd", fieldErrors: { name: ["Wymagane"] } };
+    const result = { error: "Błąd", fieldErrors: { name: ["Wymagane"] }, success: false as const };
     expect(isActionSuccess(result)).toBe(false);
   });
 });
 
 describe("isActionFailed", () => {
   test("returns true for failed result", () => {
-    const result = { success: false as const, error: "Coś poszło nie tak" };
+    const result = { error: "Coś poszło nie tak", success: false as const };
     expect(isActionFailed(result)).toBe(true);
   });
 
   test("returns true for failed result with fieldErrors", () => {
-    const result = { success: false as const, error: "Błąd walidacji", fieldErrors: { email: ["Niepoprawny format"] } };
+    const result = { error: "Błąd walidacji", fieldErrors: { email: ["Niepoprawny format"] }, success: false as const };
     expect(isActionFailed(result)).toBe(true);
   });
 
   test("returns false for successful result", () => {
-    const result = { success: true as const, data: null };
+    const result = { data: null, success: true as const };
     expect(isActionFailed(result)).toBe(false);
   });
 
   test("returns false for successful result with data", () => {
-    const result = { success: true as const, data: { id: "abc" }, message: "Zapisano" };
+    const result = { data: { id: "abc" }, message: "Zapisano", success: true as const };
     expect(isActionFailed(result)).toBe(false);
   });
 });
 
 describe("isActionSuccess and isActionFailed are complementary", () => {
   test("success result: isActionSuccess true, isActionFailed false", () => {
-    const result = { success: true as const, data: 42 };
+    const result = { data: 42, success: true as const };
     expect(isActionSuccess(result)).toBe(true);
     expect(isActionFailed(result)).toBe(false);
   });
 
   test("failed result: isActionFailed true, isActionSuccess false", () => {
-    const result = { success: false as const, error: "Błąd" };
+    const result = { error: "Błąd", success: false as const };
     expect(isActionFailed(result)).toBe(true);
     expect(isActionSuccess(result)).toBe(false);
   });

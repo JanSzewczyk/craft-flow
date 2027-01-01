@@ -1,5 +1,5 @@
 import { CameraIcon } from "lucide-react";
-import { type Metadata } from "next";
+import type { Metadata } from "next";
 
 import {
   CrmDashboardIllustration,
@@ -11,20 +11,20 @@ import {
 import { FEATURES_CONFIG } from "~/features/marketing/constants";
 
 export const metadata: Metadata = {
-  title: "Funkcje",
   description:
     "Oś czasu projektu, portal klienta, CRM, szablony etapów i automatyczne maile – wszystko w jednym narzędziu dla rzemieślników.",
   openGraph: {
-    title: "Funkcje CraftFlow",
     description: "Wszystko, czego potrzebujesz do zarządzania zleceniami.",
+    title: "Funkcje CraftFlow",
     type: "website"
-  }
+  },
+  title: "Funkcje"
 };
 
 const ILLUSTRATIONS = {
-  timeline: <TimelineIllustration />,
+  crmDashboard: <CrmDashboardIllustration />,
   smartLinks: <SmartLinksIllustration />,
-  crmDashboard: <CrmDashboardIllustration />
+  timeline: <TimelineIllustration />
 } as const;
 
 const CTA_ICONS = {
@@ -38,17 +38,17 @@ export default function FeaturesPage() {
 
       {FEATURES_CONFIG.map((config) => (
         <FeatureSection
-          key={config.heading}
-          heading={config.heading}
-          description={config.description}
           badge={config.badge}
-          featurePoints={config.featurePoints}
-          stats={config.stats}
-          ctaLabel={config.ctaLabel}
-          ctaIcon={config.ctaIcon ? CTA_ICONS[config.ctaIcon] : undefined}
           ctaHref={config.ctaHref}
-          layout={config.layout}
+          ctaIcon={config.ctaIcon ? CTA_ICONS[config.ctaIcon] : undefined}
+          ctaLabel={config.ctaLabel}
+          description={config.description}
+          featurePoints={config.featurePoints}
+          heading={config.heading}
           illustration={ILLUSTRATIONS[config.illustrationKey]}
+          key={config.heading}
+          layout={config.layout}
+          stats={config.stats}
         />
       ))}
     </div>

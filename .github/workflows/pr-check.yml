@@ -108,8 +108,7 @@ jobs:
           node-version: ${{ env.NODE_VERSION }}
           install-playwright: "true"
       - name: Run tests (shard ${{ matrix.shard }}/4) 🧪
-        run:
-          npx vitest run --coverage --shard=${{ matrix.shard }}/4 --outputFile=.vitest-reports/blob-${{ matrix.shard
+        run: npx vitest run --coverage --shard=${{ matrix.shard }}/4 --outputFile=.vitest-reports/blob-${{ matrix.shard
           }}.json
       - name: Upload blob report
         if: always()

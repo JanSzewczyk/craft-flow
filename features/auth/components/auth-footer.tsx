@@ -5,7 +5,7 @@ export function AuthFooter() {
   return (
     <footer className="text-small flex gap-4">
       {AUTH_FOOTER_LINKS.map((link) => (
-        <Link key={link.href} href={link.href} className="hover:text-foreground transition-colors">
+        <Link className="hover:text-foreground transition-colors" href={link.href} key={link.href}>
           {link.label}
         </Link>
       ))}

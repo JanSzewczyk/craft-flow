@@ -1,6 +1,6 @@
 import { build } from "mimicry-js";
 
-import { type ContractorListResult } from "~/features/projects/types/contractor";
+import type { ContractorListResult } from "~/features/projects/types/contractor";
 import { paginationMetaBuilder } from "../../../../tests/builders/pagination.builder";
 
 import { clientContractorListItemBuilder } from "./client-contractor-list-item.builder";
@@ -29,14 +29,14 @@ export const contractorListResultBuilder = build<ContractorListResult>({
         pagination: () => paginationMetaBuilder.one({ traits: "singlePage" })
       }
     },
-    singlePage: {
-      overrides: {
-        pagination: () => paginationMetaBuilder.one({ traits: "singlePage" })
-      }
-    },
     manyItems: {
       overrides: {
         items: () => clientContractorListItemBuilder.many(10)
+      }
+    },
+    singlePage: {
+      overrides: {
+        pagination: () => paginationMetaBuilder.one({ traits: "singlePage" })
       }
     }
   }

@@ -1,11 +1,8 @@
 import { expect } from "storybook/test";
-
+import preview from "~/.storybook/preview";
 import AccountIssuePage from "./page";
 
-import preview from "~/.storybook/preview";
-
 const meta = preview.meta({
-  title: "Pages/Account Issue",
   component: AccountIssuePage,
   parameters: {
     layout: "fullscreen",
@@ -15,7 +12,8 @@ const meta = preview.meta({
         pathname: "/account-issue"
       }
     }
-  }
+  },
+  title: "Pages/Account Issue"
 });
 
 export const Default = meta.story({});

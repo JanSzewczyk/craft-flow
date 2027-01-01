@@ -16,13 +16,13 @@ export default async function EditTemplateInterceptedPage({ params }: PageProps<
 
     return (
       <EditTemplateSheet
-        templateId={id}
         defaultValues={{
-          name: template.name,
           description: template.description ?? null,
-          steps: template.steps.map((s) => ({ title: s.title, description: s.description ?? null }))
+          name: template.name,
+          steps: template.steps.map((s) => ({ description: s.description ?? null, title: s.title }))
         }}
         onUpdateAction={updateTemplateAction}
+        templateId={id}
       />
     );
   });

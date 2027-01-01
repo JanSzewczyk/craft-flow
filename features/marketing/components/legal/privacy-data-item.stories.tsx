@@ -1,19 +1,16 @@
 import { DatabaseIcon } from "lucide-react";
 
 import { expect } from "storybook/test";
-
+import preview from "~/.storybook/preview";
 import { PrivacyDataItem } from "./privacy-data-item";
 
-import preview from "~/.storybook/preview";
-
 const meta = preview.meta({
-  title: "Marketing/Legal/Privacy Data Item",
-  component: PrivacyDataItem,
   args: {
+    description: "Imię, nazwisko, adres e-mail oraz numer telefonu podane przy rejestracji.",
     icon: <DatabaseIcon className="size-5" />,
-    title: "Dane identyfikacyjne",
-    description: "Imię, nazwisko, adres e-mail oraz numer telefonu podane przy rejestracji."
+    title: "Dane identyfikacyjne"
   },
+  component: PrivacyDataItem,
   decorators: [
     (Story) => (
       <ul>
@@ -23,7 +20,8 @@ const meta = preview.meta({
   ],
   parameters: {
     layout: "padded"
-  }
+  },
+  title: "Marketing/Legal/Privacy Data Item"
 });
 
 export const PrivacyDataItemStory = meta.story({ name: "Privacy Data Item" });

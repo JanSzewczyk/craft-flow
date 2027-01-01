@@ -1,13 +1,10 @@
 import { Badge } from "@szum-tech/design-system";
 import { expect } from "storybook/test";
+import preview from "~/.storybook/preview";
 import { ProjectStatusFilter } from "~/features/projects/types/project-filter";
-
 import { ProjectsTabsNav } from "./projects-tabs-nav";
 
-import preview from "~/.storybook/preview";
-
 const meta = preview.meta({
-  title: "Features/Projects/Projects Tabs Nav",
   component: ProjectsTabsNav,
   parameters: {
     layout: "padded",
@@ -16,7 +13,8 @@ const meta = preview.meta({
         pathname: "/app/projects"
       }
     }
-  }
+  },
+  title: "Features/Projects/Projects Tabs Nav"
 });
 
 export const AllTab = meta.story({
@@ -52,8 +50,8 @@ export const WithCountBadges = meta.story({
   args: {
     activeTab: ProjectStatusFilter.ALL,
     countBadges: {
-      ALL: <Badge variant="secondary">12</Badge>,
       ACTIVE: <Badge variant="secondary">5</Badge>,
+      ALL: <Badge variant="secondary">12</Badge>,
       DRAFT: <Badge variant="secondary">3</Badge>
     }
   }

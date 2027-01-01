@@ -1,19 +1,17 @@
 import { expect, fn } from "storybook/test";
-
+import preview from "~/.storybook/preview";
 import { GoogleButton } from "./google-button";
 
-import preview from "~/.storybook/preview";
-
 const meta = preview.meta({
-  title: "Auth/Google Button",
-  component: GoogleButton,
   args: {
-    onClick: fn(),
-    children: "Kontynuuj z Google"
+    children: "Kontynuuj z Google",
+    onClick: fn()
   },
+  component: GoogleButton,
   parameters: {
     layout: "centered"
-  }
+  },
+  title: "Auth/Google Button"
 });
 
 export const GoogleButtonStory = meta.story({ name: "Google Button" });

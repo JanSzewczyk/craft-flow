@@ -2,7 +2,7 @@ import { type BuildQueryResult, relations } from "drizzle-orm";
 
 import { pgTable, text, timestamp, uuid, varchar } from "drizzle-orm/pg-core";
 import { addresses } from "~/features/shared/server/db/schema";
-import { type TSchema } from "~/lib/supabase/types";
+import type { TSchema } from "~/lib/supabase/types";
 
 export const contractorProfile = pgTable("contractor_profile", {
   id: varchar("id", { length: 255 }).primaryKey(),

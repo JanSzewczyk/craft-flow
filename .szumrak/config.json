@@ -22,6 +22,6 @@
     ]
   },
   "skills": "all",
-  "verify": [],
-  "szumrakEngineVersion": "v1.15.0"
+  "szumrakEngineVersion": "v1.15.0",
+  "verify": []
 }

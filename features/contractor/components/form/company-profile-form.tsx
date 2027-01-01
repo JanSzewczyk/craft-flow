@@ -1,17 +1,15 @@
 "use client";
 
-import * as React from "react";
-
-import { type DefaultValues, useForm } from "react-hook-form";
-
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button, toast } from "@szum-tech/design-system";
 import { useRouter } from "next/navigation";
+import * as React from "react";
+import { type DefaultValues, useForm } from "react-hook-form";
 import {
-  companyDetailsSchema,
-  type CompanyDetailsFormData
+  type CompanyDetailsFormData,
+  companyDetailsSchema
 } from "~/features/contractor/schemas/company-details-schema";
-import { type RedirectAction } from "~/lib/action-types";
+import type { RedirectAction } from "~/lib/action-types";
 
 import { CompanyProfileFormFields } from "./company-profile-form-fields";
 
@@ -23,8 +21,8 @@ type CompanyProfileFormProps = {
 export function CompanyProfileForm({ defaultValues, onSaveAction }: CompanyProfileFormProps) {
   const router = useRouter();
   const form = useForm<CompanyDetailsFormData>({
-    resolver: zodResolver(companyDetailsSchema),
-    defaultValues: defaultValues ?? {}
+    defaultValues: defaultValues ?? {},
+    resolver: zodResolver(companyDetailsSchema)
   });
 
   async function handleSubmit(data: CompanyDetailsFormData) {
@@ -36,14 +34,14 @@ export function CompanyProfileForm({ defaultValues, onSaveAction }: CompanyProfi
   }
 
   return (
-    <form onSubmit={form.handleSubmit(handleSubmit)} noValidate className="flex flex-col gap-6">
+    <form className="flex flex-col gap-6" noValidate onSubmit={form.handleSubmit(handleSubmit)}>
       <CompanyProfileFormFields form={form} />
 
       <div className="flex justify-end gap-3 pt-4">
-        <Button variant="outline" type="button" onClick={() => router.push("/app/company")}>
+        <Button onClick={() => router.push("/app/company")} type="button" variant="outline">
           Anuluj
         </Button>
-        <Button type="submit" loading={form.formState.isSubmitting} disabled={!form.formState.isDirty}>
+        <Button disabled={!form.formState.isDirty} loading={form.formState.isSubmitting} type="submit">
           Zapisz zmiany
         </Button>
       </div>

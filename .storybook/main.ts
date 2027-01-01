@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 import { defineMain } from "@storybook/nextjs-vite/node";
-import { type PresetValue, type TagsOptions } from "storybook/internal/types";
+import type { PresetValue, TagsOptions } from "storybook/internal/types";
 
 process.env.STORYBOOK = "true";
 
@@ -16,10 +16,6 @@ const tags: PresetValue<TagsOptions | undefined> = {
 };
 
 export default defineMain({
-  stories: ["../**/*.mdx", "../**/*.stories.@(js|jsx|ts|tsx)"],
-  features: {
-    experimentalTestSyntax: true
-  },
   addons: [
     "@storybook/addon-a11y",
     "@chromatic-com/storybook",
@@ -28,15 +24,18 @@ export default defineMain({
     "@storybook-community/storybook-dark-mode",
     "storybook-addon-tag-badges"
   ],
+  features: {
+    experimentalTestSyntax: true
+  },
   framework: "@storybook/nextjs-vite",
-  tags,
   staticDirs: ["../public"],
+  stories: ["../**/*.mdx", "../**/*.stories.@(js|jsx|ts|tsx)"],
+  tags,
   viteFinal: async (config) => {
     const { mergeConfig } = await import("vite");
 
     return mergeConfig(config, {
       resolve: {
-        tsconfigPaths: true,
         alias: [
           {
             find: "@clerk/nextjs/server",
@@ -79,7 +78,8 @@ export default defineMain({
               "../__mocks__/features/projects/server/actions/update-project-step.action.ts"
             )
           }
-        ]
+        ],
+        tsconfigPaths: true
       }
     });
   }

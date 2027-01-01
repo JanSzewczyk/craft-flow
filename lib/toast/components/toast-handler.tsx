@@ -1,11 +1,10 @@
 "use client";
 
-import * as React from "react";
-
 import { toast } from "@szum-tech/design-system";
 import { usePathname } from "next/navigation";
+import * as React from "react";
 import { TOAST_COOKIE_NAME } from "~/lib/toast/constants";
-import { type ToastMessage } from "~/lib/toast/types";
+import type { ToastMessage } from "~/lib/toast/types";
 
 function readAndClearToastCookie(): ToastMessage | null {
   const match = document.cookie.split("; ").find((row) => row.startsWith(`${TOAST_COOKIE_NAME}=`));

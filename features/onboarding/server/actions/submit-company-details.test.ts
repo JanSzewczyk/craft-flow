@@ -1,6 +1,6 @@
 const mocks = vi.hoisted(() => ({
-  redirect: vi.fn(),
   getOnboardingPlanConfig: vi.fn(),
+  redirect: vi.fn(),
   updateStepData: vi.fn()
 }));
 
@@ -12,6 +12,7 @@ vi.mock("~/features/onboarding/server/services/step-service", () => ({
 vi.mock("~/features/onboarding/server/db", () => ({
   updateStepData: mocks.updateStepData
 }));
+
 import { submitCompanyDetailsAction } from "~/features/onboarding/server/actions/submit-company-details";
 import { companyDetailsFormBuilder, onboardingStateBuilder } from "~/features/onboarding/test/builders";
 
@@ -32,7 +33,7 @@ describe("submitCompanyDetailsAction", () => {
 
     const result = await submitCompanyDetailsAction(companyData, mockState);
 
-    expect(result).toEqual({ success: false, error: "Nie znaleziono aktywnego planu" });
+    expect(result).toEqual({ error: "Nie znaleziono aktywnego planu", success: false });
     expect(mocks.updateStepData).not.toHaveBeenCalled();
   });
 
@@ -41,7 +42,7 @@ describe("submitCompanyDetailsAction", () => {
 
     const result = await submitCompanyDetailsAction(companyData, mockState);
 
-    expect(result).toEqual({ success: false, error: "Nie udało się zapisać danych firmy" });
+    expect(result).toEqual({ error: "Nie udało się zapisać danych firmy", success: false });
   });
 
   test("redirects to next step on success", async () => {

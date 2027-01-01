@@ -1,9 +1,8 @@
-import * as React from "react";
+import { Header } from "@szum-tech/design-system";
 
 import { ChevronLeftIcon } from "lucide-react";
-
-import { Header } from "@szum-tech/design-system";
 import Link from "next/link";
+import type * as React from "react";
 import { ThemeToggle } from "~/components/ui/theme-toggle";
 import { AuthFooter } from "~/features/auth";
 import { BrandLogo } from "~/features/marketing/components/brand-logo";
@@ -14,8 +13,8 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
       <Header>
         <div className="flex w-full items-center justify-between">
           <Link
-            href="/"
             className="text-muted-foreground hover:text-foreground text-body-sm flex items-center gap-1 transition-colors"
+            href="/"
           >
             <ChevronLeftIcon className="size-4" />
             Wróć do strony głównej

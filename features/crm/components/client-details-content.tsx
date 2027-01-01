@@ -2,10 +2,9 @@
 
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@szum-tech/design-system";
 import { EditClientForm } from "~/features/crm/components/forms/edit-client-form";
-import { type ClientFormData } from "~/features/crm/schemas/client-schema";
-import { type ActionResponse } from "~/lib/action-types";
-
-import { type Client } from "~/features/crm/types/client";
+import type { ClientFormData } from "~/features/crm/schemas/client-schema";
+import type { Client } from "~/features/crm/types/client";
+import type { ActionResponse } from "~/lib/action-types";
 
 type ClientDetailsContentProps = {
   client: Client;
@@ -14,7 +13,7 @@ type ClientDetailsContentProps = {
 
 export function ClientDetailsContent({ client, onUpdateAction }: ClientDetailsContentProps) {
   return (
-    <Tabs defaultValue="details" className="space-y-4">
+    <Tabs className="space-y-4" defaultValue="details">
       <TabsList variant="line">
         <TabsTrigger value="details">Dane klienta</TabsTrigger>
         <TabsTrigger value="projects">Historia projektów</TabsTrigger>
@@ -25,8 +24,8 @@ export function ClientDetailsContent({ client, onUpdateAction }: ClientDetailsCo
         <EditClientForm
           clientId={client.id}
           defaultValues={{
-            name: client.name,
             email: client.email,
+            name: client.name,
             phone: client.phone ?? null
           }}
           isEmailLocked={!!client.clerkUserId}

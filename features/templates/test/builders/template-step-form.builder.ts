@@ -1,7 +1,6 @@
-import { build } from "mimicry-js";
-
 import { faker } from "@faker-js/faker";
-import { type TemplateStepFormData } from "~/features/templates/schemas/template-schema";
+import { build } from "mimicry-js";
+import type { TemplateStepFormData } from "~/features/templates/schemas/template-schema";
 
 /**
  * Builder for TemplateStepFormData test data.
@@ -16,7 +15,7 @@ import { type TemplateStepFormData } from "~/features/templates/schemas/template
  */
 export const templateStepFormBuilder = build<TemplateStepFormData>({
   fields: {
-    title: () => faker.lorem.words(3),
-    description: () => faker.lorem.sentence()
+    description: () => faker.lorem.sentence(),
+    title: () => faker.lorem.words(3)
   }
 });

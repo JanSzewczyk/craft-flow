@@ -1,9 +1,5 @@
 "use client";
 
-import * as React from "react";
-
-import { BuildingIcon, LayoutTemplateIcon, MailIcon, PaletteIcon, SparklesIcon } from "lucide-react";
-
 import {
   Stepper,
   StepperIndicator,
@@ -13,8 +9,11 @@ import {
   StepperTitle,
   StepperTrigger
 } from "@szum-tech/design-system";
+
+import { BuildingIcon, LayoutTemplateIcon, MailIcon, PaletteIcon, SparklesIcon } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
-import { type StepConfig } from "~/features/onboarding/server";
+import type * as React from "react";
+import type { StepConfig } from "~/features/onboarding/server";
 
 import { OnboardingStep } from "../constants";
 
@@ -28,7 +27,7 @@ export function OnboardingStepper({ steps, children }: OnboardingStepperProps) {
   const router = useRouter();
 
   return (
-    <Stepper value={pathname} onValueChange={(value) => router.push(value)}>
+    <Stepper onValueChange={(value) => router.push(value)} value={pathname}>
       <StepperNav aria-label="Onboarding stepper">
         {steps.map((item) => (
           <StepperItem key={item.step} value={item.step}>

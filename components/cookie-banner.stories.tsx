@@ -1,23 +1,21 @@
 import { expect, screen, waitFor } from "storybook/test";
-
-import { CookieBanner } from "./cookie-banner";
-
 import preview from "~/.storybook/preview";
+import { CookieBanner } from "./cookie-banner";
 
 function deleteCookie(name: string) {
   document.cookie = `${name}=; path=/; max-age=0; SameSite=Lax`;
 }
 
 const meta = preview.meta({
-  title: "Components/Cookie Banner",
+  beforeEach: () => {
+    deleteCookie("cookieConsent");
+    deleteCookie("cookiePreferences");
+  },
   component: CookieBanner,
   parameters: {
     layout: "fullscreen"
   },
-  beforeEach: () => {
-    deleteCookie("cookieConsent");
-    deleteCookie("cookiePreferences");
-  }
+  title: "Components/Cookie Banner"
 });
 
 export const CookieBannerStory = meta.story({ name: "Cookie Banner" });

@@ -1,22 +1,20 @@
 import { ShieldCheckIcon } from "lucide-react";
 
 import { expect } from "storybook/test";
-
+import preview from "~/.storybook/preview";
 import { PrivacyCookieType } from "./privacy-cookie-type";
 
-import preview from "~/.storybook/preview";
-
 const meta = preview.meta({
-  title: "Marketing/Legal/Privacy Cookie Type",
-  component: PrivacyCookieType,
   args: {
+    description: "Wymagane do prawidłowego funkcjonowania serwisu. Nie można ich wyłączyć.",
     icon: <ShieldCheckIcon className="size-5" />,
-    name: "Niezbędne",
-    description: "Wymagane do prawidłowego funkcjonowania serwisu. Nie można ich wyłączyć."
+    name: "Niezbędne"
   },
+  component: PrivacyCookieType,
   parameters: {
     layout: "padded"
-  }
+  },
+  title: "Marketing/Legal/Privacy Cookie Type"
 });
 
 export const PrivacyCookieTypeStory = meta.story({ name: "Privacy Cookie Type" });

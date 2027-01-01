@@ -1,15 +1,13 @@
 import { expect, fn, screen, waitFor } from "storybook/test";
-
+import preview from "~/.storybook/preview";
 import { ForgotPasswordVerifyForm } from "./forgot-password-verify-form";
 
-import preview from "~/.storybook/preview";
-
 const meta = preview.meta({
-  title: "Auth/Forms/Forgot Password Verify Form",
   component: ForgotPasswordVerifyForm,
   parameters: {
     layout: "padded"
-  }
+  },
+  title: "Auth/Forms/Forgot Password Verify Form"
 });
 
 export const EmptyForm = meta.story({

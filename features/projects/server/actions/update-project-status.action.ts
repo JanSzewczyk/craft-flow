@@ -5,7 +5,7 @@ import { getLogger } from "@logtape/logtape";
 import { revalidatePath } from "next/cache";
 import { updateProjectStatus } from "~/features/projects/server/services/projects.service";
 import { ProjectStatus } from "~/features/projects/types/project";
-import { type ActionResponse } from "~/lib/action-types";
+import type { ActionResponse } from "~/lib/action-types";
 import { withRequestContext } from "~/lib/request-context";
 
 import { mapProjectServiceError } from "./map-service-error";
@@ -20,10 +20,10 @@ export async function updateProjectStatusAction(
     const { isAuthenticated, userId } = await auth();
     if (!isAuthenticated) {
       log.warn("Unauthenticated access attempt", { operation: "updateProjectStatusAction" });
-      return { success: false, error: "Nie jesteś zalogowany" };
+      return { error: "Nie jesteś zalogowany", success: false };
     }
 
-    const [error] = await updateProjectStatus({ contractorId: userId, projectId, newStatus });
+    const [error] = await updateProjectStatus({ contractorId: userId, newStatus, projectId });
     if (error) return mapProjectServiceError(error);
 
     revalidatePath(`/app/projects/${projectId}`);
@@ -34,6 +34,6 @@ export async function updateProjectStatusAction(
       [ProjectStatus.COMPLETED]: "Projekt został zakończony"
     };
 
-    return { success: true, data: undefined, message: messages[newStatus] };
+    return { data: undefined, message: messages[newStatus], success: true };
   });
 }

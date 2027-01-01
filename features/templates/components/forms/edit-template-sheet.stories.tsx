@@ -1,32 +1,30 @@
-import { expect, fn, waitFor, screen, within } from "storybook/test";
-import { type Template } from "~/features/templates/server/db";
+import { expect, fn, screen, waitFor, within } from "storybook/test";
+import preview from "~/.storybook/preview";
+import type { Template } from "~/features/templates/server/db";
 import { templateBuilder } from "~/features/templates/test/builders";
 import { templateFormBuilder } from "~/features/templates/test/builders/template-form.builder";
-import { type ActionResponse } from "~/lib/action-types";
-
+import type { ActionResponse } from "~/lib/action-types";
 import { EditTemplateSheet } from "./edit-template-sheet";
 
-import preview from "~/.storybook/preview";
-
 const meta = preview.meta({
-  title: "Features/Templates/Forms/Edit Template Sheet",
+  args: {
+    defaultValues: templateFormBuilder.one(),
+    onUpdateAction: fn(
+      async () =>
+        ({
+          data: templateBuilder.one(),
+          message: "Szablon został zapisany",
+          success: true as const
+        }) as unknown as ActionResponse<Template>
+    ),
+    templateId: "tpl-1"
+  },
   component: EditTemplateSheet,
   parameters: {
     layout: "fullscreen",
     nextjs: { appDirectory: true }
   },
-  args: {
-    templateId: "tpl-1",
-    defaultValues: templateFormBuilder.one(),
-    onUpdateAction: fn(
-      async () =>
-        ({
-          success: true as const,
-          data: templateBuilder.one(),
-          message: "Szablon został zapisany"
-        }) as unknown as ActionResponse<Template>
-    )
-  }
+  title: "Features/Templates/Forms/Edit Template Sheet"
 });
 
 export const Default = meta.story({});
@@ -70,7 +68,7 @@ NoDescription.test("Renders sheet without description", async ({ args }) => {
 
 export const SubmitSuccess = meta.story({
   args: {
-    onUpdateAction: fn(async () => ({ success: true as const, data: {} as never, message: "Szablon został zapisany" }))
+    onUpdateAction: fn(async () => ({ data: {} as never, message: "Szablon został zapisany", success: true as const }))
   }
 });
 
@@ -93,7 +91,7 @@ SubmitSuccess.test("Calls onUpdateAction and shows success toast on valid submit
 
 export const SubmitError = meta.story({
   args: {
-    onUpdateAction: fn(async () => ({ success: false as const, error: "Nie udało się zapisać szablonu" }))
+    onUpdateAction: fn(async () => ({ error: "Nie udało się zapisać szablonu", success: false as const }))
   }
 });
 

@@ -1,8 +1,7 @@
-import { LockIcon, PlusIcon } from "lucide-react";
-
 import { Button, Tooltip, TooltipContent, TooltipTrigger } from "@szum-tech/design-system";
+import { LockIcon, PlusIcon } from "lucide-react";
 import Link from "next/link";
-import { type TemplateLimits } from "~/features/templates/server/services/templates.service";
+import type { TemplateLimits } from "~/features/templates/server/services/templates.service";
 
 type CreateTemplateButtonProps = {
   limits: TemplateLimits;

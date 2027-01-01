@@ -1,11 +1,8 @@
 import { expect, fn, screen, waitFor } from "storybook/test";
-
+import preview from "~/.storybook/preview";
 import { SignUpForm } from "./sign-up-form";
 
-import preview from "~/.storybook/preview";
-
 const meta = preview.meta({
-  title: "Auth/Forms/Sign Up Form",
   component: SignUpForm,
   parameters: {
     layout: "padded",
@@ -15,7 +12,8 @@ const meta = preview.meta({
         pathname: "/sign-up"
       }
     }
-  }
+  },
+  title: "Auth/Forms/Sign Up Form"
 });
 
 export const EmptyForm = meta.story({

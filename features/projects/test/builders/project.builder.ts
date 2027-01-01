@@ -1,9 +1,7 @@
-import { build } from "mimicry-js";
-
 import { faker } from "@faker-js/faker";
+import { build } from "mimicry-js";
 import { clientBuilder } from "~/features/crm/test/builders";
-import { type Project } from "~/features/projects/types/project";
-import { ProjectStatus } from "~/features/projects/types/project";
+import { type Project, ProjectStatus } from "~/features/projects/types/project";
 
 import { projectStepBuilder } from "./project-step.builder";
 
@@ -30,30 +28,63 @@ import { projectStepBuilder } from "./project-step.builder";
  */
 export const projectBuilder = build<Project>({
   fields: {
-    id: () => faker.string.uuid(),
-    contractorId: () => faker.string.uuid(),
-    clientId: () => faker.string.uuid(),
-    name: () => faker.lorem.words(3),
-    description: () => null,
-    status: ProjectStatus.DRAFT,
-    publicToken: () => faker.string.alphanumeric(16),
-    lastClientViewAt: () => null,
-    startedAt: () => null,
-    completedAt: () => null,
-    createdAt: () => faker.date.past(),
-    updatedAt: () => faker.date.recent(),
     client: () => clientBuilder.one(),
-    steps: () => []
+    clientId: () => faker.string.uuid(),
+    completedAt: () => null,
+    contractorId: () => faker.string.uuid(),
+    createdAt: () => faker.date.past(),
+    description: () => null,
+    id: () => faker.string.uuid(),
+    lastClientViewAt: () => null,
+    name: () => faker.lorem.words(3),
+    publicToken: () => faker.string.alphanumeric(16),
+    startedAt: () => null,
+    status: ProjectStatus.DRAFT,
+    steps: () => [],
+    updatedAt: () => faker.date.recent()
   },
+  postBuild: (project) => ({
+    ...project,
+    steps: project.steps.map((step, i) => ({ ...step, orderIndex: i }))
+  }),
   traits: {
     active: {
-      overrides: { status: ProjectStatus.ACTIVE, startedAt: () => faker.date.past() }
+      overrides: { startedAt: () => faker.date.past(), status: ProjectStatus.ACTIVE }
+    },
+    activeAllDone: {
+      overrides: {
+        startedAt: () => faker.date.past(),
+        status: ProjectStatus.ACTIVE,
+        steps: () => projectStepBuilder.many(3, { traits: "completed" })
+      }
+    },
+    activeWithMixedSteps: {
+      overrides: {
+        startedAt: () => faker.date.past(),
+        status: ProjectStatus.ACTIVE,
+        steps: () => [...projectStepBuilder.many(2, { traits: "completed" }), ...projectStepBuilder.many(2)]
+      }
+    },
+    activeWithSteps: {
+      overrides: {
+        startedAt: () => faker.date.past(),
+        status: ProjectStatus.ACTIVE,
+        steps: () => projectStepBuilder.many(3)
+      }
     },
     completed: {
       overrides: {
-        status: ProjectStatus.COMPLETED,
+        completedAt: () => faker.date.recent(),
         startedAt: () => faker.date.past(),
-        completedAt: () => faker.date.recent()
+        status: ProjectStatus.COMPLETED
+      }
+    },
+    completedWithSteps: {
+      overrides: {
+        completedAt: () => faker.date.recent(),
+        startedAt: () => faker.date.past(),
+        status: ProjectStatus.COMPLETED,
+        steps: () => projectStepBuilder.many(3, { traits: "completed" })
       }
     },
     draftWithSteps: {
@@ -61,39 +92,6 @@ export const projectBuilder = build<Project>({
         status: ProjectStatus.DRAFT,
         steps: () => projectStepBuilder.many(3)
       }
-    },
-    activeWithSteps: {
-      overrides: {
-        status: ProjectStatus.ACTIVE,
-        startedAt: () => faker.date.past(),
-        steps: () => projectStepBuilder.many(3)
-      }
-    },
-    activeWithMixedSteps: {
-      overrides: {
-        status: ProjectStatus.ACTIVE,
-        startedAt: () => faker.date.past(),
-        steps: () => [...projectStepBuilder.many(2, { traits: "completed" }), ...projectStepBuilder.many(2)]
-      }
-    },
-    activeAllDone: {
-      overrides: {
-        status: ProjectStatus.ACTIVE,
-        startedAt: () => faker.date.past(),
-        steps: () => projectStepBuilder.many(3, { traits: "completed" })
-      }
-    },
-    completedWithSteps: {
-      overrides: {
-        status: ProjectStatus.COMPLETED,
-        startedAt: () => faker.date.past(),
-        completedAt: () => faker.date.recent(),
-        steps: () => projectStepBuilder.many(3, { traits: "completed" })
-      }
     }
-  },
-  postBuild: (project) => ({
-    ...project,
-    steps: project.steps.map((step, i) => ({ ...step, orderIndex: i }))
-  })
+  }
 });

@@ -1,20 +1,18 @@
 import { expect } from "storybook/test";
-
-import { ProjectDetailTabsNav } from "./project-detail-tabs-nav";
-
 import preview from "~/.storybook/preview";
+import { ProjectDetailTabsNav } from "./project-detail-tabs-nav";
 
 const projectId = "proj-123";
 const timelinePath = `/app/projects/${projectId}`;
 const filesPath = `/app/projects/${projectId}/files`;
 
 const meta = preview.meta({
-  title: "Features/Projects/Project Detail Tabs Nav",
-  component: ProjectDetailTabsNav,
   args: {
-    projectId,
-    children: null
-  }
+    children: null,
+    projectId
+  },
+  component: ProjectDetailTabsNav,
+  title: "Features/Projects/Project Detail Tabs Nav"
 });
 
 export const TimelineTab = meta.story({

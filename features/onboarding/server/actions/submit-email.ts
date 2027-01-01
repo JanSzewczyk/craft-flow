@@ -2,11 +2,11 @@
 
 import { getLogger } from "@logtape/logtape";
 import { redirect } from "next/navigation";
-import { type EmailFormData } from "~/features/contractor/schemas/email-schema";
+import type { EmailFormData } from "~/features/contractor/schemas/email-schema";
 import { OnboardingStep } from "~/features/onboarding/constants/onboarding-steps";
 import { type OnboardingState, updateStepData } from "~/features/onboarding/server/db";
 import { getOnboardingPlanConfig } from "~/features/onboarding/server/services/step-service";
-import { type RedirectAction } from "~/lib/action-types";
+import type { RedirectAction } from "~/lib/action-types";
 import { withRequestContext } from "~/lib/request-context";
 
 const log = getLogger(["app", "onboarding", "actions"]);
@@ -19,7 +19,7 @@ export async function submitEmailAction(emailConfig: EmailFormData, onboardingSt
     const config = await getOnboardingPlanConfig(OnboardingStep.EMAIL);
     if (!config) {
       log.error("No active plan found", { contractorId });
-      return { success: false, error: "Nie znaleziono aktywnego planu" };
+      return { error: "Nie znaleziono aktywnego planu", success: false };
     }
 
     const [error] = await updateStepData({
@@ -31,7 +31,7 @@ export async function submitEmailAction(emailConfig: EmailFormData, onboardingSt
     });
     if (error) {
       log.error("Failed to save email config", { contractorId, errorCode: error.code });
-      return { success: false, error: "Nie udało się zapisać konfiguracji e-mail" };
+      return { error: "Nie udało się zapisać konfiguracji e-mail", success: false };
     }
 
     log.info("Email config saved, redirecting to next step", { contractorId, nextStep: config.nextStep });

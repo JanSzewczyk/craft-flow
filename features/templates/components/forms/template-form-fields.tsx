@@ -1,10 +1,5 @@
 "use client";
 
-import * as React from "react";
-
-import { InfoIcon, PlusIcon } from "lucide-react";
-import { type FieldArrayWithId, useFieldArray, type UseFormReturn } from "react-hook-form";
-
 import {
   Button,
   Field,
@@ -16,9 +11,13 @@ import {
   SortableItem,
   Textarea
 } from "@szum-tech/design-system";
+
+import { InfoIcon, PlusIcon } from "lucide-react";
+import * as React from "react";
+import { type FieldArrayWithId, type UseFormReturn, useFieldArray } from "react-hook-form";
 import { TemplateStepFormDialog } from "~/features/templates/components/forms/template-step-form-dialog";
 import { TemplateStepItemForm } from "~/features/templates/components/forms/template-step-item";
-import { type TemplateFormData, type TemplateStepFormData } from "~/features/templates/schemas/template-schema";
+import type { TemplateFormData, TemplateStepFormData } from "~/features/templates/schemas/template-schema";
 
 type TemplateFormFieldsProps = {
   form: UseFormReturn<TemplateFormData>;
@@ -33,15 +32,15 @@ export function TemplateFormFields({ form, showProTip = false }: TemplateFormFie
   const stepsCount = stepsFields.fields.length;
 
   function handleSortChange(sorted: Array<FieldArrayWithId<TemplateFormData, "steps">>) {
-    stepsFields.replace(sorted.map(({ title, description }) => ({ title, description })));
+    stepsFields.replace(sorted.map(({ title, description }) => ({ description, title })));
   }
 
   function handleAddStep(step: TemplateStepFormData) {
-    stepsFields.append({ title: step.title, description: step.description });
+    stepsFields.append({ description: step.description, title: step.title });
   }
 
   function handleUpdateStep(index: number, updated: TemplateStepFormData) {
-    stepsFields.update(index, { title: updated.title, description: updated.description });
+    stepsFields.update(index, { description: updated.description, title: updated.title });
   }
 
   function handleRemoveStep(index: number) {
@@ -64,8 +63,8 @@ export function TemplateFormFields({ form, showProTip = false }: TemplateFormFie
         </FieldLabel>
         <Textarea
           id="template-description"
-          rows={3}
           placeholder="Krótki opis szablonu..."
+          rows={3}
           {...form.register("description", { setValueAs: (val) => val || null })}
         />
         <FieldError errors={[form.formState.errors.description]} />
@@ -82,20 +81,20 @@ export function TemplateFormFields({ form, showProTip = false }: TemplateFormFie
         <FieldError errors={[form.formState.errors.steps as { message?: string } | undefined]} />
 
         <Sortable
-          value={stepsFields.fields}
-          onValueChange={handleSortChange}
-          getItemValue={(s) => s.id}
-          strategy="vertical"
           className="space-y-2"
+          getItemValue={(s) => s.id}
+          onValueChange={handleSortChange}
+          strategy="vertical"
+          value={stepsFields.fields}
         >
           {stepsFields.fields.map((field, index) => (
-            <SortableItem key={field.id} value={field.id} asChild>
+            <SortableItem asChild key={field.id} value={field.id}>
               <div>
                 <TemplateStepItemForm
-                  templateStep={{ title: field.title, description: field.description ?? null }}
                   canRemove={stepsCount > 1}
-                  onUpdate={(updated) => handleUpdateStep(index, updated)}
                   onRemove={() => handleRemoveStep(index)}
+                  onUpdate={(updated) => handleUpdateStep(index, updated)}
+                  templateStep={{ description: field.description ?? null, title: field.title }}
                 />
               </div>
             </SortableItem>
@@ -103,11 +102,11 @@ export function TemplateFormFields({ form, showProTip = false }: TemplateFormFie
         </Sortable>
 
         <Button
-          fullWidth
-          variant="outline"
           className="border-dashed"
-          startIcon={<PlusIcon />}
+          fullWidth
           onClick={() => setIsAddDialogOpen(true)}
+          startIcon={<PlusIcon />}
+          variant="outline"
         >
           Dodaj kolejny etap
         </Button>
@@ -116,7 +115,7 @@ export function TemplateFormFields({ form, showProTip = false }: TemplateFormFie
       {/* Pro Tip */}
       {showProTip ? (
         <div className="bg-primary/5 border-primary/20 flex gap-3 rounded-lg border p-4">
-          <InfoIcon className="text-primary mt-0.5 size-4 shrink-0" aria-hidden="true" />
+          <InfoIcon aria-hidden="true" className="text-primary mt-0.5 size-4 shrink-0" />
           <div className="space-y-1">
             <p className="text-xs font-semibold tracking-wider uppercase">Pro Tip</p>
             <p className="text-body-sm text-muted-foreground">

@@ -1,18 +1,11 @@
 import { expect, fn, screen, waitFor } from "storybook/test";
-import { type Client } from "~/features/crm/types/client";
+import preview from "~/.storybook/preview";
 import { clientBuilder, clientFormBuilder } from "~/features/crm/test/builders";
-import { type ActionResponse } from "~/lib/action-types";
-
+import type { Client } from "~/features/crm/types/client";
+import type { ActionResponse } from "~/lib/action-types";
 import { EditClientForm } from "./edit-client-form";
 
-import preview from "~/.storybook/preview";
-
 const meta = preview.meta({
-  title: "Features/CRM/Forms/Edit Client Form",
-  component: EditClientForm,
-  parameters: {
-    layout: "padded"
-  },
   args: {
     clientId: "client-1",
     defaultValues: clientFormBuilder.one(),
@@ -20,12 +13,17 @@ const meta = preview.meta({
     onUpdateAction: fn(
       async () =>
         ({
-          success: true,
           data: clientBuilder.one(),
-          message: "Dane klienta zostały zaktualizowane"
+          message: "Dane klienta zostały zaktualizowane",
+          success: true
         }) as unknown as ActionResponse<Client>
     )
-  }
+  },
+  component: EditClientForm,
+  parameters: {
+    layout: "padded"
+  },
+  title: "Features/CRM/Forms/Edit Client Form"
 });
 
 export const PreFilled = meta.story({});
@@ -72,9 +70,9 @@ ValidationError.test("Shows validation errors on empty submit", async ({ canvas,
 export const SubmitSuccess = meta.story({
   args: {
     onUpdateAction: fn(async () => ({
-      success: true as const,
       data: {} as never,
-      message: "Dane klienta zostały zaktualizowane"
+      message: "Dane klienta zostały zaktualizowane",
+      success: true as const
     }))
   }
 });
@@ -93,7 +91,7 @@ SubmitSuccess.test("Calls onUpdateAction and shows success toast", async ({ canv
 
 export const SubmitError = meta.story({
   args: {
-    onUpdateAction: fn(async () => ({ success: false as const, error: "Nie udało się zapisać zmian" }))
+    onUpdateAction: fn(async () => ({ error: "Nie udało się zapisać zmian", success: false as const }))
   }
 });
 

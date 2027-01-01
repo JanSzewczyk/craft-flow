@@ -1,9 +1,5 @@
 "use client";
 
-import * as React from "react";
-
-import { useForm } from "react-hook-form";
-
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
   Button,
@@ -17,11 +13,13 @@ import {
   toast
 } from "@szum-tech/design-system";
 import { useRouter } from "next/navigation";
+import * as React from "react";
+import { useForm } from "react-hook-form";
 import { TemplateFormFields } from "~/features/templates/components/forms/template-form-fields";
-import { templateSchema, type TemplateFormData } from "~/features/templates/schemas/template-schema";
-import { type ActionResponse } from "~/lib/action-types";
+import { type TemplateFormData, templateSchema } from "~/features/templates/schemas/template-schema";
+import type { ActionResponse } from "~/lib/action-types";
 
-import { type Template } from "../../server/db/schema";
+import type { Template } from "../../server/db/schema";
 
 type EditTemplateSheetProps = {
   templateId: string;
@@ -34,8 +32,8 @@ export function EditTemplateSheet({ templateId, defaultValues, onUpdateAction }:
   const [isSubmitting, setIsSubmitting] = React.useState(false);
 
   const form = useForm<TemplateFormData>({
-    resolver: zodResolver(templateSchema),
-    defaultValues
+    defaultValues,
+    resolver: zodResolver(templateSchema)
   });
 
   async function handleSubmit(data: TemplateFormData) {
@@ -63,12 +61,12 @@ export function EditTemplateSheet({ templateId, defaultValues, onUpdateAction }:
 
   return (
     <Sheet defaultOpen onOpenChange={handleOpenChange}>
-      <SheetContent side="right" className="overflow-y-auto sm:max-w-150">
+      <SheetContent className="overflow-y-auto sm:max-w-150" side="right">
         <SheetHeader>
           <SheetTitle>Edytuj szablon</SheetTitle>
           <SheetDescription>{defaultValues.name}</SheetDescription>
         </SheetHeader>
-        <form onSubmit={form.handleSubmit(handleSubmit)} noValidate className="flex flex-1 flex-col">
+        <form className="flex flex-1 flex-col" noValidate onSubmit={form.handleSubmit(handleSubmit)}>
           <div className="flex-1 px-4">
             <TemplateFormFields form={form} />
           </div>
@@ -78,7 +76,7 @@ export function EditTemplateSheet({ templateId, defaultValues, onUpdateAction }:
               <Button variant="secondary">Anuluj</Button>
             </SheetClose>
 
-            <Button type="submit" loading={isSubmitting}>
+            <Button loading={isSubmitting} type="submit">
               Zapisz zmiany
             </Button>
           </SheetFooter>

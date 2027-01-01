@@ -1,27 +1,25 @@
 import { expect } from "storybook/test";
-
+import preview from "~/.storybook/preview";
 import { BottomCtaSection } from "./bottom-cta-section";
 
-import preview from "~/.storybook/preview";
-
 const meta = preview.meta({
-  title: "Marketing/Bottom CTA Section",
+  args: {
+    ctaHref: "/sign-up",
+    ctaLabel: "Rozpocznij za darmo",
+    heading: "Gotowy, by usprawnić swój workflow?"
+  },
   component: BottomCtaSection,
   parameters: {
-    layout: "fullscreen",
     docs: {
       description: {
         component:
           "Bottom call-to-action section with primary/secondary buttons, social proof, urgency message, and optional note."
       }
-    }
+    },
+    layout: "fullscreen"
   },
   tags: ["autodocs"],
-  args: {
-    heading: "Gotowy, by usprawnić swój workflow?",
-    ctaLabel: "Rozpocznij za darmo",
-    ctaHref: "/sign-up"
-  }
+  title: "Marketing/Bottom CTA Section"
 });
 
 /**
@@ -53,13 +51,13 @@ MinimalCta.test("Renders heading, primary CTA, and no optional elements", async 
  */
 export const FullCta = meta.story({
   args: {
-    subheading: "Dołącz do tysięcy firm, które już korzystają z CraftFlow.",
-    secondaryCtaLabel: "Zobacz demo",
-    secondaryCtaHref: "/demo",
     note: "Nie wymagamy karty kredytowej",
-    urgencyMessage: "Oferta kończy się za 48h!",
+    secondaryCtaHref: "/demo",
+    secondaryCtaLabel: "Zobacz demo",
     socialProofCount: "2 500+",
-    socialProofLabel: "Firm już korzysta:"
+    socialProofLabel: "Firm już korzysta:",
+    subheading: "Dołącz do tysięcy firm, które już korzystają z CraftFlow.",
+    urgencyMessage: "Oferta kończy się za 48h!"
   }
 });
 

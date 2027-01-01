@@ -1,7 +1,6 @@
-import { build } from "mimicry-js";
-
 import { faker } from "@faker-js/faker";
-import { type Client } from "~/features/crm/types/client";
+import { build } from "mimicry-js";
+import type { Client } from "~/features/crm/types/client";
 
 /**
  * Builder for Client test data.
@@ -29,24 +28,24 @@ import { type Client } from "~/features/crm/types/client";
  */
 export const clientBuilder = build<Client>({
   fields: {
-    id: () => faker.string.uuid(),
-    contractorId: () => faker.string.uuid(),
-    name: () => faker.person.fullName(),
-    email: () => faker.internet.email(),
-    phone: () => faker.phone.number(),
     clerkUserId: () => null,
+    contractorId: () => faker.string.uuid(),
     createdAt: () => faker.date.past(),
+    email: () => faker.internet.email(),
+    id: () => faker.string.uuid(),
+    name: () => faker.person.fullName(),
+    phone: () => faker.phone.number(),
     updatedAt: () => faker.date.recent()
   },
   traits: {
+    noPhone: {
+      overrides: { phone: null }
+    },
     registered: {
       overrides: { clerkUserId: () => faker.string.alphanumeric(24) }
     },
     unregistered: {
       overrides: { clerkUserId: null }
-    },
-    noPhone: {
-      overrides: { phone: null }
     }
   }
 });

@@ -1,9 +1,9 @@
-export { templates, type Template, type TemplateStep } from "./schema";
-export { createTemplate, updateTemplate, deleteTemplate } from "./mutations";
-export {
-  getTemplatesByContractor,
-  getTemplateById,
-  getTemplateListByContractor,
-  getTemplateCountByContractor
-} from "./queries";
+export { createTemplate, deleteTemplate, updateTemplate } from "./mutations";
 export type { TemplateListItem, TemplateListOptions, TemplateListResult } from "./queries";
+export {
+  getTemplateById,
+  getTemplateCountByContractor,
+  getTemplateListByContractor,
+  getTemplatesByContractor
+} from "./queries";
+export { type Template, type TemplateStep, templates } from "./schema";

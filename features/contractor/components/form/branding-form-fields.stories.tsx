@@ -1,14 +1,11 @@
-import * as React from "react";
-
-import { useForm } from "react-hook-form";
-
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button } from "@szum-tech/design-system";
+import * as React from "react";
+import { useForm } from "react-hook-form";
 import { expect, fn, within } from "storybook/test";
-import { brandingSchema, type BrandingFormData } from "~/features/contractor/schemas/branding-schema";
-import { brandingFormBuilder } from "~/features/contractor/test/builders";
-
 import preview from "~/.storybook/preview";
+import { type BrandingFormData, brandingSchema } from "~/features/contractor/schemas/branding-schema";
+import { brandingFormBuilder } from "~/features/contractor/test/builders";
 
 import { BrandingFormFields, type LogoState } from "./branding-form-fields";
 
@@ -57,26 +54,26 @@ function FormWrapper({
   onSubmit
 }: FormWrapperProps) {
   const form = useForm<BrandingFormData>({
-    resolver: zodResolver(brandingSchema),
     defaultValues: {
-      logoUrl: null,
       brandColor: "#2563EB",
+      logoUrl: null,
       ...defaultValues
-    }
+    },
+    resolver: zodResolver(brandingSchema)
   });
 
   return (
-    <form onSubmit={form.handleSubmit((data) => onSubmit?.(data))} noValidate>
+    <form noValidate onSubmit={form.handleSubmit((data) => onSubmit?.(data))}>
       <BrandingFormFields
+        files={files}
         form={form}
         logoState={logoState}
-        files={files}
-        onFilesChange={onFilesChange ?? (() => undefined)}
-        onUpload={onUpload ?? (() => Promise.resolve())}
-        onRemoveLogo={onRemoveLogo ?? (() => undefined)}
         onFileReject={onFileReject ?? (() => undefined)}
+        onFilesChange={onFilesChange ?? (() => undefined)}
+        onRemoveLogo={onRemoveLogo ?? (() => undefined)}
+        onUpload={onUpload ?? (() => Promise.resolve())}
       />
-      <Button type="submit" className="mt-4">
+      <Button className="mt-4" type="submit">
         Zapisz
       </Button>
     </form>
@@ -84,11 +81,11 @@ function FormWrapper({
 }
 
 const meta = preview.meta({
-  title: "Features/Contractor/Form/Branding Form Fields",
   component: FormWrapper,
   parameters: {
     layout: "padded"
-  }
+  },
+  title: "Features/Contractor/Form/Branding Form Fields"
 });
 
 const brandingData = brandingFormBuilder.one({
@@ -100,20 +97,20 @@ const brandingData = brandingFormBuilder.one({
 // ---------------------------------------------------------------------------
 
 export const EmptyLogo = meta.story({
+  args: {
+    logoState: { mode: "none" },
+    onFileReject: fn(),
+    onFilesChange: fn(),
+    onRemoveLogo: fn()
+  },
   render: (args) => (
     <FormWrapper
       logoState={args.logoState}
+      onFileReject={args.onFileReject}
       onFilesChange={args.onFilesChange}
       onRemoveLogo={args.onRemoveLogo}
-      onFileReject={args.onFileReject}
     />
-  ),
-  args: {
-    logoState: { mode: "none" },
-    onFilesChange: fn(),
-    onRemoveLogo: fn(),
-    onFileReject: fn()
-  }
+  )
 });
 
 EmptyLogo.test("Renders all expected content", async ({ canvas, step }) => {
@@ -143,17 +140,17 @@ const urlLogoState: LogoState = {
 };
 
 export const WithUrl = meta.story({
-  render: (args) => (
-    <FormWrapper
-      defaultValues={{ logoUrl: urlLogoState.url, brandColor: brandingData.brandColor }}
-      logoState={args.logoState}
-      onRemoveLogo={args.onRemoveLogo}
-    />
-  ),
   args: {
     logoState: urlLogoState,
     onRemoveLogo: fn()
-  }
+  },
+  render: (args) => (
+    <FormWrapper
+      defaultValues={{ brandColor: brandingData.brandColor, logoUrl: urlLogoState.url }}
+      logoState={args.logoState}
+      onRemoveLogo={args.onRemoveLogo}
+    />
+  )
 });
 
 WithUrl.test("Renders logo item instead of dropzone", async ({ canvas, step }) => {
@@ -179,23 +176,23 @@ WithUrl.test("Clicking remove button calls onRemoveLogo", async ({ canvas, userE
 // ---------------------------------------------------------------------------
 
 const mockFile = new File(["content"], "logo.png", { type: "image/png" });
-const fileLogoState: LogoState = { mode: "file", file: mockFile };
+const fileLogoState: LogoState = { file: mockFile, mode: "file" };
 
 export const WithFile = meta.story({
-  render: (args) => (
-    <FormWrapper
-      defaultValues={{ logoUrl: null, brandColor: brandingData.brandColor }}
-      logoState={args.logoState}
-      files={[mockFile]}
-      onFilesChange={args.onFilesChange}
-      onRemoveLogo={args.onRemoveLogo}
-    />
-  ),
   args: {
     logoState: fileLogoState,
     onFilesChange: fn(),
     onRemoveLogo: fn()
-  }
+  },
+  render: (args) => (
+    <FormWrapper
+      defaultValues={{ brandColor: brandingData.brandColor, logoUrl: null }}
+      files={[mockFile]}
+      logoState={args.logoState}
+      onFilesChange={args.onFilesChange}
+      onRemoveLogo={args.onRemoveLogo}
+    />
+  )
 });
 
 WithFile.test("Renders file list instead of dropzone", async ({ canvas }) => {

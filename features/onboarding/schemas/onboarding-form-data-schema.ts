@@ -6,10 +6,10 @@ import { emailSchema } from "~/features/contractor/schemas/email-schema";
 import { templateSchema } from "~/features/templates/schemas/template-schema";
 
 export const onboardingFormDataSchema = z.object({
-  companyDetails: companyDetailsSchema,
   branding: brandingSchema.nullable(),
-  templateConfig: templateSchema,
-  emailConfig: emailSchema.nullable()
+  companyDetails: companyDetailsSchema,
+  emailConfig: emailSchema.nullable(),
+  templateConfig: templateSchema
 });
 
 export type OnboardingFormData = z.output<typeof onboardingFormDataSchema>;

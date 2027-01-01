@@ -1,32 +1,30 @@
 import { expect, fn, screen, waitFor, within } from "storybook/test";
-import { type Client } from "~/features/crm/types/client";
-import { clientBuilder } from "~/features/crm/test/builders";
-import { type ActionResponse } from "~/lib/action-types";
-
-import { ClientDetailsSheet } from "./client-details-sheet";
-
 import preview from "~/.storybook/preview";
+import { clientBuilder } from "~/features/crm/test/builders";
+import type { Client } from "~/features/crm/types/client";
+import type { ActionResponse } from "~/lib/action-types";
+import { ClientDetailsSheet } from "./client-details-sheet";
 
 const defaultClient = clientBuilder.one();
 
 const meta = preview.meta({
-  title: "Features/CRM/Client Details Sheet",
-  component: ClientDetailsSheet,
-  parameters: {
-    layout: "fullscreen",
-    nextjs: { appDirectory: true }
-  },
   args: {
     client: defaultClient,
     onUpdateAction: fn(
       async () =>
         ({
-          success: true,
           data: clientBuilder.one(),
-          message: "Dane klienta zostały zaktualizowane"
+          message: "Dane klienta zostały zaktualizowane",
+          success: true
         }) as unknown as ActionResponse<Client>
     )
-  }
+  },
+  component: ClientDetailsSheet,
+  parameters: {
+    layout: "fullscreen",
+    nextjs: { appDirectory: true }
+  },
+  title: "Features/CRM/Client Details Sheet"
 });
 
 export const ClientDetailsSheetStory = meta.story({ name: "Client Details Sheet" });

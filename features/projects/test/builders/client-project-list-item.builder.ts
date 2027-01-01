@@ -1,6 +1,5 @@
-import { build } from "mimicry-js";
-
 import { faker } from "@faker-js/faker";
+import { build } from "mimicry-js";
 import { type ClientProjectListItem, ProjectStatus } from "~/features/projects/types/project";
 
 /**
@@ -22,40 +21,40 @@ import { type ClientProjectListItem, ProjectStatus } from "~/features/projects/t
  */
 export const clientProjectListItemBuilder = build<ClientProjectListItem>({
   fields: {
+    completedAt: () => null,
+    completedSteps: 0,
+    contractorCompanyName: () => faker.company.name(),
+    createdAt: () => faker.date.past(),
     id: () => faker.string.uuid(),
     name: () => faker.lorem.words(3),
-    status: ProjectStatus.DRAFT,
-    contractorCompanyName: () => faker.company.name(),
-    totalSteps: 0,
-    completedSteps: 0,
     startedAt: () => null,
-    completedAt: () => null,
-    updatedAt: () => faker.date.recent(),
-    createdAt: () => faker.date.past()
+    status: ProjectStatus.DRAFT,
+    totalSteps: 0,
+    updatedAt: () => faker.date.recent()
   },
   traits: {
     active: {
       overrides: {
+        completedSteps: () => faker.number.int({ max: 2, min: 1 }),
+        startedAt: () => faker.date.past(),
         status: ProjectStatus.ACTIVE,
-        startedAt: () => faker.date.past(),
-        totalSteps: () => faker.number.int({ min: 3, max: 8 }),
-        completedSteps: () => faker.number.int({ min: 1, max: 2 })
-      }
-    },
-    completed: {
-      overrides: {
-        status: ProjectStatus.COMPLETED,
-        startedAt: () => faker.date.past(),
-        completedAt: () => faker.date.recent(),
-        totalSteps: 8,
-        completedSteps: 8
+        totalSteps: () => faker.number.int({ max: 8, min: 3 })
       }
     },
     archived: {
       overrides: {
-        status: ProjectStatus.ARCHIVED,
+        completedAt: () => faker.date.past(),
         startedAt: () => faker.date.past(),
-        completedAt: () => faker.date.past()
+        status: ProjectStatus.ARCHIVED
+      }
+    },
+    completed: {
+      overrides: {
+        completedAt: () => faker.date.recent(),
+        completedSteps: 8,
+        startedAt: () => faker.date.past(),
+        status: ProjectStatus.COMPLETED,
+        totalSteps: 8
       }
     }
   }

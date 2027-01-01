@@ -1,12 +1,9 @@
 import { expect } from "storybook/test";
+import preview from "~/.storybook/preview";
 import { recentActivityItemBuilder } from "~/features/contractor/test/builders";
-
 import { RecentActivityList } from "./recent-activity-list";
 
-import preview from "~/.storybook/preview";
-
 const meta = preview.meta({
-  title: "Features/Contractor/Recent Activity List",
   component: RecentActivityList,
   decorators: [
     (Story) => (
@@ -14,7 +11,8 @@ const meta = preview.meta({
         <Story />
       </div>
     )
-  ]
+  ],
+  title: "Features/Contractor/Recent Activity List"
 });
 
 export const EmptyList = meta.story({
@@ -39,8 +37,8 @@ export const WithItems = meta.story({
     items: [
       // Fixed first item to test deterministic rendering (avatar initials, names)
       recentActivityItemBuilder.one({
-        traits: "active",
-        overrides: { clientName: "Jan Kowalski", projectName: "Remont łazienki ul. Lipowa 5" }
+        overrides: { clientName: "Jan Kowalski", projectName: "Remont łazienki ul. Lipowa 5" },
+        traits: "active"
       }),
       recentActivityItemBuilder.one({ traits: "completed" }),
       recentActivityItemBuilder.one({ traits: "draft" }),

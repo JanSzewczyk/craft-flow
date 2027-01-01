@@ -1,13 +1,11 @@
-import * as React from "react";
-
-import { WrenchIcon } from "lucide-react";
-import { type Metadata } from "next";
-
 import { getLogger } from "@logtape/logtape";
 import { Badge, Button, Card, CardContent, Header } from "@szum-tech/design-system";
+import { WrenchIcon } from "lucide-react";
+import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import type * as React from "react";
 import { BrandLogo } from "~/features/marketing/components/brand-logo";
 import { ClientTracker, GuestTimeline } from "~/features/projects/components";
 import { updateClientViewAction } from "~/features/projects/server/actions/update-client-view.action";
@@ -57,11 +55,11 @@ export default async function GuestProjectPage({ params }: PageProps<"/status/[t
         <div className="flex w-full items-center justify-between">
           {contractor.logoUrl ? (
             <Image
-              src={contractor.logoUrl}
               alt={contractor.companyName}
-              width={120}
-              height={40}
               className="object-contain"
+              height={40}
+              src={contractor.logoUrl}
+              width={120}
             />
           ) : (
             <BrandLogo />
@@ -74,7 +72,7 @@ export default async function GuestProjectPage({ params }: PageProps<"/status/[t
         </div>
       </Header>
 
-      <ClientTracker token={token} onTrackAction={updateClientViewAction} />
+      <ClientTracker onTrackAction={updateClientViewAction} token={token} />
 
       <main className="flex-1 px-4 pt-24 pb-16 sm:px-6">
         <div className="container-3xl">
@@ -85,7 +83,7 @@ export default async function GuestProjectPage({ params }: PageProps<"/status/[t
             <p className="text-primary text-heading-h4 mb-2 uppercase">Projekt: {publicProjectView.name}</p>
             <h1 className="text-display-md mb-4">Sprawdź postępy realizacji {publicProjectView.name}</h1>
             {activeStep && publicProjectView.status === ProjectStatus.ACTIVE ? (
-              <Badge variant="outline" className="mt-2">
+              <Badge className="mt-2" variant="outline">
                 Aktualnie: {activeStep.title}
               </Badge>
             ) : null}
@@ -116,14 +114,14 @@ export default async function GuestProjectPage({ params }: PageProps<"/status/[t
 
             <div className="flex items-center gap-4">
               <Link
-                href="/privacy"
                 className="text-muted-foreground hover:text-foreground text-body-xs transition-colors duration-200"
+                href="/privacy"
               >
                 Polityka prywatności
               </Link>
               <Link
-                href="/terms"
                 className="text-muted-foreground hover:text-foreground text-body-xs transition-colors duration-200"
+                href="/terms"
               >
                 Regulamin
               </Link>

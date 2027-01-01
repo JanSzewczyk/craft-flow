@@ -2,7 +2,7 @@
 
 import { auth } from "@clerk/nextjs/server";
 import { getLogger } from "@logtape/logtape";
-import { type ActionResponse } from "~/lib/action-types";
+import type { ActionResponse } from "~/lib/action-types";
 import { withRequestContext } from "~/lib/request-context";
 import { getPublicUrl, uploadFile } from "~/lib/supabase/storage";
 
@@ -15,20 +15,20 @@ export async function uploadLogoAction(formData: FormData): ActionResponse<{ url
   return withRequestContext(async (): ActionResponse<{ url: string }> => {
     const { userId, isAuthenticated } = await auth();
     if (!isAuthenticated) {
-      return { success: false, error: "Nie jesteś zalogowany" };
+      return { error: "Nie jesteś zalogowany", success: false };
     }
 
     const file = formData.get("file");
     if (!(file instanceof File)) {
-      return { success: false, error: "Brak pliku" };
+      return { error: "Brak pliku", success: false };
     }
 
     if (!ALLOWED_TYPES.includes(file.type)) {
-      return { success: false, error: "Dozwolone formaty: PNG, JPG, SVG" };
+      return { error: "Dozwolone formaty: PNG, JPG, SVG", success: false };
     }
 
     if (file.size > MAX_SIZE) {
-      return { success: false, error: "Maksymalny rozmiar pliku to 2MB" };
+      return { error: "Maksymalny rozmiar pliku to 2MB", success: false };
     }
 
     const buffer = await file.arrayBuffer();
@@ -41,12 +41,12 @@ export async function uploadLogoAction(formData: FormData): ActionResponse<{ url
     });
 
     if (error) {
-      log.error("Failed to upload logo", { userId, errorCode: error.code });
-      return { success: false, error: "Nie udało się przesłać logo" };
+      log.error("Failed to upload logo", { errorCode: error.code, userId });
+      return { error: "Nie udało się przesłać logo", success: false };
     }
 
     const url = getPublicUrl("logos", path);
     log.info("Logo uploaded successfully", { userId });
-    return { success: true, data: { url } };
+    return { data: { url }, success: true };
   });
 }

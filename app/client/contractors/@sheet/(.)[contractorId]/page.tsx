@@ -16,13 +16,13 @@ async function loadData({ contractorId }: { contractorId: string }) {
       redirect("/sign-in");
     }
 
-    const [err, contractor] = await getClientContractor({ userId, contractorId });
+    const [err, contractor] = await getClientContractor({ contractorId, userId });
     if (err) {
-      log.error("Failed to load contractor detail", { userId, contractorId, errorCode: err.code });
+      log.error("Failed to load contractor detail", { contractorId, errorCode: err.code, userId });
       notFound();
     }
 
-    log.info("Successfully loaded contractor sheet data", { userId, contractorId });
+    log.info("Successfully loaded contractor sheet data", { contractorId, userId });
     return { contractor };
   });
 }

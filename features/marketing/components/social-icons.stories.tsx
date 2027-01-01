@@ -1,12 +1,10 @@
 import { expect } from "storybook/test";
-
+import preview from "~/.storybook/preview";
 import { FacebookIcon, LinkedInIcon } from "./social-icons";
 
-import preview from "~/.storybook/preview";
-
 const meta = preview.meta({
-  title: "Features/Marketing/Social Icons",
-  parameters: { layout: "centered" }
+  parameters: { layout: "centered" },
+  title: "Features/Marketing/Social Icons"
 });
 
 export const LinkedInIconStory = meta.story({

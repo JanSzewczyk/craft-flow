@@ -1,15 +1,13 @@
 import { expect } from "storybook/test";
-
+import preview from "~/.storybook/preview";
 import { ClientProjectsNav } from "./client-projects-nav";
 
-import preview from "~/.storybook/preview";
-
 const meta = preview.meta({
-  title: "Features/CRM/Portal/Client Projects Nav",
   component: ClientProjectsNav,
   parameters: {
     layout: "padded"
-  }
+  },
+  title: "Features/CRM/Portal/Client Projects Nav"
 });
 
 export const ActiveTab = meta.story({

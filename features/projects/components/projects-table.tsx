@@ -1,5 +1,3 @@
-import { FolderOpenIcon } from "lucide-react";
-
 import {
   Avatar,
   AvatarFallback,
@@ -15,8 +13,9 @@ import {
   TableHeader,
   TableRow
 } from "@szum-tech/design-system";
+import { FolderOpenIcon } from "lucide-react";
 import Link from "next/link";
-import { type ProjectListItem } from "~/features/projects/server/db";
+import type { ProjectListItem } from "~/features/projects/server/db";
 import { formatDate, formatRelativeTime } from "~/utils/date";
 import { getInitials } from "~/utils/users";
 
@@ -58,9 +57,9 @@ export function ProjectsTable({ items }: ProjectsTableProps) {
       </TableHeader>
       <TableBody>
         {items.map((item) => (
-          <TableRow key={item.id} className="relative cursor-pointer">
+          <TableRow className="relative cursor-pointer" key={item.id}>
             <TableCell className="font-medium">
-              <Link href={`/app/projects/${item.id}`} className="after:absolute after:inset-0">
+              <Link className="after:absolute after:inset-0" href={`/app/projects/${item.id}`}>
                 {item.name}
               </Link>
             </TableCell>
@@ -74,7 +73,7 @@ export function ProjectsTable({ items }: ProjectsTableProps) {
               <ProjectStatusBadge status={item.status} />
             </TableCell>
             <TableCell>
-              <ProjectProgressBar totalSteps={item.totalSteps} completedSteps={item.completedSteps} />
+              <ProjectProgressBar completedSteps={item.completedSteps} totalSteps={item.totalSteps} />
             </TableCell>
             <TableCell className="text-muted-foreground">{formatDate(item.createdAt)}</TableCell>
             <TableCell className="text-muted-foreground">{item.startedAt ? formatDate(item.startedAt) : "—"}</TableCell>

@@ -1,9 +1,7 @@
 import { expect, fn } from "storybook/test";
-import { emailFormBuilder } from "~/features/contractor/test/builders";
-
-import { EmailNotificationsEditor } from "./email-notifications-editor";
-
 import preview from "~/.storybook/preview";
+import { emailFormBuilder } from "~/features/contractor/test/builders";
+import { EmailNotificationsEditor } from "./email-notifications-editor";
 
 /*
  * Test plan:
@@ -17,17 +15,17 @@ import preview from "~/.storybook/preview";
  */
 
 const meta = preview.meta({
-  title: "Features/Contractor/Email Notifications Editor",
+  args: {
+    onSaveAction: fn(async () => ({
+      error: "Nie udało się zapisać szablonu",
+      success: false as const
+    }))
+  },
   component: EmailNotificationsEditor,
   parameters: {
     layout: "padded"
   },
-  args: {
-    onSaveAction: fn(async () => ({
-      success: false as const,
-      error: "Nie udało się zapisać szablonu"
-    }))
-  }
+  title: "Features/Contractor/Email Notifications Editor"
 });
 
 // ---------------------------------------------------------------------------
@@ -62,10 +60,10 @@ EmptyEditor.test("Renders all expected content", async ({ canvas, step }) => {
 const preFilledData = emailFormBuilder.one();
 
 export const WithDefaults = meta.story({
-  name: "With Defaults",
   args: {
     defaultValues: preFilledData
-  }
+  },
+  name: "With Defaults"
 });
 
 WithDefaults.test("Displays pre-filled values in form fields", async ({ canvas, args, step }) => {

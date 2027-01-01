@@ -1,9 +1,8 @@
-import * as React from "react";
-
 import { auth } from "@clerk/nextjs/server";
 import { getLogger } from "@logtape/logtape";
 import { SidebarInset, SidebarProvider } from "@szum-tech/design-system";
 import { redirect } from "next/navigation";
+import * as React from "react";
 import { Role } from "~/features/auth/constants/roles";
 import { ClientHeader, ClientSidebar } from "~/features/crm/components";
 import { withRequestContext } from "~/lib/request-context";

@@ -1,7 +1,6 @@
-import { build } from "mimicry-js";
-
 import { faker } from "@faker-js/faker";
-import { type ClientContractorListItem } from "~/features/projects/types/contractor";
+import { build } from "mimicry-js";
+import type { ClientContractorListItem } from "~/features/projects/types/contractor";
 
 /**
  * Builder for ClientContractorListItem test data.
@@ -17,43 +16,43 @@ import { type ClientContractorListItem } from "~/features/projects/types/contrac
  */
 export const clientContractorListItemBuilder = build<ClientContractorListItem>({
   fields: {
-    id: () => faker.string.uuid(),
-    companyName: () => faker.company.name(),
-    industry: () => faker.commerce.department(),
-    email: () => faker.internet.email(),
-    phone: () => null,
-    logoUrl: () => null,
+    activeProjectCount: () => faker.number.int({ max: 5, min: 0 }),
+    address: () => null,
     brandColor: () => null,
-    projectCount: () => faker.number.int({ min: 0, max: 20 }),
-    activeProjectCount: () => faker.number.int({ min: 0, max: 5 }),
-    address: () => null
+    companyName: () => faker.company.name(),
+    email: () => faker.internet.email(),
+    id: () => faker.string.uuid(),
+    industry: () => faker.commerce.department(),
+    logoUrl: () => null,
+    phone: () => null,
+    projectCount: () => faker.number.int({ max: 20, min: 0 })
   },
   traits: {
-    withPhone: {
-      overrides: { phone: () => faker.phone.number() }
-    },
-    withLogo: {
-      overrides: { logoUrl: () => faker.image.url() }
-    },
-    withBranding: {
-      overrides: {
-        logoUrl: () => faker.image.url(),
-        brandColor: () => faker.color.rgb({ format: "hex" })
-      }
+    noAddress: {
+      overrides: { address: () => null }
     },
     withAddress: {
       overrides: {
         address: () => ({
-          street: faker.location.streetAddress(),
-          postalCode: faker.location.zipCode(),
+          additionalInfo: null,
           city: faker.location.city(),
           country: faker.location.country(),
-          additionalInfo: null
+          postalCode: faker.location.zipCode(),
+          street: faker.location.streetAddress()
         })
       }
     },
-    noAddress: {
-      overrides: { address: () => null }
+    withBranding: {
+      overrides: {
+        brandColor: () => faker.color.rgb({ format: "hex" }),
+        logoUrl: () => faker.image.url()
+      }
+    },
+    withLogo: {
+      overrides: { logoUrl: () => faker.image.url() }
+    },
+    withPhone: {
+      overrides: { phone: () => faker.phone.number() }
     }
   }
 });

@@ -1,6 +1,3 @@
-import { PencilIcon } from "lucide-react";
-import { type Metadata } from "next";
-
 import { auth } from "@clerk/nextjs/server";
 import { getLogger } from "@logtape/logtape";
 import {
@@ -12,6 +9,8 @@ import {
   BreadcrumbSeparator,
   Button
 } from "@szum-tech/design-system";
+import { PencilIcon } from "lucide-react";
+import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { CompanyProfileCards } from "~/features/contractor/components";
@@ -34,7 +33,7 @@ async function loadData() {
 
     const [error, companyProfile] = await getCompanyProfile(userId);
     if (error) {
-      log.error("Failed to load company profile", { userId, errorCode: error.code });
+      log.error("Failed to load company profile", { errorCode: error.code, userId });
       throw error;
     }
 
@@ -67,7 +66,7 @@ export default async function CompanyPage() {
           <h1 className="text-heading-h1">Profil Firmy</h1>
           <p className="text-lead">Podstawowe informacje o Twojej firmie</p>
         </div>
-        <Button asChild variant="outline" startIcon={<PencilIcon />}>
+        <Button asChild startIcon={<PencilIcon />} variant="outline">
           <Link href="/app/company/edit">Edytuj</Link>
         </Button>
       </div>

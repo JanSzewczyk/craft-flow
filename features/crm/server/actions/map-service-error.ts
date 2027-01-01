@@ -1,29 +1,29 @@
-import { type BaseServiceError } from "~/lib/services/errors";
+import type { BaseServiceError } from "~/lib/services/errors";
 
 export function mapClientServiceError(error: BaseServiceError): { success: false; error: string } {
   if (error.isPermissionDenied) {
-    return { success: false, error: "Brak uprawnień" };
+    return { error: "Brak uprawnień", success: false };
   }
 
   if (error.isFkConstraint) {
     return {
-      success: false,
       error:
-        "Nie możesz usunąć tego klienta, ponieważ posiada on przypisane projekty. Najpierw usuń lub zarchiwizuj jego projekty."
+        "Nie możesz usunąć tego klienta, ponieważ posiada on przypisane projekty. Najpierw usuń lub zarchiwizuj jego projekty.",
+      success: false
     };
   }
 
   if (error.isNotFound) {
-    return { success: false, error: "Klient nie istnieje" };
+    return { error: "Klient nie istnieje", success: false };
   }
 
   if (error.isAlreadyExists) {
-    return { success: false, error: "Klient o tym adresie e-mail już istnieje" };
+    return { error: "Klient o tym adresie e-mail już istnieje", success: false };
   }
 
   if (error.isValidation) {
-    return { success: false, error: "Nie można edytować adresu e-mail zarejestrowanego klienta" };
+    return { error: "Nie można edytować adresu e-mail zarejestrowanego klienta", success: false };
   }
 
-  return { success: false, error: "Wystąpił błąd serwera. Spróbuj ponownie." };
+  return { error: "Wystąpił błąd serwera. Spróbuj ponownie.", success: false };
 }

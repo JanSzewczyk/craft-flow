@@ -1,7 +1,3 @@
-import * as React from "react";
-
-import { type Metadata } from "next";
-
 import { auth } from "@clerk/nextjs/server";
 import { getLogger } from "@logtape/logtape";
 import {
@@ -11,7 +7,9 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator
 } from "@szum-tech/design-system";
+import type { Metadata } from "next";
 import { redirect } from "next/navigation";
+import * as React from "react";
 import { ClientProjectCard, ClientProjectsEmptyState, ClientProjectsNav } from "~/features/crm/components";
 import { getClientProjects } from "~/features/projects/server/services/projects.service";
 import { ProjectStatus } from "~/features/projects/types/project";
@@ -31,15 +29,15 @@ async function loadData() {
     }
 
     const [projErr, projects] = await getClientProjects({
-      userId,
-      statuses: [ProjectStatus.COMPLETED, ProjectStatus.ARCHIVED]
+      statuses: [ProjectStatus.COMPLETED, ProjectStatus.ARCHIVED],
+      userId
     });
     if (projErr) {
-      log.error("Failed to load history projects", { userId, errorCode: projErr.code });
+      log.error("Failed to load history projects", { errorCode: projErr.code, userId });
       throw projErr;
     }
 
-    log.info("Successfully loaded history projects", { userId, projectCount: projects.length });
+    log.info("Successfully loaded history projects", { projectCount: projects.length, userId });
     return { projects };
   });
 }

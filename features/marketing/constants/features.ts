@@ -1,6 +1,6 @@
 import { CheckCircle, LinkIcon, Shield, Smartphone } from "lucide-react";
 
-import { type FeatureSectionProps } from "~/features/marketing/components";
+import type { FeatureSectionProps } from "~/features/marketing/components";
 
 export type FeatureSectionConfig = Omit<FeatureSectionProps, "illustration" | "ctaIcon"> & {
   illustrationKey: "timeline" | "smartLinks" | "crmDashboard";
@@ -9,57 +9,57 @@ export type FeatureSectionConfig = Omit<FeatureSectionProps, "illustration" | "c
 
 export const FEATURES_CONFIG: FeatureSectionConfig[] = [
   {
-    heading: "Inteligentna Oś Czasu.",
-    description:
-      "Dodawaj etapy, wgrywaj zdjęcia i publikuj postępy jednym kliknięciem. System sam powiadomi klienta o aktualnym statusie prac.",
     badge: {
-      label: "Automatyczne powiadomienia",
       icon: CheckCircle,
+      label: "Automatyczne powiadomienia",
       variant: "success"
     },
-    ctaLabel: "Dodaj postęp",
     ctaIcon: "camera",
-    layout: "normal",
-    illustrationKey: "timeline"
+    ctaLabel: "Dodaj postęp",
+    description:
+      "Dodawaj etapy, wgrywaj zdjęcia i publikuj postępy jednym kliknięciem. System sam powiadomi klienta o aktualnym statusie prac.",
+    heading: "Inteligentna Oś Czasu.",
+    illustrationKey: "timeline",
+    layout: "normal"
   },
   {
-    heading: "Smart Linki. Zapomnij o hasłach.",
+    badge: {
+      icon: LinkIcon,
+      label: "Smart Linki",
+      variant: "primary"
+    },
     description:
       "Klient otrzymuje unikalny, bezpieczny link, który otwiera jego osobisty portal na dowolnym urządzeniu. Żadnego logowania, żadnego przypominania haseł.",
-    badge: {
-      label: "Smart Linki",
-      icon: LinkIcon,
-      variant: "primary"
-    },
     featurePoints: [
       {
+        description: "Unikalne tokeny dla każdego klienta i projektu.",
         icon: Shield,
-        title: "Bezpieczny dostęp",
-        description: "Unikalne tokeny dla każdego klienta i projektu."
+        title: "Bezpieczny dostęp"
       },
       {
+        description: "Idealnie działa na smartfonach, tabletach i desktopach.",
         icon: Smartphone,
-        title: "W pełni responsywne",
-        description: "Idealnie działa na smartfonach, tabletach i desktopach."
+        title: "W pełni responsywne"
       }
     ],
-    layout: "reversed",
-    illustrationKey: "smartLinks"
+    heading: "Smart Linki. Zapomnij o hasłach.",
+    illustrationKey: "smartLinks",
+    layout: "reversed"
   },
   {
-    heading: "CRM dla Rzemieślnika.",
-    description:
-      "Pełna baza klientów z historią wszystkich realizacji. Wszystko w jednym miejscu, bezpieczne i zgodne z RODO. Już nigdy nie zgubisz numeru do ulubionego klienta.",
     badge: {
-      label: "CRM & RODO",
       icon: Shield,
+      label: "CRM & RODO",
       variant: "primary"
     },
-    stats: [
-      { value: "100%", label: "Zgodność z RODO" },
-      { value: "∞", label: "Historia prac" }
-    ],
+    description:
+      "Pełna baza klientów z historią wszystkich realizacji. Wszystko w jednym miejscu, bezpieczne i zgodne z RODO. Już nigdy nie zgubisz numeru do ulubionego klienta.",
+    heading: "CRM dla Rzemieślnika.",
+    illustrationKey: "crmDashboard",
     layout: "normal",
-    illustrationKey: "crmDashboard"
+    stats: [
+      { label: "Zgodność z RODO", value: "100%" },
+      { label: "Historia prac", value: "∞" }
+    ]
   }
 ];

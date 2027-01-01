@@ -2,12 +2,12 @@
 
 import * as React from "react";
 
-import { type DefaultValues } from "react-hook-form";
+import type { DefaultValues } from "react-hook-form";
 
-import { type BrandingFormData } from "~/features/contractor/schemas/branding-schema";
+import type { BrandingFormData } from "~/features/contractor/schemas/branding-schema";
 import { BrandingPreview } from "~/features/onboarding/components/branding-preview";
 import { DEFAULT_BRAND_COLOR } from "~/features/onboarding/constants/branding-colors";
-import { type ActionResponse } from "~/lib/action-types";
+import type { ActionResponse } from "~/lib/action-types";
 
 import { BrandingForm } from "./form/branding-form";
 
@@ -33,10 +33,10 @@ export function BrandingEditor({
     <div className="flex gap-8">
       <BrandingForm
         defaultValues={defaultValues}
-        onSaveAction={onSaveAction}
-        uploadLogoAction={uploadLogoAction}
         deleteLogoAction={deleteLogoAction}
+        onSaveAction={onSaveAction}
         onValuesChange={setPreviewValues}
+        uploadLogoAction={uploadLogoAction}
       />
       <div className="hidden lg:block">
         <BrandingPreview brandColor={previewValues.brandColor} logoUrl={previewValues.logoUrl} />

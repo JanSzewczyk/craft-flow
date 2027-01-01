@@ -1,17 +1,13 @@
 "use client";
 
-import * as React from "react";
-
-import { useForm } from "react-hook-form";
-
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button } from "@szum-tech/design-system";
+import * as React from "react";
+import { useForm } from "react-hook-form";
 import { expect, waitFor, within } from "storybook/test";
-import { templateSchema, type TemplateFormData } from "~/features/templates/schemas/template-schema";
-
-import { TemplateFormFields } from "./template-form-fields";
-
 import preview from "~/.storybook/preview";
+import { type TemplateFormData, templateSchema } from "~/features/templates/schemas/template-schema";
+import { TemplateFormFields } from "./template-form-fields";
 
 /**
  * Wrapper that provides the required React Hook Form context.
@@ -27,19 +23,19 @@ function FormWrapper({
   onSubmit?: (data: TemplateFormData) => void;
 }) {
   const form = useForm<TemplateFormData>({
-    resolver: zodResolver(templateSchema),
     defaultValues: {
-      name: "",
       description: null,
-      steps: [{ title: "", description: null }],
+      name: "",
+      steps: [{ description: null, title: "" }],
       ...defaultValues
-    }
+    },
+    resolver: zodResolver(templateSchema)
   });
 
   return (
-    <form onSubmit={form.handleSubmit((data) => onSubmit?.(data))} noValidate>
+    <form noValidate onSubmit={form.handleSubmit((data) => onSubmit?.(data))}>
       <TemplateFormFields form={form} showProTip={showProTip} />
-      <Button type="submit" className="mt-4">
+      <Button className="mt-4" type="submit">
         Zapisz
       </Button>
     </form>
@@ -47,11 +43,11 @@ function FormWrapper({
 }
 
 const meta = preview.meta({
-  title: "Features/Templates/Forms/Template Form Fields",
   component: TemplateFormFields,
   parameters: {
     layout: "padded"
-  }
+  },
+  title: "Features/Templates/Forms/Template Form Fields"
 });
 
 export const Empty = meta.story({
@@ -96,8 +92,8 @@ export const WithSteps = meta.story({
       defaultValues={{
         name: "Szablon testowy",
         steps: [
-          { title: "Projekt", description: "Faza projektowania" },
-          { title: "Produkcja", description: null }
+          { description: "Faza projektowania", title: "Projekt" },
+          { description: null, title: "Produkcja" }
         ]
       }}
     />
@@ -118,7 +114,7 @@ export const AddStep = meta.story({
     <FormWrapper
       defaultValues={{
         name: "Szablon",
-        steps: [{ title: "Wycena", description: null }]
+        steps: [{ description: null, title: "Wycena" }]
       }}
     />
   )

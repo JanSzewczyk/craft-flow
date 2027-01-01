@@ -1,10 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { Button, Card, CardAction, CardContent, CardFooter, CardHeader, CardTitle } from "@szum-tech/design-system";
 
 import { CookieIcon, XIcon } from "lucide-react";
-
-import { Button, Card, CardAction, CardContent, CardFooter, CardHeader, CardTitle } from "@szum-tech/design-system";
+import { useState } from "react";
 import { type CookiePreferences, CookieSettingsModal } from "~/components/cookie-settings-modal";
 
 export function CookieBanner() {
@@ -36,9 +35,9 @@ export function CookieBanner() {
           </CardTitle>
           <CardAction>
             <button
-              onClick={() => setCookieConsent(false)}
-              className="text-muted-foreground hover:text-foreground transition-colors"
               aria-label="Zamknij"
+              className="text-muted-foreground hover:text-foreground transition-colors"
+              onClick={() => setCookieConsent(false)}
             >
               <XIcon className="size-5" />
             </button>
@@ -54,17 +53,17 @@ export function CookieBanner() {
           <Button onClick={() => saveCookiePreferences({ analytics: true, marketing: true })}>
             Akceptuję wszystkie
           </Button>
-          <Button variant="outline" onClick={() => setIsModalOpen(true)}>
+          <Button onClick={() => setIsModalOpen(true)} variant="outline">
             Ustawienia
           </Button>
         </CardFooter>
       </Card>
 
       <CookieSettingsModal
-        open={isModalOpen}
         onOpenChange={setIsModalOpen}
-        onSave={saveCookiePreferences}
         onRejectOptional={() => saveCookiePreferences({ analytics: false, marketing: false })}
+        onSave={saveCookiePreferences}
+        open={isModalOpen}
       />
     </>
   );

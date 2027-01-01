@@ -1,9 +1,8 @@
-import { eq } from "drizzle-orm";
-
 import { getLogger } from "@logtape/logtape";
-import { type OnboardingStep } from "~/features/onboarding/constants/onboarding-steps";
-import { db, type DbClient } from "~/lib/supabase/db";
-import { SupabaseServiceError, categorizeSupabaseError, type SupabaseServiceResult } from "~/lib/supabase/errors";
+import { eq } from "drizzle-orm";
+import type { OnboardingStep } from "~/features/onboarding/constants/onboarding-steps";
+import { type DbClient, db } from "~/lib/supabase/db";
+import { categorizeSupabaseError, SupabaseServiceError, type SupabaseServiceResult } from "~/lib/supabase/errors";
 
 import { type OnboardingState, onboardingState } from "./schema";
 
@@ -27,11 +26,11 @@ export async function createOnboardingState({
         updatedAt: new Date()
       })
       .onConflictDoUpdate({
-        target: onboardingState.contractorId,
         set: {
           currentStep,
           updatedAt: new Date()
-        }
+        },
+        target: onboardingState.contractorId
       })
       .returning();
 

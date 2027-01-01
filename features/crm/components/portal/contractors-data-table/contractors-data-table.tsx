@@ -1,5 +1,3 @@
-import { ExternalLinkIcon, MailIcon, PhoneIcon } from "lucide-react";
-
 import {
   Avatar,
   AvatarFallback,
@@ -12,8 +10,9 @@ import {
   TableHeader,
   TableRow
 } from "@szum-tech/design-system";
+import { ExternalLinkIcon, MailIcon, PhoneIcon } from "lucide-react";
 import Link from "next/link";
-import { type ClientContractorListItem } from "~/features/projects/types/contractor";
+import type { ClientContractorListItem } from "~/features/projects/types/contractor";
 
 function getInitials(name: string): string {
   const parts = name.trim().split(/\s+/);
@@ -54,19 +53,19 @@ export function ContractorsDataTable({ items }: ContractorsDataTableProps) {
             <TableCell>
               <div className="flex items-center gap-3">
                 <a
-                  href={`mailto:${item.email}`}
-                  className="text-muted-foreground hover:text-foreground transition-colors"
                   aria-label={`Wyślij e-mail do ${item.companyName}`}
+                  className="text-muted-foreground hover:text-foreground transition-colors"
+                  href={`mailto:${item.email}`}
                 >
-                  <MailIcon className="size-4" aria-hidden="true" />
+                  <MailIcon aria-hidden="true" className="size-4" />
                 </a>
                 {item.phone ? (
                   <a
-                    href={`tel:${item.phone}`}
-                    className="text-muted-foreground hover:text-foreground transition-colors"
                     aria-label={`Zadzwoń do ${item.companyName}`}
+                    className="text-muted-foreground hover:text-foreground transition-colors"
+                    href={`tel:${item.phone}`}
                   >
-                    <PhoneIcon className="size-4" aria-hidden="true" />
+                    <PhoneIcon aria-hidden="true" className="size-4" />
                   </a>
                 ) : null}
               </div>
@@ -80,7 +79,7 @@ export function ContractorsDataTable({ items }: ContractorsDataTableProps) {
               </div>
             </TableCell>
             <TableCell>
-              <Button asChild variant="outline" size="sm" endIcon={<ExternalLinkIcon />}>
+              <Button asChild endIcon={<ExternalLinkIcon />} size="sm" variant="outline">
                 <Link href={`/client/contractors/${item.id}`}>Szczegóły</Link>
               </Button>
             </TableCell>

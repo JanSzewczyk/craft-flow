@@ -1,5 +1,3 @@
-import { type Metadata } from "next";
-
 import { auth } from "@clerk/nextjs/server";
 import { getLogger } from "@logtape/logtape";
 import {
@@ -10,6 +8,7 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator
 } from "@szum-tech/design-system";
+import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getPlanFeatures } from "~/features/billing/server";
@@ -39,17 +38,17 @@ async function loadData() {
 
     if (!hasBranding) {
       log.info("Plan does not include branding", { userId });
-      return { hasBranding: false as const, data: null };
+      return { data: null, hasBranding: false as const };
     }
 
     const [error, data] = await getBrandingData(userId);
     if (error) {
-      log.error("Failed to load branding data", { userId, errorCode: error.code });
+      log.error("Failed to load branding data", { errorCode: error.code, userId });
       throw error;
     }
 
     log.info("Successfully loaded branding page data", { userId });
-    return { hasBranding: true as const, data };
+    return { data, hasBranding: true as const };
   });
 }
 

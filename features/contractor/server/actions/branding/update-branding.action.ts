@@ -3,9 +3,9 @@
 import { auth } from "@clerk/nextjs/server";
 import { getLogger } from "@logtape/logtape";
 import { revalidatePath } from "next/cache";
-import { type BrandingFormData } from "~/features/contractor/schemas/branding-schema";
+import type { BrandingFormData } from "~/features/contractor/schemas/branding-schema";
 import { type BrandingData, updateBranding } from "~/features/contractor/server/services/branding.service";
-import { type ActionResponse } from "~/lib/action-types";
+import type { ActionResponse } from "~/lib/action-types";
 import { withRequestContext } from "~/lib/request-context";
 
 import { mapBrandingServiceError } from "./map-service-error";
@@ -17,13 +17,13 @@ export async function updateBrandingAction(data: BrandingFormData): ActionRespon
     const { isAuthenticated, userId } = await auth();
     if (!isAuthenticated) {
       log.warn("Unauthenticated access attempt", { operation: "updateBrandingAction" });
-      return { success: false, error: "Nie jesteś zalogowany" };
+      return { error: "Nie jesteś zalogowany", success: false };
     }
 
     const [error, branding] = await updateBranding({ contractorId: userId, data });
     if (error) return mapBrandingServiceError(error);
 
     revalidatePath("/app/branding");
-    return { success: true, data: branding, message: "Branding został zaktualizowany" };
+    return { data: branding, message: "Branding został zaktualizowany", success: true };
   });
 }

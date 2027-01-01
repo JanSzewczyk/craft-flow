@@ -1,12 +1,11 @@
 "use client";
 
-import { useCallback } from "react";
+import { Button } from "@szum-tech/design-system";
 
 import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
-
-import { Button } from "@szum-tech/design-system";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { type PaginationMeta } from "~/types/pagination";
+import { useCallback } from "react";
+import type { PaginationMeta } from "~/types/pagination";
 
 type PaginationNavProps = {
   pagination: PaginationMeta;
@@ -40,12 +39,12 @@ export function PaginationNav({ pagination }: PaginationNavProps) {
       <span className="text-mute">
         Strona {page} z {totalPages}
       </span>
-      <Button variant="outline" size="icon" disabled={!hasPrevPage} onClick={() => handlePageChange(page - 1)}>
-        <ChevronLeftIcon className="size-4" aria-hidden="true" />
+      <Button disabled={!hasPrevPage} onClick={() => handlePageChange(page - 1)} size="icon" variant="outline">
+        <ChevronLeftIcon aria-hidden="true" className="size-4" />
         <span className="sr-only">Poprzednia strona</span>
       </Button>
-      <Button variant="outline" size="icon" disabled={!hasNextPage} onClick={() => handlePageChange(page + 1)}>
-        <ChevronRightIcon className="size-4" aria-hidden="true" />
+      <Button disabled={!hasNextPage} onClick={() => handlePageChange(page + 1)} size="icon" variant="outline">
+        <ChevronRightIcon aria-hidden="true" className="size-4" />
         <span className="sr-only">Następna strona</span>
       </Button>
     </div>

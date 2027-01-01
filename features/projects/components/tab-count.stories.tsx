@@ -13,17 +13,17 @@ vi.mock("~/features/projects/server/services/projects-list.service", () => ({
 // TabCount is an async Server Component — not renderable in browser-based Storybook.
 // Stories use render: () => null to satisfy the Storybook indexer without triggering the async render.
 const meta = preview.meta({
-  title: "Features/Projects/Tab Count",
   component: TabCount,
-  parameters: { layout: "centered" }
+  parameters: { layout: "centered" },
+  title: "Features/Projects/Tab Count"
 });
 
 export const DraftCount = meta.story({
-  render: () => React.createElement(React.Fragment, null),
-  args: { userId: "user-1", status: "DRAFT" }
+  args: { status: "DRAFT", userId: "user-1" },
+  render: () => React.createElement(React.Fragment, null)
 });
 
 export const ActiveCount = meta.story({
-  render: () => React.createElement(React.Fragment, null),
-  args: { userId: "user-1", status: "ACTIVE" }
+  args: { status: "ACTIVE", userId: "user-1" },
+  render: () => React.createElement(React.Fragment, null)
 });

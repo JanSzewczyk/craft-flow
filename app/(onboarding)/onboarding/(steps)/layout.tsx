@@ -1,7 +1,6 @@
-import * as React from "react";
-
 import { auth } from "@clerk/nextjs/server";
 import { redirect } from "next/navigation";
+import * as React from "react";
 import { OnboardingStepper } from "~/features/onboarding/components/onboarding-stepper";
 import { OnboardingStep } from "~/features/onboarding/constants/onboarding-steps";
 import { getOnboardingPlanConfig } from "~/features/onboarding/server/services/step-service";

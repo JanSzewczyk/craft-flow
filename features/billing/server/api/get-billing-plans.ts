@@ -1,7 +1,7 @@
-import { type BillingPlan } from "@clerk/backend";
+import type { BillingPlan } from "@clerk/backend";
 import { clerkClient } from "@clerk/nextjs/server";
 import { getLogger } from "@logtape/logtape";
-import { categorizeClerkError, type ClerkServiceResult } from "~/lib/clerk/errors";
+import { type ClerkServiceResult, categorizeClerkError } from "~/lib/clerk/errors";
 
 const log = getLogger(["app", "billing", "api"]);
 

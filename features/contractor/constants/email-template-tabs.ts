@@ -1,4 +1,4 @@
-import { type EmailTemplateType } from "~/features/contractor/server/db/email-templates/schema";
+import type { EmailTemplateType } from "~/features/contractor/server/db/email-templates/schema";
 
 export type EmailTemplateTab = {
   label: string;
@@ -6,4 +6,4 @@ export type EmailTemplateTab = {
   enabled: boolean;
 };
 
-export const EMAIL_TEMPLATE_TABS: EmailTemplateTab[] = [{ label: "Powitanie", type: "WELCOME", enabled: true }];
+export const EMAIL_TEMPLATE_TABS: EmailTemplateTab[] = [{ enabled: true, label: "Powitanie", type: "WELCOME" }];

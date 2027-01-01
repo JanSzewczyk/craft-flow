@@ -1,5 +1,3 @@
-import * as React from "react";
-
 import { auth } from "@clerk/nextjs/server";
 import { getLogger } from "@logtape/logtape";
 import {
@@ -12,6 +10,7 @@ import {
 } from "@szum-tech/design-system";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
+import * as React from "react";
 import { ProjectDetailTabsNav, ProjectSidebar } from "~/features/projects/components";
 import { deleteProjectAction } from "~/features/projects/server/actions/delete-project.action";
 import { updateProjectStatusAction } from "~/features/projects/server/actions/update-project-status.action";
@@ -31,14 +30,14 @@ async function loadData({ projectId }: { projectId: string }) {
 
     const [error, project] = await getContractorProject({ contractorId: userId, projectId });
     if (error) {
-      log.error("Failed to load project layout", { userId, projectId, errorCode: error.code });
+      log.error("Failed to load project layout", { errorCode: error.code, projectId, userId });
       notFound();
     }
 
     const atLimit = project.status === ProjectStatus.DRAFT ? await isProjectActivationAtLimit(userId) : false;
 
-    log.info("Successfully loaded project layout", { userId, projectId });
-    return { project, atLimit };
+    log.info("Successfully loaded project layout", { projectId, userId });
+    return { atLimit, project };
   });
 }
 
@@ -78,10 +77,10 @@ export default async function ProjectDetailLayout({ children, params }: LayoutPr
       <aside className="lg:col-span-4">
         <div className="sticky top-24">
           <ProjectSidebar
-            project={project}
             atLimit={atLimit}
-            onUpdateStatusAction={updateProjectStatusAction}
             onDeleteAction={deleteProjectAction}
+            onUpdateStatusAction={updateProjectStatusAction}
+            project={project}
           />
         </div>
       </aside>

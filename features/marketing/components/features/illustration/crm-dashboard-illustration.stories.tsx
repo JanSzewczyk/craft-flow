@@ -1,16 +1,14 @@
 import { expect } from "storybook/test";
-
+import preview from "~/.storybook/preview";
 import { CrmDashboardIllustration } from "./crm-dashboard-illustration";
 
-import preview from "~/.storybook/preview";
-
 const meta = preview.meta({
-  title: "Marketing/Features/CRM Dashboard Illustration",
   component: CrmDashboardIllustration,
-  tags: ["autodocs"],
   parameters: {
     layout: "centered"
-  }
+  },
+  tags: ["autodocs"],
+  title: "Marketing/Features/CRM Dashboard Illustration"
 });
 
 export const CrmDashboardIllustrationStory = meta.story({ name: "CRM Dashboard" });

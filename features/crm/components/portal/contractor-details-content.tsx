@@ -1,5 +1,3 @@
-import { BriefcaseIcon, FolderCheckIcon, FolderIcon, MailIcon, MapPinIcon, PhoneIcon } from "lucide-react";
-
 import {
   Card,
   CardContent,
@@ -11,7 +9,8 @@ import {
   ItemTitle,
   Separator
 } from "@szum-tech/design-system";
-import { type ClientContractorListItem } from "~/features/projects/types/contractor";
+import { BriefcaseIcon, FolderCheckIcon, FolderIcon, MailIcon, MapPinIcon, PhoneIcon } from "lucide-react";
+import type { ClientContractorListItem } from "~/features/projects/types/contractor";
 
 type ContractorDetailsContentProps = {
   contractor: ClientContractorListItem;
@@ -23,9 +22,9 @@ export function ContractorDetailsContent({ contractor }: ContractorDetailsConten
       <div className="space-y-2">
         <p className="text-muted-foreground text-xs font-medium tracking-wide uppercase">Dane kontaktowe</p>
 
-        <Item variant="muted" size="sm">
+        <Item size="sm" variant="muted">
           <ItemMedia>
-            <BriefcaseIcon className="size-4" aria-hidden="true" />
+            <BriefcaseIcon aria-hidden="true" className="size-4" />
           </ItemMedia>
           <ItemContent>
             <ItemHeader>
@@ -35,16 +34,16 @@ export function ContractorDetailsContent({ contractor }: ContractorDetailsConten
           </ItemContent>
         </Item>
 
-        <Item variant="muted" size="sm">
+        <Item size="sm" variant="muted">
           <ItemMedia>
-            <MailIcon className="size-4" aria-hidden="true" />
+            <MailIcon aria-hidden="true" className="size-4" />
           </ItemMedia>
           <ItemContent>
             <ItemHeader>
               <ItemTitle>E-mail</ItemTitle>
             </ItemHeader>
             <ItemDescription>
-              <a href={`mailto:${contractor.email}`} className="hover:underline">
+              <a className="hover:underline" href={`mailto:${contractor.email}`}>
                 {contractor.email}
               </a>
             </ItemDescription>
@@ -52,16 +51,16 @@ export function ContractorDetailsContent({ contractor }: ContractorDetailsConten
         </Item>
 
         {contractor.phone ? (
-          <Item variant="muted" size="sm">
+          <Item size="sm" variant="muted">
             <ItemMedia>
-              <PhoneIcon className="size-4" aria-hidden="true" />
+              <PhoneIcon aria-hidden="true" className="size-4" />
             </ItemMedia>
             <ItemContent>
               <ItemHeader>
                 <ItemTitle>Telefon</ItemTitle>
               </ItemHeader>
               <ItemDescription>
-                <a href={`tel:${contractor.phone}`} className="hover:underline">
+                <a className="hover:underline" href={`tel:${contractor.phone}`}>
                   {contractor.phone}
                 </a>
               </ItemDescription>
@@ -70,9 +69,9 @@ export function ContractorDetailsContent({ contractor }: ContractorDetailsConten
         ) : null}
 
         {contractor.address ? (
-          <Item variant="muted" size="sm">
+          <Item size="sm" variant="muted">
             <ItemMedia>
-              <MapPinIcon className="size-4" aria-hidden="true" />
+              <MapPinIcon aria-hidden="true" className="size-4" />
             </ItemMedia>
             <ItemContent>
               <ItemHeader>
@@ -101,7 +100,7 @@ export function ContractorDetailsContent({ contractor }: ContractorDetailsConten
           <Card>
             <CardContent className="pt-4">
               <div className="flex items-center gap-2">
-                <FolderIcon className="text-primary size-4" aria-hidden="true" />
+                <FolderIcon aria-hidden="true" className="text-primary size-4" />
                 <span className="text-muted-foreground text-xs">Aktywne</span>
               </div>
               <p className="mt-1 text-2xl font-semibold">{contractor.activeProjectCount}</p>
@@ -110,7 +109,7 @@ export function ContractorDetailsContent({ contractor }: ContractorDetailsConten
           <Card>
             <CardContent className="pt-4">
               <div className="flex items-center gap-2">
-                <FolderCheckIcon className="text-muted-foreground size-4" aria-hidden="true" />
+                <FolderCheckIcon aria-hidden="true" className="text-muted-foreground size-4" />
                 <span className="text-muted-foreground text-xs">Łącznie</span>
               </div>
               <p className="mt-1 text-2xl font-semibold">{contractor.projectCount}</p>

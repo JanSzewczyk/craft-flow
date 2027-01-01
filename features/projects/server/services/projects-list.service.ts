@@ -1,14 +1,13 @@
-import { cache } from "react";
-
 import { getLogger } from "@logtape/logtape";
+import { cache } from "react";
 import {
-  getProjectListByContractor,
   getProjectCountsByStatus,
+  getProjectListByContractor,
   type ProjectListOptions,
   type ProjectListResult
 } from "~/features/projects/server/db";
-import { type ProjectCountsByStatus } from "~/features/projects/server/db/queries";
-import { type SupabaseServiceResult } from "~/lib/supabase/errors";
+import type { ProjectCountsByStatus } from "~/features/projects/server/db/queries";
+import type { SupabaseServiceResult } from "~/lib/supabase/errors";
 
 const log = getLogger(["app", "projects-list", "service"]);
 

@@ -1,9 +1,7 @@
 import { expect, screen, waitFor, within } from "storybook/test";
-
-import { clientContractorListItemBuilder } from "~/features/projects/test/builders";
-import { type ClientContractorListItem } from "~/features/projects/types/contractor";
-
 import preview from "~/.storybook/preview";
+import { clientContractorListItemBuilder } from "~/features/projects/test/builders";
+import type { ClientContractorListItem } from "~/features/projects/types/contractor";
 
 import { ContractorDetailsSheet } from "./contractor-details-sheet";
 
@@ -13,15 +11,15 @@ const fullDetailsContractor: ClientContractorListItem = clientContractorListItem
 });
 
 const meta = preview.meta({
-  title: "Features/CRM/Portal/Contractor Details Sheet",
+  args: {
+    contractor: defaultContractor
+  },
   component: ContractorDetailsSheet,
   parameters: {
     layout: "fullscreen",
     nextjs: { appDirectory: true }
   },
-  args: {
-    contractor: defaultContractor
-  }
+  title: "Features/CRM/Portal/Contractor Details Sheet"
 });
 
 export const Default = meta.story({});

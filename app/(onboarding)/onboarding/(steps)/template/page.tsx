@@ -7,7 +7,7 @@ import { OnboardingStep } from "~/features/onboarding/constants/onboarding-steps
 import { submitTemplateAction } from "~/features/onboarding/server/actions/submit-template";
 import { getCachedOnboardingState } from "~/features/onboarding/server/db";
 import { getOnboardingPlanConfig } from "~/features/onboarding/server/services/step-service";
-import { type TemplateFormData } from "~/features/templates/schemas/template-schema";
+import type { TemplateFormData } from "~/features/templates/schemas/template-schema";
 import { withRequestContext } from "~/lib/request-context";
 
 const log = getLogger(["app", "onboarding-template", "page"]);
@@ -27,15 +27,15 @@ async function loadData() {
     const [onboardingError, onboardingState] = await getCachedOnboardingState({ contractorId: userId });
     if (onboardingError) {
       log.error("Failed to load onboarding data", {
-        userId,
         errorCode: onboardingError.code,
-        isRetryable: onboardingError.isRetryable
+        isRetryable: onboardingError.isRetryable,
+        userId
       });
       throw onboardingError;
     }
 
     log.info("Successfully loaded template page data", { userId });
-    return { onboardingState, config };
+    return { config, onboardingState };
   });
 }
 
@@ -61,8 +61,8 @@ export default async function TemplatePage() {
 
       <TemplateForm
         defaultValues={onboardingState.templateConfig}
-        onContinueAction={handleSubmitTemplate}
         onBackAction={handleBack}
+        onContinueAction={handleSubmitTemplate}
       />
     </StepperContent>
   );

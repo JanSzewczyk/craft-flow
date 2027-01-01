@@ -4,35 +4,35 @@ import { templateSchema, templateStepSchema } from "~/features/templates/schemas
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
 const VALID_COMPANY = {
+  address: null,
   companyName: "Stolarnia u Jana",
-  industry: "woodworking",
-  phone: null,
-  nip: null,
-  regon: null,
   email: "jan@stolarnia.pl",
-  address: null
+  industry: "woodworking",
+  nip: null,
+  phone: null,
+  regon: null
 };
-const VALID_BRANDING = { logoUrl: "https://example.com/logo.png", brandColor: "#2563EB" };
-const VALID_EMAIL = { emailSubject: "Temat", emailBody: "Treść wiadomości email" };
+const VALID_BRANDING = { brandColor: "#2563EB", logoUrl: "https://example.com/logo.png" };
+const VALID_EMAIL = { emailBody: "Treść wiadomości email", emailSubject: "Temat" };
 const VALID_TEMPLATE = {
-  name: "Szablon",
   description: null,
-  steps: [{ title: "Etap 1", description: null }]
+  name: "Szablon",
+  steps: [{ description: null, title: "Etap 1" }]
 };
 
 // ─── templateStepSchema ───────────────────────────────────────────────────────
 
 describe("templateStepSchema", () => {
   test("rejects empty title", () => {
-    expect(templateStepSchema.safeParse({ title: "", description: null }).success).toBe(false);
+    expect(templateStepSchema.safeParse({ description: null, title: "" }).success).toBe(false);
   });
 
   test("accepts valid title with null description", () => {
-    expect(templateStepSchema.safeParse({ title: "Step 1", description: null }).success).toBe(true);
+    expect(templateStepSchema.safeParse({ description: null, title: "Step 1" }).success).toBe(true);
   });
 
   test("accepts valid title with string description", () => {
-    expect(templateStepSchema.safeParse({ title: "Step 1", description: "Details" }).success).toBe(true);
+    expect(templateStepSchema.safeParse({ description: "Details", title: "Step 1" }).success).toBe(true);
   });
 });
 
@@ -53,14 +53,14 @@ describe("templateSchema", () => {
 
   test("accepts multiple valid steps", () => {
     const steps = [
-      { title: "Wycena", description: null },
-      { title: "Realizacja", description: "Główna faza" }
+      { description: null, title: "Wycena" },
+      { description: "Główna faza", title: "Realizacja" }
     ];
     expect(templateSchema.safeParse({ ...VALID_TEMPLATE, steps }).success).toBe(true);
   });
 
   test("rejects step with empty title", () => {
-    const steps = [{ title: "", description: null }];
+    const steps = [{ description: null, title: "" }];
     expect(templateSchema.safeParse({ ...VALID_TEMPLATE, steps }).success).toBe(false);
   });
 
@@ -73,10 +73,10 @@ describe("templateSchema", () => {
 
 describe("onboardingFormDataSchema", () => {
   const FULL_VALID = {
-    companyDetails: VALID_COMPANY,
     branding: VALID_BRANDING,
-    templateConfig: VALID_TEMPLATE,
-    emailConfig: VALID_EMAIL
+    companyDetails: VALID_COMPANY,
+    emailConfig: VALID_EMAIL,
+    templateConfig: VALID_TEMPLATE
   };
 
   test("accepts fully valid object with all sections", () => {

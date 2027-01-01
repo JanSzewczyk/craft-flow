@@ -1,17 +1,5 @@
 "use client";
 
-import React, { useTransition } from "react";
-
-import {
-  ArrowLeftIcon,
-  ArrowRightIcon,
-  BuildingIcon,
-  LayoutTemplateIcon,
-  MailIcon,
-  PaletteIcon,
-  SparklesIcon
-} from "lucide-react";
-
 import {
   Avatar,
   AvatarImage,
@@ -29,13 +17,24 @@ import {
   ItemTitle,
   toast
 } from "@szum-tech/design-system";
+
+import {
+  ArrowLeftIcon,
+  ArrowRightIcon,
+  BuildingIcon,
+  LayoutTemplateIcon,
+  MailIcon,
+  PaletteIcon,
+  SparklesIcon
+} from "lucide-react";
 import Link from "next/link";
+import React, { useTransition } from "react";
 import { type Plan, PlanId } from "~/features/billing/constants";
-import { type PlanFeatureFlags } from "~/features/billing/server";
+import type { PlanFeatureFlags } from "~/features/billing/server";
 import { INDUSTRIES } from "~/features/onboarding/constants";
 import { OnboardingStep } from "~/features/onboarding/constants/onboarding-steps";
-import { type OnboardingState } from "~/features/onboarding/server/db";
-import { type RedirectAction } from "~/lib/action-types";
+import type { OnboardingState } from "~/features/onboarding/server/db";
+import type { RedirectAction } from "~/lib/action-types";
 
 type OnboardingSummaryProps = {
   plan: Plan;
@@ -85,8 +84,8 @@ export function OnboardingSummary({
                 </span>
                 <span className="bg-muted-foreground/30 size-1 rounded-full" />
                 <Badge
-                  variant={plan.id === PlanId.BASIC ? "outline" : plan.id === PlanId.STANDARD ? "secondary" : "primary"}
                   asChild
+                  variant={plan.id === PlanId.BASIC ? "outline" : plan.id === PlanId.STANDARD ? "secondary" : "primary"}
                 >
                   <span>{plan.name}</span>
                 </Badge>
@@ -95,8 +94,8 @@ export function OnboardingSummary({
           </ItemContent>
           <ItemActions>
             <Link
-              href={OnboardingStep.COMPANY_DETAILS}
               className="text-primary/60 hover:text-primary text-xs font-semibold transition-colors"
+              href={OnboardingStep.COMPANY_DETAILS}
             >
               Edytuj
             </Link>
@@ -135,8 +134,8 @@ export function OnboardingSummary({
               </ItemContent>
               <ItemActions>
                 <Link
-                  href={OnboardingStep.BRANDING}
                   className="text-primary/60 hover:text-primary text-xs font-semibold transition-colors"
+                  href={OnboardingStep.BRANDING}
                 >
                   Edytuj
                 </Link>
@@ -179,8 +178,8 @@ export function OnboardingSummary({
           </ItemContent>
           <ItemActions>
             <Link
-              href={OnboardingStep.TEMPLATE}
               className="text-primary/60 hover:text-primary text-xs font-semibold transition-colors"
+              href={OnboardingStep.TEMPLATE}
             >
               Edytuj
             </Link>
@@ -214,8 +213,8 @@ export function OnboardingSummary({
               </ItemContent>
               <ItemActions>
                 <Link
-                  href={OnboardingStep.EMAIL}
                   className="text-primary/60 hover:text-primary text-xs font-semibold transition-colors"
+                  href={OnboardingStep.EMAIL}
                 >
                   Edytuj
                 </Link>
@@ -227,7 +226,7 @@ export function OnboardingSummary({
 
       {/* Actions */}
       <div className="flex items-center justify-between pt-8">
-        <Button variant="ghost" startIcon={<ArrowLeftIcon />} onClick={() => onBackAction()}>
+        <Button onClick={() => onBackAction()} startIcon={<ArrowLeftIcon />} variant="ghost">
           Wróć
         </Button>
         <Button endIcon={<SparklesIcon />} loading={isPending} onClick={handleFinalize}>

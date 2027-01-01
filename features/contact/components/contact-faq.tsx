@@ -5,7 +5,7 @@ import { CONTACT_FAQ_ITEMS } from "~/features/contact/constants/contact-faq-item
 
 export function ContactFAQ() {
   return (
-    <Accordion type="single" collapsible className="w-full">
+    <Accordion className="w-full" collapsible type="single">
       {CONTACT_FAQ_ITEMS.map((item, index) => (
         <AccordionItem key={index} value={`contact-faq-${index}`}>
           <AccordionTrigger>{item.question}</AccordionTrigger>

@@ -1,9 +1,9 @@
 const mocks = vi.hoisted(() => ({
   clerkClient: vi.fn(),
-  setUserMetadata: vi.fn(),
   getProjectByPublicToken: vi.fn(),
-  updateClient: vi.fn(),
-  linkClientsByEmail: vi.fn()
+  linkClientsByEmail: vi.fn(),
+  setUserMetadata: vi.fn(),
+  updateClient: vi.fn()
 }));
 
 vi.mock("@clerk/nextjs/server", () => ({ clerkClient: mocks.clerkClient }));
@@ -12,8 +12,8 @@ vi.mock("~/features/projects/server/db/queries", () => ({
   getProjectByPublicToken: mocks.getProjectByPublicToken
 }));
 vi.mock("~/features/crm/server/db/mutations", () => ({
-  updateClient: mocks.updateClient,
-  linkClientsByEmail: mocks.linkClientsByEmail
+  linkClientsByEmail: mocks.linkClientsByEmail,
+  updateClient: mocks.updateClient
 }));
 
 import { ClerkServiceError } from "~/lib/clerk/errors";
@@ -44,36 +44,36 @@ beforeEach(() => {
 
 describe("completeClientSignUp", () => {
   describe("validation", () => {
-    it("returns error when userId is empty string", async () => {
+    test("returns error when userId is empty string", async () => {
       const result = await completeClientSignUp({ inviteToken: null, userId: "" });
-      expect(result).toEqual({ success: false, error: "Nieprawidłowy identyfikator użytkownika." });
+      expect(result).toEqual({ error: "Nieprawidłowy identyfikator użytkownika.", success: false });
       expect(mocks.clerkClient).not.toHaveBeenCalled();
     });
   });
 
   describe("missing primary email", () => {
-    it("returns error when user has no primary email address", async () => {
+    test("returns error when user has no primary email address", async () => {
       mocks.clerkClient.mockResolvedValue(makeClerkClient(null));
       const result = await completeClientSignUp({ inviteToken: null, userId: USER_ID });
       expect(result).toEqual({
-        success: false,
-        error: "Nie udało się dokończyć rejestracji. Brak adresu e-mail."
+        error: "Nie udało się dokończyć rejestracji. Brak adresu e-mail.",
+        success: false
       });
       expect(mocks.setUserMetadata).not.toHaveBeenCalled();
     });
   });
 
   describe("setUserMetadata failure", () => {
-    it("returns error when setting CLIENT role fails", async () => {
+    test("returns error when setting CLIENT role fails", async () => {
       mocks.setUserMetadata.mockResolvedValue([ClerkServiceError.unknown(), null]);
       const result = await completeClientSignUp({ inviteToken: null, userId: USER_ID });
       expect(result).toEqual({
-        success: false,
-        error: "Nie udało się dokończyć rejestracji. Spróbuj ponownie później."
+        error: "Nie udało się dokończyć rejestracji. Spróbuj ponownie później.",
+        success: false
       });
     });
 
-    it("does not proceed to link clients when setUserMetadata fails", async () => {
+    test("does not proceed to link clients when setUserMetadata fails", async () => {
       mocks.setUserMetadata.mockResolvedValue([ClerkServiceError.unknown(), null]);
       await completeClientSignUp({ inviteToken: null, userId: USER_ID });
       expect(mocks.linkClientsByEmail).not.toHaveBeenCalled();
@@ -81,34 +81,34 @@ describe("completeClientSignUp", () => {
   });
 
   describe("without invite token", () => {
-    it("returns success when inviteToken is null", async () => {
+    test("returns success when inviteToken is null", async () => {
       const result = await completeClientSignUp({ inviteToken: null, userId: USER_ID });
-      expect(result).toEqual({ success: true, data: true });
+      expect(result).toEqual({ data: true, success: true });
     });
 
-    it("does not attempt to resolve project when inviteToken is null", async () => {
+    test("does not attempt to resolve project when inviteToken is null", async () => {
       await completeClientSignUp({ inviteToken: null, userId: USER_ID });
       expect(mocks.getProjectByPublicToken).not.toHaveBeenCalled();
       expect(mocks.updateClient).not.toHaveBeenCalled();
     });
 
-    it("calls setUserMetadata with CLIENT role", async () => {
+    test("calls setUserMetadata with CLIENT role", async () => {
       await completeClientSignUp({ inviteToken: null, userId: USER_ID });
       expect(mocks.setUserMetadata).toHaveBeenCalledWith(USER_ID, { roles: ["CLIENT"] });
     });
 
-    it("calls linkClientsByEmail with email and userId", async () => {
+    test("calls linkClientsByEmail with email and userId", async () => {
       await completeClientSignUp({ inviteToken: null, userId: USER_ID });
       expect(mocks.linkClientsByEmail).toHaveBeenCalledWith({
-        email: PRIMARY_EMAIL,
-        clerkUserId: USER_ID
+        clerkUserId: USER_ID,
+        email: PRIMARY_EMAIL
       });
     });
 
-    it("still returns success when linkClientsByEmail fails", async () => {
+    test("still returns success when linkClientsByEmail fails", async () => {
       mocks.linkClientsByEmail.mockResolvedValue([SupabaseServiceError.unknown(), null]);
       const result = await completeClientSignUp({ inviteToken: null, userId: USER_ID });
-      expect(result).toEqual({ success: true, data: true });
+      expect(result).toEqual({ data: true, success: true });
     });
   });
 
@@ -117,39 +117,39 @@ describe("completeClientSignUp", () => {
     const CLIENT_ID = "client-42";
 
     beforeEach(() => {
-      mocks.getProjectByPublicToken.mockResolvedValue([null, { id: "proj-1", clientId: CLIENT_ID }]);
+      mocks.getProjectByPublicToken.mockResolvedValue([null, { clientId: CLIENT_ID, id: "proj-1" }]);
     });
 
-    it("returns success", async () => {
+    test("returns success", async () => {
       const result = await completeClientSignUp({ inviteToken: TOKEN, userId: USER_ID });
-      expect(result).toEqual({ success: true, data: true });
+      expect(result).toEqual({ data: true, success: true });
     });
 
-    it("calls getProjectByPublicToken with the token", async () => {
+    test("calls getProjectByPublicToken with the token", async () => {
       await completeClientSignUp({ inviteToken: TOKEN, userId: USER_ID });
       expect(mocks.getProjectByPublicToken).toHaveBeenCalledWith({ token: TOKEN });
     });
 
-    it("calls updateClient with clientId from project", async () => {
+    test("calls updateClient with clientId from project", async () => {
       await completeClientSignUp({ inviteToken: TOKEN, userId: USER_ID });
       expect(mocks.updateClient).toHaveBeenCalledWith({
-        id: CLIENT_ID,
-        data: { clerkUserId: USER_ID, email: PRIMARY_EMAIL }
+        data: { clerkUserId: USER_ID, email: PRIMARY_EMAIL },
+        id: CLIENT_ID
       });
     });
 
-    it("still calls linkClientsByEmail after updateClient", async () => {
+    test("still calls linkClientsByEmail after updateClient", async () => {
       await completeClientSignUp({ inviteToken: TOKEN, userId: USER_ID });
       expect(mocks.linkClientsByEmail).toHaveBeenCalledWith({
-        email: PRIMARY_EMAIL,
-        clerkUserId: USER_ID
+        clerkUserId: USER_ID,
+        email: PRIMARY_EMAIL
       });
     });
 
-    it("still returns success when updateClient fails — falls back to email linking", async () => {
+    test("still returns success when updateClient fails — falls back to email linking", async () => {
       mocks.updateClient.mockResolvedValue([SupabaseServiceError.unknown(), null]);
       const result = await completeClientSignUp({ inviteToken: TOKEN, userId: USER_ID });
-      expect(result).toEqual({ success: true, data: true });
+      expect(result).toEqual({ data: true, success: true });
       expect(mocks.linkClientsByEmail).toHaveBeenCalled();
     });
   });
@@ -161,21 +161,21 @@ describe("completeClientSignUp", () => {
       mocks.getProjectByPublicToken.mockResolvedValue([SupabaseServiceError.notFound("Project"), null]);
     });
 
-    it("returns success despite token resolution failure", async () => {
+    test("returns success despite token resolution failure", async () => {
       const result = await completeClientSignUp({ inviteToken: TOKEN, userId: USER_ID });
-      expect(result).toEqual({ success: true, data: true });
+      expect(result).toEqual({ data: true, success: true });
     });
 
-    it("does not call updateClient when project is not found", async () => {
+    test("does not call updateClient when project is not found", async () => {
       await completeClientSignUp({ inviteToken: TOKEN, userId: USER_ID });
       expect(mocks.updateClient).not.toHaveBeenCalled();
     });
 
-    it("still calls linkClientsByEmail as fallback", async () => {
+    test("still calls linkClientsByEmail as fallback", async () => {
       await completeClientSignUp({ inviteToken: TOKEN, userId: USER_ID });
       expect(mocks.linkClientsByEmail).toHaveBeenCalledWith({
-        email: PRIMARY_EMAIL,
-        clerkUserId: USER_ID
+        clerkUserId: USER_ID,
+        email: PRIMARY_EMAIL
       });
     });
   });

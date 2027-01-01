@@ -1,39 +1,37 @@
-import { build } from "mimicry-js";
-
 import { faker } from "@faker-js/faker";
-import { type ProjectListItem } from "~/features/projects/types/project";
-import { ProjectStatus } from "~/features/projects/types/project";
+import { build } from "mimicry-js";
+import { type ProjectListItem, ProjectStatus } from "~/features/projects/types/project";
 
 export const projectListItemBuilder = build<ProjectListItem>({
   fields: {
-    id: () => faker.string.uuid(),
-    name: () => faker.lorem.words(3),
-    status: ProjectStatus.DRAFT,
     clientName: () => faker.person.fullName(),
-    lastClientViewAt: () => null,
-    startedAt: () => null,
     completedAt: () => null,
+    completedSteps: 0,
     createdAt: () => faker.date.past(),
-    updatedAt: () => faker.date.recent(),
+    id: () => faker.string.uuid(),
+    lastClientViewAt: () => null,
+    name: () => faker.lorem.words(3),
+    startedAt: () => null,
+    status: ProjectStatus.DRAFT,
     totalSteps: 0,
-    completedSteps: 0
+    updatedAt: () => faker.date.recent()
   },
   traits: {
     active: {
       overrides: {
-        status: ProjectStatus.ACTIVE,
+        completedSteps: () => faker.number.int({ max: 2, min: 1 }),
         startedAt: () => faker.date.past(),
-        totalSteps: () => faker.number.int({ min: 3, max: 8 }),
-        completedSteps: () => faker.number.int({ min: 1, max: 2 })
+        status: ProjectStatus.ACTIVE,
+        totalSteps: () => faker.number.int({ max: 8, min: 3 })
       }
     },
     completed: {
       overrides: {
-        status: ProjectStatus.COMPLETED,
-        startedAt: () => faker.date.past(),
         completedAt: () => faker.date.recent(),
-        totalSteps: 8,
-        completedSteps: 8
+        completedSteps: 8,
+        startedAt: () => faker.date.past(),
+        status: ProjectStatus.COMPLETED,
+        totalSteps: 8
       }
     }
   }

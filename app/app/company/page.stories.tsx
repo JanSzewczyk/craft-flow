@@ -1,10 +1,8 @@
 import { expect, type Mock } from "storybook/test";
+import preview from "~/.storybook/preview";
 import { getCompanyProfile } from "~/features/contractor/server/services/company-profile.service";
 import { companyProfileBuilder } from "~/features/contractor/test/builders";
-
 import CompanyPage from "./page";
-
-import preview from "~/.storybook/preview";
 
 /*
  * Test plan:
@@ -20,22 +18,22 @@ import preview from "~/.storybook/preview";
  */
 
 const meta = preview.meta({
-  title: "Pages/Craftman/Company",
-  component: CompanyPage,
   args: {
     params: Promise.resolve({}),
     searchParams: Promise.resolve({})
   },
+  component: CompanyPage,
   parameters: {
     layout: "padded",
-    react: { rsc: true },
     nextjs: {
       appDirectory: true,
       navigation: {
         pathname: "/app/company"
       }
-    }
-  }
+    },
+    react: { rsc: true }
+  },
+  title: "Pages/Craftman/Company"
 });
 
 // ---------------------------------------------------------------------------

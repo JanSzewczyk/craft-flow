@@ -1,8 +1,8 @@
 import { boolean, jsonb, pgTable, timestamp, varchar } from "drizzle-orm/pg-core";
-import { type BrandingFormData } from "~/features/contractor/schemas/branding-schema";
-import { type CompanyDetailsFormData } from "~/features/contractor/schemas/company-details-schema";
-import { type EmailFormData } from "~/features/contractor/schemas/email-schema";
-import { type TemplateFormData } from "~/features/templates/schemas/template-schema";
+import type { BrandingFormData } from "~/features/contractor/schemas/branding-schema";
+import type { CompanyDetailsFormData } from "~/features/contractor/schemas/company-details-schema";
+import type { EmailFormData } from "~/features/contractor/schemas/email-schema";
+import type { TemplateFormData } from "~/features/templates/schemas/template-schema";
 
 export const onboardingState = pgTable("onboarding_state", {
   contractorId: varchar("contractor_id", { length: 255 }).primaryKey(),

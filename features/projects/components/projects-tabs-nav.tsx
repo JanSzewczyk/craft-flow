@@ -1,17 +1,16 @@
 "use client";
 
-import * as React from "react";
-
 import { Tabs, TabsList, TabsTrigger } from "@szum-tech/design-system";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import * as React from "react";
 import { ProjectStatusFilter } from "~/features/projects/types/project-filter";
 
 export const PROJECT_STATUS_FILTER_TABS: Array<{ value: ProjectStatusFilter; label: string }> = [
-  { value: ProjectStatusFilter.ALL, label: "Wszystkie" },
-  { value: ProjectStatusFilter.DRAFT, label: "Szkice" },
-  { value: ProjectStatusFilter.ACTIVE, label: "Aktywne" },
-  { value: ProjectStatusFilter.COMPLETED, label: "Zakończone" },
-  { value: ProjectStatusFilter.ARCHIVED, label: "Archiwum" }
+  { label: "Wszystkie", value: ProjectStatusFilter.ALL },
+  { label: "Szkice", value: ProjectStatusFilter.DRAFT },
+  { label: "Aktywne", value: ProjectStatusFilter.ACTIVE },
+  { label: "Zakończone", value: ProjectStatusFilter.COMPLETED },
+  { label: "Archiwum", value: ProjectStatusFilter.ARCHIVED }
 ];
 
 type ProjectsTabsNavProps = {
@@ -41,7 +40,7 @@ export function ProjectsTabsNav({ activeTab, countBadges }: ProjectsTabsNavProps
 
   return (
     <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-      <Tabs value={activeTab} onValueChange={handleTabChange}>
+      <Tabs onValueChange={handleTabChange} value={activeTab}>
         <TabsList>
           {PROJECT_STATUS_FILTER_TABS.map(({ value, label }) => (
             <TabsTrigger key={value} value={value}>

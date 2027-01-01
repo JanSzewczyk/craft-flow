@@ -1,9 +1,5 @@
 "use client";
 
-import * as React from "react";
-
-import { useForm } from "react-hook-form";
-
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
   Button,
@@ -17,11 +13,13 @@ import {
   toast
 } from "@szum-tech/design-system";
 import { useRouter } from "next/navigation";
+import * as React from "react";
+import { useForm } from "react-hook-form";
 import { TemplateFormFields } from "~/features/templates/components/forms/template-form-fields";
-import { templateSchema, type TemplateFormData } from "~/features/templates/schemas/template-schema";
-import { type ActionResponse } from "~/lib/action-types";
+import { type TemplateFormData, templateSchema } from "~/features/templates/schemas/template-schema";
+import type { ActionResponse } from "~/lib/action-types";
 
-import { type Template } from "../../server/db/schema";
+import type { Template } from "../../server/db/schema";
 
 type CreateTemplateSheetProps = {
   onCreateAction(data: TemplateFormData): ActionResponse<Template>;
@@ -32,12 +30,12 @@ export function CreateTemplateSheet({ onCreateAction }: CreateTemplateSheetProps
   const [isSubmitting, setIsSubmitting] = React.useState(false);
 
   const form = useForm<TemplateFormData>({
-    resolver: zodResolver(templateSchema),
     defaultValues: {
-      name: "",
       description: null,
-      steps: [{ title: "", description: null }]
-    }
+      name: "",
+      steps: [{ description: null, title: "" }]
+    },
+    resolver: zodResolver(templateSchema)
   });
 
   async function handleSubmit(data: TemplateFormData) {
@@ -65,12 +63,12 @@ export function CreateTemplateSheet({ onCreateAction }: CreateTemplateSheetProps
 
   return (
     <Sheet defaultOpen onOpenChange={handleOpenChange}>
-      <SheetContent side="right" className="overflow-y-auto sm:max-w-150">
+      <SheetContent className="overflow-y-auto sm:max-w-150" side="right">
         <SheetHeader>
           <SheetTitle>Utwórz nowy szablon</SheetTitle>
           <SheetDescription>Zdefiniuj powtarzalne etapy, aby szybciej zarządzać nowymi zleceniami.</SheetDescription>
         </SheetHeader>
-        <form onSubmit={form.handleSubmit(handleSubmit)} noValidate className="flex flex-1 flex-col">
+        <form className="flex flex-1 flex-col" noValidate onSubmit={form.handleSubmit(handleSubmit)}>
           <div className="flex-1 px-4">
             <TemplateFormFields form={form} showProTip />
           </div>
@@ -80,7 +78,7 @@ export function CreateTemplateSheet({ onCreateAction }: CreateTemplateSheetProps
               <Button variant="secondary">Anuluj</Button>
             </SheetClose>
 
-            <Button type="submit" loading={isSubmitting}>
+            <Button loading={isSubmitting} type="submit">
               Stwórz szablon
             </Button>
           </SheetFooter>

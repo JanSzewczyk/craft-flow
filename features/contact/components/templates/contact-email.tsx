@@ -1,4 +1,4 @@
-import { Body, Container, Column, Heading, Hr, Html, Row, Section, Text } from "@react-email/components";
+import { Body, Column, Container, Heading, Hr, Html, Row, Section, Text } from "@react-email/components";
 
 interface ContactEmailProps {
   data: {
@@ -11,9 +11,9 @@ interface ContactEmailProps {
 
 const subjectLabels: Record<string, string> = {
   demo: "Prezentacja systemu (Demo)",
+  other: "Inne",
   pricing: "Zapytanie o cennik",
-  support: "Pomoc techniczna",
-  other: "Inne"
+  support: "Pomoc techniczna"
 };
 
 export function ContactEmail({ data }: ContactEmailProps) {
@@ -65,16 +65,16 @@ const body = {
 };
 
 const container = {
-  maxWidth: "600px",
   margin: "0 auto",
+  maxWidth: "600px",
   padding: "24px"
 };
 
 const heading = {
+  color: "#111827",
   fontSize: "24px",
   fontWeight: "bold",
-  marginBottom: "24px",
-  color: "#111827"
+  marginBottom: "24px"
 };
 
 const section = {
@@ -86,29 +86,29 @@ const row = {
 };
 
 const labelColumn = {
-  width: "30%",
-  padding: "12px",
-  fontWeight: "bold",
   backgroundColor: "#f9fafb",
+  color: "#374151",
   fontSize: "14px",
-  color: "#374151"
+  fontWeight: "bold",
+  padding: "12px",
+  width: "30%"
 };
 
 const labelColumnVertical = {
-  width: "30%",
-  padding: "12px",
-  fontWeight: "bold",
   backgroundColor: "#f9fafb",
-  fontSize: "14px",
   color: "#374151",
-  verticalAlign: "top"
+  fontSize: "14px",
+  fontWeight: "bold",
+  padding: "12px",
+  verticalAlign: "top",
+  width: "30%"
 };
 
 const valueColumn = {
-  width: "70%",
-  padding: "12px",
-  fontSize: "14px",
   color: "#111827",
+  fontSize: "14px",
+  padding: "12px",
+  width: "70%",
   wordBreak: "break-word" as const
 };
 
@@ -122,12 +122,12 @@ const linkStyle = {
 };
 
 const hr = {
-  margin: "24px 0",
-  borderColor: "#e5e7eb"
+  borderColor: "#e5e7eb",
+  margin: "24px 0"
 };
 
 const footer = {
-  fontSize: "12px",
   color: "#6b7280",
+  fontSize: "12px",
   textAlign: "center" as const
 };

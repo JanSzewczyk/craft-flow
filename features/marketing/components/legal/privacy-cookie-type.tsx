@@ -1,4 +1,4 @@
-import * as React from "react";
+import type * as React from "react";
 
 export type PrivacyCookieTypeProps = {
   icon: React.ReactNode;
@@ -9,7 +9,7 @@ export type PrivacyCookieTypeProps = {
 export function PrivacyCookieType({ icon, name, description }: PrivacyCookieTypeProps) {
   return (
     <div className="flex items-center gap-4 rounded border p-4">
-      <span className="text-primary shrink-0" aria-hidden>
+      <span aria-hidden className="text-primary shrink-0">
         {icon}
       </span>
       <div>

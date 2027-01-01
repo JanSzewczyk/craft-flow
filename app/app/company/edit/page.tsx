@@ -1,5 +1,3 @@
-import { type Metadata } from "next";
-
 import { auth } from "@clerk/nextjs/server";
 import { getLogger } from "@logtape/logtape";
 import {
@@ -10,6 +8,7 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator
 } from "@szum-tech/design-system";
+import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { CompanyProfileForm } from "~/features/contractor/components";
@@ -33,7 +32,7 @@ async function loadData() {
 
     const [error, data] = await getCompanyProfile(userId);
     if (error) {
-      log.error("Failed to load company profile for edit", { userId, errorCode: error.code });
+      log.error("Failed to load company profile for edit", { errorCode: error.code, userId });
       throw error;
     }
 
@@ -72,21 +71,21 @@ export default async function CompanyEditPage() {
 
       <CompanyProfileForm
         defaultValues={{
-          companyName: data.companyName,
-          industry: data.industry,
-          phone: data.phone,
-          nip: data.nip,
-          regon: data.regon,
-          email: data.email,
           address: data.address
             ? {
-                street: data.address.street,
-                postalCode: data.address.postalCode,
+                additionalInfo: data.address.additionalInfo,
                 city: data.address.city,
                 country: data.address.country,
-                additionalInfo: data.address.additionalInfo
+                postalCode: data.address.postalCode,
+                street: data.address.street
               }
-            : null
+            : null,
+          companyName: data.companyName,
+          email: data.email,
+          industry: data.industry,
+          nip: data.nip,
+          phone: data.phone,
+          regon: data.regon
         }}
         onSaveAction={updateCompanyProfileAction}
       />

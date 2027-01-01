@@ -1,7 +1,6 @@
-import { build, oneOf, sequence } from "mimicry-js";
-
 import { faker } from "@faker-js/faker";
-import { type RecentActivityItem } from "~/features/contractor/server/db/dashboard";
+import { build, oneOf, sequence } from "mimicry-js";
+import type { RecentActivityItem } from "~/features/contractor/server/db/dashboard";
 
 /**
  * Builder for RecentActivityItem test data.
@@ -20,19 +19,19 @@ import { type RecentActivityItem } from "~/features/contractor/server/db/dashboa
  */
 export const recentActivityItemBuilder = build<RecentActivityItem>({
   fields: {
-    projectId: sequence((n) => `project-${n}`),
-    projectName: () => `Remont ${faker.location.street()} ${faker.number.int({ min: 1, max: 50 })}`,
-    projectStatus: oneOf("DRAFT", "ACTIVE", "COMPLETED", "ARCHIVED"),
-    clientName: () => faker.person.fullName(),
     clientEmail: () => faker.internet.email(),
+    clientName: () => faker.person.fullName(),
     lastClientViewAt: () => faker.date.recent({ days: 7 }),
+    projectId: sequence((n) => `project-${n}`),
+    projectName: () => `Remont ${faker.location.street()} ${faker.number.int({ max: 50, min: 1 })}`,
+    projectStatus: oneOf("DRAFT", "ACTIVE", "COMPLETED", "ARCHIVED"),
     updatedAt: () => faker.date.recent({ days: 30 })
   },
   traits: {
     active: { overrides: { projectStatus: "ACTIVE" } },
+    archived: { overrides: { projectStatus: "ARCHIVED" } },
     completed: { overrides: { projectStatus: "COMPLETED" } },
     draft: { overrides: { projectStatus: "DRAFT" } },
-    archived: { overrides: { projectStatus: "ARCHIVED" } },
     noClientView: { overrides: { lastClientViewAt: null } }
   }
 });

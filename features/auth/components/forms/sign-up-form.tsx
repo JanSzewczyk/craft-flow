@@ -1,12 +1,10 @@
-import * as React from "react";
-
-import { ZapIcon } from "lucide-react";
-import { useForm } from "react-hook-form";
-
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button, Field, FieldError, FieldGroup, FieldLabel, Input, Separator, toast } from "@szum-tech/design-system";
+import { ZapIcon } from "lucide-react";
+import * as React from "react";
+import { useForm } from "react-hook-form";
 import { GoogleButton } from "~/features/auth/components/google-button";
-import { signUpSchema, type SignUpFormData } from "~/features/auth/schemas/sign-up-schema";
+import { type SignUpFormData, signUpSchema } from "~/features/auth/schemas/sign-up-schema";
 
 type SignUpFormProps = {
   onEmailSignUp: (data: SignUpFormData) => Promise<{ error?: string }>;
@@ -17,14 +15,14 @@ type SignUpFormProps = {
 
 export function SignUpForm({ onEmailSignUp, onGoogleSignUp, variant = "contractor", defaultEmail }: SignUpFormProps) {
   const form = useForm<SignUpFormData>({
-    resolver: zodResolver(signUpSchema),
     defaultValues: {
+      confirmPassword: "",
+      email: defaultEmail ?? "",
       firstName: "",
       lastName: "",
-      email: defaultEmail ?? "",
-      password: "",
-      confirmPassword: ""
-    }
+      password: ""
+    },
+    resolver: zodResolver(signUpSchema)
   });
 
   async function handleSubmit(data: SignUpFormData) {
@@ -36,18 +34,18 @@ export function SignUpForm({ onEmailSignUp, onGoogleSignUp, variant = "contracto
 
   return (
     <div className="space-y-8">
-      <form onSubmit={form.handleSubmit(handleSubmit)} noValidate className="flex flex-col gap-5">
+      <form className="flex flex-col gap-5" noValidate onSubmit={form.handleSubmit(handleSubmit)}>
         <FieldGroup>
           <div className="grid grid-cols-2 gap-4">
             <Field data-invalid={!!form.formState.errors.firstName}>
               <FieldLabel htmlFor="firstName">Imię</FieldLabel>
               <Input
-                id="firstName"
-                type="text"
-                placeholder="Jan"
-                autoComplete="given-name"
-                aria-invalid={!!form.formState.errors.firstName}
                 aria-describedby={form.formState.errors.firstName ? "firstName-error" : undefined}
+                aria-invalid={!!form.formState.errors.firstName}
+                autoComplete="given-name"
+                id="firstName"
+                placeholder="Jan"
+                type="text"
                 {...form.register("firstName")}
               />
               <FieldError errors={[form.formState.errors.firstName]} />
@@ -56,12 +54,12 @@ export function SignUpForm({ onEmailSignUp, onGoogleSignUp, variant = "contracto
             <Field data-invalid={!!form.formState.errors.lastName}>
               <FieldLabel htmlFor="lastName">Nazwisko</FieldLabel>
               <Input
-                id="lastName"
-                type="text"
-                placeholder="Kowalski"
-                autoComplete="family-name"
-                aria-invalid={!!form.formState.errors.lastName}
                 aria-describedby={form.formState.errors.lastName ? "lastName-error" : undefined}
+                aria-invalid={!!form.formState.errors.lastName}
+                autoComplete="family-name"
+                id="lastName"
+                placeholder="Kowalski"
+                type="text"
                 {...form.register("lastName")}
               />
               <FieldError errors={[form.formState.errors.lastName]} />
@@ -71,12 +69,12 @@ export function SignUpForm({ onEmailSignUp, onGoogleSignUp, variant = "contracto
           <Field data-invalid={!!form.formState.errors.email}>
             <FieldLabel htmlFor="email">{variant === "contractor" ? "E-mail firmowy" : "E-mail"}</FieldLabel>
             <Input
-              id="email"
-              type="email"
-              placeholder="nazwa@firma.pl"
-              autoComplete="email"
-              aria-invalid={!!form.formState.errors.email}
               aria-describedby={form.formState.errors.email ? "email-error" : undefined}
+              aria-invalid={!!form.formState.errors.email}
+              autoComplete="email"
+              id="email"
+              placeholder="nazwa@firma.pl"
+              type="email"
               {...form.register("email")}
             />
             <FieldError errors={[form.formState.errors.email]} />
@@ -85,12 +83,12 @@ export function SignUpForm({ onEmailSignUp, onGoogleSignUp, variant = "contracto
           <Field data-invalid={!!form.formState.errors.password}>
             <FieldLabel htmlFor="password">Hasło</FieldLabel>
             <Input
-              id="password"
-              type="password"
-              placeholder="••••••••"
-              autoComplete="new-password"
-              aria-invalid={!!form.formState.errors.password}
               aria-describedby={form.formState.errors.password ? "password-error" : undefined}
+              aria-invalid={!!form.formState.errors.password}
+              autoComplete="new-password"
+              id="password"
+              placeholder="••••••••"
+              type="password"
               {...form.register("password")}
             />
             <FieldError errors={[form.formState.errors.password]} />
@@ -99,12 +97,12 @@ export function SignUpForm({ onEmailSignUp, onGoogleSignUp, variant = "contracto
           <Field data-invalid={!!form.formState.errors.confirmPassword}>
             <FieldLabel htmlFor="confirmPassword">Potwierdź hasło</FieldLabel>
             <Input
-              id="confirmPassword"
-              type="password"
-              placeholder="••••••••"
-              autoComplete="new-password"
-              aria-invalid={!!form.formState.errors.confirmPassword}
               aria-describedby={form.formState.errors.confirmPassword ? "confirmPassword-error" : undefined}
+              aria-invalid={!!form.formState.errors.confirmPassword}
+              autoComplete="new-password"
+              id="confirmPassword"
+              placeholder="••••••••"
+              type="password"
               {...form.register("confirmPassword")}
             />
             <FieldError errors={[form.formState.errors.confirmPassword]} />
@@ -113,7 +111,7 @@ export function SignUpForm({ onEmailSignUp, onGoogleSignUp, variant = "contracto
 
         {/* Clerk's CAPTCHA widget */}
         <div id="clerk-captcha" />
-        <Button type="submit" fullWidth loading={form.formState.isSubmitting}>
+        <Button fullWidth loading={form.formState.isSubmitting} type="submit">
           {variant === "contractor"
             ? form.formState.isSubmitting
               ? "Rejestracja..."

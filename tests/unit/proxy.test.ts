@@ -42,12 +42,12 @@ function createMockRequest(path: string): NextRequest {
 }
 
 interface MockAuthOptions {
-  userId?: string | null;
   sessionClaims?: CustomJwtSessionClaims | null;
+  userId?: string | null;
 }
 
 function createMockAuth({ userId = null, sessionClaims = null }: MockAuthOptions = {}) {
-  const authFn = vi.fn(async () => ({ userId, sessionClaims })) as ReturnType<typeof vi.fn> & {
+  const authFn = vi.fn(async () => ({ sessionClaims, userId })) as ReturnType<typeof vi.fn> & {
     protect: ReturnType<typeof vi.fn>;
   };
   authFn.protect = vi.fn(async () => undefined);
@@ -57,11 +57,11 @@ function createMockAuth({ userId = null, sessionClaims = null }: MockAuthOptions
 function createMockResponse() {
   const headers = new Map<string, string>();
   return {
-    status: 200,
     headers: {
-      set: vi.fn((key: string, value: string) => headers.set(key, value)),
-      get: (key: string) => headers.get(key)
-    }
+      get: (key: string) => headers.get(key),
+      set: vi.fn((key: string, value: string) => headers.set(key, value))
+    },
+    status: 200
   };
 }
 
@@ -98,8 +98,8 @@ describe("proxy middleware", () => {
     test("redirects user with roles to /", async () => {
       const request = createMockRequest("/account-issue");
       const auth = createMockAuth({
-        userId: "user-1",
-        sessionClaims: { metadata: { roles: ["CONTRACTOR"] } }
+        sessionClaims: { metadata: { roles: ["CONTRACTOR"] } },
+        userId: "user-1"
       });
 
       await middlewareCallback(auth, request);
@@ -110,8 +110,8 @@ describe("proxy middleware", () => {
     test("allows access for user without metadata", async () => {
       const request = createMockRequest("/account-issue");
       const auth = createMockAuth({
-        userId: "user-1",
-        sessionClaims: { metadata: undefined }
+        sessionClaims: { metadata: undefined },
+        userId: "user-1"
       });
 
       await middlewareCallback(auth, request);
@@ -123,8 +123,8 @@ describe("proxy middleware", () => {
     test("allows access for user with empty roles array", async () => {
       const request = createMockRequest("/account-issue");
       const auth = createMockAuth({
-        userId: "user-1",
-        sessionClaims: { metadata: { roles: [] } }
+        sessionClaims: { metadata: { roles: [] } },
+        userId: "user-1"
       });
 
       await middlewareCallback(auth, request);
@@ -147,8 +147,8 @@ describe("proxy middleware", () => {
     test("redirects authenticated user without roles to /account-issue", async () => {
       const request = createMockRequest("/dashboard");
       const auth = createMockAuth({
-        userId: "user-1",
-        sessionClaims: { metadata: { roles: [] } }
+        sessionClaims: { metadata: { roles: [] } },
+        userId: "user-1"
       });
 
       await middlewareCallback(auth, request);
@@ -160,8 +160,8 @@ describe("proxy middleware", () => {
     test("allows authenticated user with roles", async () => {
       const request = createMockRequest("/dashboard");
       const auth = createMockAuth({
-        userId: "user-1",
-        sessionClaims: { metadata: { roles: ["CONTRACTOR"] } }
+        sessionClaims: { metadata: { roles: ["CONTRACTOR"] } },
+        userId: "user-1"
       });
 
       await middlewareCallback(auth, request);
@@ -187,8 +187,8 @@ describe("proxy middleware", () => {
     test("redirects authenticated user without roles to /account-issue", async () => {
       const request = createMockRequest("/pricing");
       const auth = createMockAuth({
-        userId: "user-1",
-        sessionClaims: { metadata: { roles: [] } }
+        sessionClaims: { metadata: { roles: [] } },
+        userId: "user-1"
       });
 
       await middlewareCallback(auth, request);
@@ -199,8 +199,8 @@ describe("proxy middleware", () => {
     test("allows authenticated user with roles", async () => {
       const request = createMockRequest("/pricing");
       const auth = createMockAuth({
-        userId: "user-1",
-        sessionClaims: { metadata: { roles: ["CONTRACTOR"] } }
+        sessionClaims: { metadata: { roles: ["CONTRACTOR"] } },
+        userId: "user-1"
       });
 
       await middlewareCallback(auth, request);
@@ -214,8 +214,8 @@ describe("proxy middleware", () => {
     test("does NOT redirect user without roles on /sign-in", async () => {
       const request = createMockRequest("/sign-in");
       const auth = createMockAuth({
-        userId: "user-1",
-        sessionClaims: { metadata: { roles: [] } }
+        sessionClaims: { metadata: { roles: [] } },
+        userId: "user-1"
       });
 
       await middlewareCallback(auth, request);
@@ -227,8 +227,8 @@ describe("proxy middleware", () => {
     test("does NOT redirect user without roles on /sign-up", async () => {
       const request = createMockRequest("/sign-up");
       const auth = createMockAuth({
-        userId: "user-1",
-        sessionClaims: { metadata: { roles: [] } }
+        sessionClaims: { metadata: { roles: [] } },
+        userId: "user-1"
       });
 
       await middlewareCallback(auth, request);
@@ -242,8 +242,8 @@ describe("proxy middleware", () => {
     test("sets X-Request-ID header on successful response", async () => {
       const request = createMockRequest("/pricing");
       const auth = createMockAuth({
-        userId: "user-1",
-        sessionClaims: { metadata: { roles: ["CONTRACTOR"] } }
+        sessionClaims: { metadata: { roles: ["CONTRACTOR"] } },
+        userId: "user-1"
       });
 
       const mockResponse = createMockResponse();
@@ -257,7 +257,7 @@ describe("proxy middleware", () => {
 
   describe("forwarded request id", () => {
     test.each(["/status/abc", "/account-issue"])("forwards X-Request-ID to the handlers on %s", async (path) => {
-      const auth = createMockAuth({ userId: "user-1", sessionClaims: { metadata: { roles: [] } } });
+      const auth = createMockAuth({ sessionClaims: { metadata: { roles: [] } }, userId: "user-1" });
       const request = createMockRequest(path);
 
       await middlewareCallback(auth, request);

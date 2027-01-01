@@ -1,7 +1,5 @@
 "use client";
 
-import { useForm } from "react-hook-form";
-
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
   Button,
@@ -13,8 +11,9 @@ import {
   DialogHeader,
   DialogTitle
 } from "@szum-tech/design-system";
+import { useForm } from "react-hook-form";
 import { TemplateStepFormFields } from "~/features/templates/components/forms/template-step-form-fields";
-import { templateStepSchema, type TemplateStepFormData } from "~/features/templates/schemas/template-schema";
+import { type TemplateStepFormData, templateStepSchema } from "~/features/templates/schemas/template-schema";
 
 type TemplateStepFormDialogProps = {
   onOpenChange(open: boolean): void;
@@ -30,8 +29,8 @@ export function TemplateStepFormDialog({
   defaultValues
 }: TemplateStepFormDialogProps) {
   const form = useForm<TemplateStepFormData>({
-    resolver: zodResolver(templateStepSchema),
-    defaultValues: defaultValues ?? {}
+    defaultValues: defaultValues ?? {},
+    resolver: zodResolver(templateStepSchema)
   });
 
   function handleSubmit(data: TemplateStepFormData) {
@@ -41,7 +40,7 @@ export function TemplateStepFormDialog({
 
   return (
     <Dialog defaultOpen onOpenChange={onOpenChange}>
-      <DialogContent width="md" showCloseButton>
+      <DialogContent showCloseButton width="md">
         <DialogHeader>
           <DialogTitle>{mode === "create" ? "Dodaj nowy etap" : "Edytuj etap"}</DialogTitle>
           <DialogDescription>Wprowadź szczegóły kolejnego kroku w procesie</DialogDescription>

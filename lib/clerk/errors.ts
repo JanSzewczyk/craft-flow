@@ -24,68 +24,68 @@ export class ClerkServiceError extends BaseServiceError {
   static notFound(resourceName: string): ClerkServiceError {
     return new ClerkServiceError({
       code: "not_found",
-      message: `${resourceName} not found`,
       isNotFound: true,
-      isRetryable: false
+      isRetryable: false,
+      message: `${resourceName} not found`
     });
   }
 
   static alreadyExists(resourceName: string): ClerkServiceError {
     return new ClerkServiceError({
       code: "already_exists",
-      message: `${resourceName} already exists`,
       isAlreadyExists: true,
-      isRetryable: false
+      isRetryable: false,
+      message: `${resourceName} already exists`
     });
   }
 
   static validation(message: string): ClerkServiceError {
     return new ClerkServiceError({
       code: "validation",
-      message,
-      isRetryable: false
+      isRetryable: false,
+      message
     });
   }
 
   static permissionDenied(resourceName?: string): ClerkServiceError {
     return new ClerkServiceError({
       code: "permission_denied",
-      message: resourceName ? `Permission denied for ${resourceName}` : "Permission denied",
       isPermissionDenied: true,
-      isRetryable: false
+      isRetryable: false,
+      message: resourceName ? `Permission denied for ${resourceName}` : "Permission denied"
     });
   }
 
   static unauthorized(): ClerkServiceError {
     return new ClerkServiceError({
       code: "unauthorized",
-      message: "Unauthorized access",
       isPermissionDenied: true,
-      isRetryable: false
+      isRetryable: false,
+      message: "Unauthorized access"
     });
   }
 
   static rateLimit(): ClerkServiceError {
     return new ClerkServiceError({
       code: "rate_limit",
-      message: "Rate limit exceeded",
-      isRetryable: true
+      isRetryable: true,
+      message: "Rate limit exceeded"
     });
   }
 
   static network(message: string = "Network error"): ClerkServiceError {
     return new ClerkServiceError({
       code: "network",
-      message,
-      isRetryable: true
+      isRetryable: true,
+      message
     });
   }
 
   static unknown(message: string = "An unexpected error occurred"): ClerkServiceError {
     return new ClerkServiceError({
       code: "unknown",
-      message,
-      isRetryable: false
+      isRetryable: false,
+      message
     });
   }
 
@@ -93,68 +93,68 @@ export class ClerkServiceError extends BaseServiceError {
     if (isClerkAPIResponseError(error)) {
       // Codes only: Clerk's messages and error details can quote an email or a phone number
       log.error("Clerk API error", {
-        statusCode: error.status,
         clerkTraceId: error.clerkTraceId,
         errorCodes: error.errors.map(({ code }) => code),
-        resourceName
+        resourceName,
+        statusCode: error.status
       });
 
       if (error.status === 404) {
         return new ClerkServiceError({
+          cause: error,
           code: "not_found",
-          message: error.errors[0]?.message || `${resourceName || "Resource"} not found`,
           isNotFound: true,
           isRetryable: false,
-          cause: error
+          message: error.errors[0]?.message || `${resourceName || "Resource"} not found`
         });
       }
 
       if (error.status === 409) {
         return new ClerkServiceError({
+          cause: error,
           code: "already_exists",
-          message: error.errors[0]?.message || `${resourceName || "Resource"} already exists`,
           isAlreadyExists: true,
           isRetryable: false,
-          cause: error
+          message: error.errors[0]?.message || `${resourceName || "Resource"} already exists`
         });
       }
 
       if (error.status === 401 || error.status === 403) {
         return new ClerkServiceError({
+          cause: error,
           code: error.status === 401 ? "unauthorized" : "permission_denied",
-          message: error.errors[0]?.message || "Permission denied",
           isPermissionDenied: true,
           isRetryable: false,
-          cause: error
+          message: error.errors[0]?.message || "Permission denied"
         });
       }
 
       if (error.status === 429) {
         return new ClerkServiceError({
+          cause: error,
           code: "rate_limit",
-          message: error.errors[0]?.message || "Rate limit exceeded",
           isRetryable: true,
-          cause: error
+          message: error.errors[0]?.message || "Rate limit exceeded"
         });
       }
 
       // 4xx errors (client errors)
       if (error.status >= 400 && error.status < 500) {
         return new ClerkServiceError({
+          cause: error,
           code: "validation",
-          message: error.errors[0]?.message || "Invalid request",
           isRetryable: false,
-          cause: error
+          message: error.errors[0]?.message || "Invalid request"
         });
       }
 
       // 5xx errors (server errors) - retryable
       if (error.status >= 500) {
         return new ClerkServiceError({
+          cause: error,
           code: "server_error",
-          message: error.errors[0]?.message || "Server error",
           isRetryable: true,
-          cause: error
+          message: error.errors[0]?.message || "Server error"
         });
       }
     }
@@ -167,19 +167,19 @@ export class ClerkServiceError extends BaseServiceError {
     // Check for network errors
     if (error instanceof Error && isNetworkError(error)) {
       return new ClerkServiceError({
+        cause: error,
         code: "network",
-        message: error.message,
         isRetryable: true,
-        cause: error
+        message: error.message
       });
     }
 
     // Unknown error
     return new ClerkServiceError({
+      cause: error,
       code: "unknown",
-      message: error instanceof Error ? error.message : "Unknown error",
       isRetryable: false,
-      cause: error
+      message: error instanceof Error ? error.message : "Unknown error"
     });
   }
 }

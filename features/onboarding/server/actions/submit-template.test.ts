@@ -1,6 +1,6 @@
 const mocks = vi.hoisted(() => ({
-  redirect: vi.fn(),
   getOnboardingPlanConfig: vi.fn(),
+  redirect: vi.fn(),
   updateStepData: vi.fn()
 }));
 
@@ -11,6 +11,7 @@ vi.mock("~/features/onboarding/server/services/step-service", () => ({
 vi.mock("~/features/onboarding/server/db", () => ({
   updateStepData: mocks.updateStepData
 }));
+
 import { submitTemplateAction } from "~/features/onboarding/server/actions/submit-template";
 import { onboardingStateBuilder } from "~/features/onboarding/test/builders";
 import { templateFormBuilder } from "~/features/templates/test/builders";
@@ -32,7 +33,7 @@ describe("submitTemplateAction", () => {
 
     const result = await submitTemplateAction(templateData, mockState);
 
-    expect(result).toEqual({ success: false, error: "Nie znaleziono aktywnego planu" });
+    expect(result).toEqual({ error: "Nie znaleziono aktywnego planu", success: false });
     expect(mocks.updateStepData).not.toHaveBeenCalled();
   });
 
@@ -41,7 +42,7 @@ describe("submitTemplateAction", () => {
 
     const result = await submitTemplateAction(templateData, mockState);
 
-    expect(result).toEqual({ success: false, error: "Nie udało się zapisać konfiguracji szablonu" });
+    expect(result).toEqual({ error: "Nie udało się zapisać konfiguracji szablonu", success: false });
   });
 
   test("redirects to next step on success", async () => {

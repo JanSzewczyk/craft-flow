@@ -1,16 +1,14 @@
 import { expect } from "storybook/test";
-
+import preview from "~/.storybook/preview";
 import { WhyCraftFlowSection } from "./why-craft-flow-section";
 
-import preview from "~/.storybook/preview";
-
 const meta = preview.meta({
-  title: "Marketing/Home/Why CraftFlow Section",
   component: WhyCraftFlowSection,
-  tags: ["autodocs"],
   parameters: {
     layout: "fullscreen"
-  }
+  },
+  tags: ["autodocs"],
+  title: "Marketing/Home/Why CraftFlow Section"
 });
 
 export const WhyCraftFlowSectionStory = meta.story({ name: "Why CraftFlow Section" });

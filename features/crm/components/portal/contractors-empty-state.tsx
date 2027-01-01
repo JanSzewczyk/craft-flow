@@ -1,6 +1,5 @@
-import { HardHatIcon } from "lucide-react";
-
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@szum-tech/design-system";
+import { HardHatIcon } from "lucide-react";
 
 export function ContractorsEmptyState() {
   return (

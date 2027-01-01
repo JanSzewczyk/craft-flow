@@ -1,7 +1,6 @@
-import { build } from "mimicry-js";
-
 import { faker } from "@faker-js/faker";
-import { type CompanyProfile } from "~/features/contractor/server/services/company-profile.service";
+import { build } from "mimicry-js";
+import type { CompanyProfile } from "~/features/contractor/server/services/company-profile.service";
 
 /**
  * Builder for CompanyProfile test data (read model used in CompanyProfileCards).
@@ -24,7 +23,18 @@ import { type CompanyProfile } from "~/features/contractor/server/services/compa
  */
 export const companyProfileBuilder = build<CompanyProfile>({
   fields: {
+    address: () => ({
+      additionalInfo: null,
+      city: faker.location.city(),
+      country: "Polska",
+      createdAt: faker.date.past(),
+      id: faker.string.uuid(),
+      postalCode: faker.location.zipCode("##-###"),
+      street: faker.location.streetAddress(),
+      updatedAt: faker.date.recent()
+    }),
     companyName: () => faker.company.name(),
+    email: () => faker.internet.email(),
     industry: () =>
       faker.helpers.arrayElement([
         "stolarstwo",
@@ -38,36 +48,11 @@ export const companyProfileBuilder = build<CompanyProfile>({
         "hvac",
         "inna"
       ]),
-    phone: () => faker.phone.number({ style: "international" }),
-    email: () => faker.internet.email(),
     nip: () => faker.string.numeric(10),
-    regon: () => faker.string.numeric(9),
-    address: () => ({
-      id: faker.string.uuid(),
-      street: faker.location.streetAddress(),
-      postalCode: faker.location.zipCode("##-###"),
-      city: faker.location.city(),
-      country: "Polska",
-      additionalInfo: null,
-      createdAt: faker.date.past(),
-      updatedAt: faker.date.recent()
-    })
+    phone: () => faker.phone.number({ style: "international" }),
+    regon: () => faker.string.numeric(9)
   },
   traits: {
-    withAddressAndAdditionalInfo: {
-      overrides: {
-        address: {
-          id: () => faker.string.uuid(),
-          street: () => faker.location.streetAddress(),
-          postalCode: () => faker.location.zipCode("##-###"),
-          city: () => faker.location.city(),
-          country: "Polska",
-          additionalInfo: () => faker.lorem.sentence(),
-          createdAt: () => faker.date.past(),
-          updatedAt: () => faker.date.recent()
-        }
-      }
-    },
     noAddress: {
       overrides: {
         address: null
@@ -76,8 +61,22 @@ export const companyProfileBuilder = build<CompanyProfile>({
     noOptionalFields: {
       overrides: {
         nip: null,
-        regon: null,
-        phone: null
+        phone: null,
+        regon: null
+      }
+    },
+    withAddressAndAdditionalInfo: {
+      overrides: {
+        address: {
+          additionalInfo: () => faker.lorem.sentence(),
+          city: () => faker.location.city(),
+          country: "Polska",
+          createdAt: () => faker.date.past(),
+          id: () => faker.string.uuid(),
+          postalCode: () => faker.location.zipCode("##-###"),
+          street: () => faker.location.streetAddress(),
+          updatedAt: () => faker.date.recent()
+        }
       }
     }
   }

@@ -4,8 +4,8 @@ export type EmailVariable = {
 };
 
 export const EMAIL_VARIABLES: EmailVariable[] = [
-  { placeholder: "{{clientName}}", description: "Imię i nazwisko klienta" },
-  { placeholder: "{{projectName}}", description: "Nazwa projektu" },
-  { placeholder: "{{companyName}}", description: "Nazwa Twojej firmy" },
-  { placeholder: "{{date}}", description: "Data bieżąca" }
+  { description: "Imię i nazwisko klienta", placeholder: "{{clientName}}" },
+  { description: "Nazwa projektu", placeholder: "{{projectName}}" },
+  { description: "Nazwa Twojej firmy", placeholder: "{{companyName}}" },
+  { description: "Data bieżąca", placeholder: "{{date}}" }
 ];

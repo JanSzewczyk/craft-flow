@@ -6,12 +6,12 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { Role } from "~/features/auth/constants/roles";
 import { setUserMetadata } from "~/features/auth/server/api/set-user-metadata";
-import { upsertContractorProfile, upsertEmailTemplate, EmailTemplateType } from "~/features/contractor/server/db";
+import { EmailTemplateType, upsertContractorProfile, upsertEmailTemplate } from "~/features/contractor/server/db";
 import { onboardingFormDataSchema } from "~/features/onboarding/schemas/onboarding-form-data-schema";
 import { getOnboardingPlanConfig } from "~/features/onboarding/server";
 import { getCachedOnboardingState, markOnboardingComplete } from "~/features/onboarding/server/db";
 import { createTemplate } from "~/features/templates/server/db";
-import { type RedirectAction } from "~/lib/action-types";
+import type { RedirectAction } from "~/lib/action-types";
 import { withRequestContext } from "~/lib/request-context";
 
 const log = getLogger(["app", "onboarding", "actions"]);
@@ -21,13 +21,13 @@ export async function finalizeOnboardingAction(): RedirectAction {
     const { userId, isAuthenticated } = await auth();
     if (!isAuthenticated) {
       log.warn("Unauthorized access attempt", { action: "finalizeOnboarding" });
-      return { success: false, error: "Nie jesteś zalogowany" };
+      return { error: "Nie jesteś zalogowany", success: false };
     }
 
     const config = await getOnboardingPlanConfig();
     if (!config) {
       log.error("No active plan found", { userId });
-      return { success: false, error: "Nie znaleziono aktywnego planu" };
+      return { error: "Nie znaleziono aktywnego planu", success: false };
     }
 
     const { features } = config;
@@ -36,20 +36,20 @@ export async function finalizeOnboardingAction(): RedirectAction {
 
     const [getError, state] = await getCachedOnboardingState({ contractorId: userId });
     if (getError) {
-      log.error("Failed to fetch onboarding state", { userId, errorCode: getError.code });
-      return { success: false, error: "Nie znaleziono stanu onboardingu" };
+      log.error("Failed to fetch onboarding state", { errorCode: getError.code, userId });
+      return { error: "Nie znaleziono stanu onboardingu", success: false };
     }
 
     const formData = {
-      companyDetails: state.companyDetails,
       branding: state.branding,
-      templateConfig: state.templateConfig,
-      emailConfig: state.emailConfig
+      companyDetails: state.companyDetails,
+      emailConfig: state.emailConfig,
+      templateConfig: state.templateConfig
     };
     const parsed = onboardingFormDataSchema.safeParse(formData);
     if (!parsed.success) {
-      log.warn("Onboarding form data validation failed", { userId, errors: parsed.error.issues });
-      return { success: false, error: "Niekompletne dane onboardingu" };
+      log.warn("Onboarding form data validation failed", { errors: parsed.error.issues, userId });
+      return { error: "Niekompletne dane onboardingu", success: false };
     }
 
     const { companyDetails, templateConfig, emailConfig, branding } = parsed.data;
@@ -57,29 +57,29 @@ export async function finalizeOnboardingAction(): RedirectAction {
     const [profileError] = await upsertContractorProfile({
       contractorId: userId,
       data: {
-        companyName: companyDetails.companyName,
-        industry: companyDetails.industry,
-        phone: companyDetails.phone,
-        nip: companyDetails.nip,
-        regon: companyDetails.regon,
-        email: companyDetails.email,
         addressId: null,
+        companyName: companyDetails.companyName,
+        email: companyDetails.email,
+        industry: companyDetails.industry,
+        nip: companyDetails.nip,
+        phone: companyDetails.phone,
+        regon: companyDetails.regon,
         ...(features.branding ? branding : {})
       }
     });
     if (profileError) {
-      log.error("Failed to upsert contractor profile", { userId, errorCode: profileError.code });
-      return { success: false, error: "Nie udało się zapisać profilu firmy" };
+      log.error("Failed to upsert contractor profile", { errorCode: profileError.code, userId });
+      return { error: "Nie udało się zapisać profilu firmy", success: false };
     }
 
     if (features.whitelabelEmails && emailConfig) {
       const [emailTemplateError] = await upsertEmailTemplate({
         contractorId: userId,
-        data: { type: EmailTemplateType.WELCOME, subject: emailConfig.emailSubject, body: emailConfig.emailBody }
+        data: { body: emailConfig.emailBody, subject: emailConfig.emailSubject, type: EmailTemplateType.WELCOME }
       });
       if (emailTemplateError) {
-        log.error("Failed to upsert email template", { userId, errorCode: emailTemplateError.code });
-        return { success: false, error: "Nie udało się zapisać szablonu e-mail" };
+        log.error("Failed to upsert email template", { errorCode: emailTemplateError.code, userId });
+        return { error: "Nie udało się zapisać szablonu e-mail", success: false };
       }
     }
 
@@ -87,39 +87,39 @@ export async function finalizeOnboardingAction(): RedirectAction {
       const [templateError] = await createTemplate({
         contractorId: userId,
         createTemplateData: {
-          name: templateConfig.name,
           description: templateConfig.description,
+          name: templateConfig.name,
           steps: templateConfig.steps.map((s, i) => ({
-            title: s.title,
             description: s.description ?? null,
-            orderIndex: i
+            orderIndex: i,
+            title: s.title
           }))
         }
       });
       if (templateError) {
-        log.error("Failed to create template", { userId, errorCode: templateError.code });
-        return { success: false, error: "Nie udało się zapisać szablonu" };
+        log.error("Failed to create template", { errorCode: templateError.code, userId });
+        return { error: "Nie udało się zapisać szablonu", success: false };
       }
     }
 
     const [markResult, metadataResult] = await Promise.all([
       markOnboardingComplete({ contractorId: userId }),
       setUserMetadata(userId, {
-        roles: [Role.CONTRACTOR],
-        onboardingComplete: true
+        onboardingComplete: true,
+        roles: [Role.CONTRACTOR]
       })
     ]);
 
     const [markError] = markResult;
     if (markError) {
-      log.error("Failed to mark onboarding complete", { userId, errorCode: markError.code });
-      return { success: false, error: "Nie udało się zakończyć onboardingu" };
+      log.error("Failed to mark onboarding complete", { errorCode: markError.code, userId });
+      return { error: "Nie udało się zakończyć onboardingu", success: false };
     }
 
     const [metadataError] = metadataResult;
     if (metadataError) {
       log.error("Failed to update user metadata after onboarding", { userId });
-      return { success: false, error: "Nie udało się zaktualizować profilu" };
+      return { error: "Nie udało się zaktualizować profilu", success: false };
     }
 
     log.info("Onboarding finalized successfully", { userId });

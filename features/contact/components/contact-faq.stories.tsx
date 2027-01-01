@@ -1,16 +1,14 @@
 import { expect } from "storybook/test";
+import preview from "~/.storybook/preview";
 import { CONTACT_FAQ_ITEMS } from "~/features/contact/constants/contact-faq-items";
-
 import { ContactFAQ } from "./contact-faq";
 
-import preview from "~/.storybook/preview";
-
 const meta = preview.meta({
-  title: "Contact/Contact FAQ",
   component: ContactFAQ,
   parameters: {
     layout: "padded"
-  }
+  },
+  title: "Contact/Contact FAQ"
 });
 
 export const FAQ = meta.story({ name: "Contact FAQ" });

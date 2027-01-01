@@ -1,13 +1,7 @@
-import { and, count, desc, eq, ilike, or, sql } from "drizzle-orm";
-
 import { getLogger } from "@logtape/logtape";
-import {
-  type Client,
-  type ClientListItem,
-  type ClientListOptions,
-  type ClientListResult
-} from "~/features/crm/types/client";
-import { db, type DbClient } from "~/lib/supabase/db";
+import { and, count, desc, eq, ilike, or, sql } from "drizzle-orm";
+import type { Client, ClientListItem, ClientListOptions, ClientListResult } from "~/features/crm/types/client";
+import { type DbClient, db } from "~/lib/supabase/db";
 import { categorizeSupabaseError, SupabaseServiceError, type SupabaseServiceResult } from "~/lib/supabase/errors";
 import { projects } from "~/lib/supabase/schema";
 
@@ -47,14 +41,14 @@ export async function getClientById({
 
     if (!row) {
       const error = SupabaseServiceError.notFound("Client");
-      log.error("Client not found", { id, errorCode: error.code });
+      log.error("Client not found", { errorCode: error.code, id });
       return [error, null];
     }
 
     return [null, row];
   } catch (error) {
     const serviceError = categorizeSupabaseError(error, "Client");
-    log.error("Failed to get client", { id, errorCode: serviceError.code });
+    log.error("Failed to get client", { errorCode: serviceError.code, id });
     return [serviceError, null];
   }
 }
@@ -92,14 +86,14 @@ export async function getClientListByContractorId({
     const [rows, countResult] = await Promise.all([
       dbClient
         .select({
-          id: clients.id,
-          contractorId: clients.contractorId,
-          name: clients.name,
-          email: clients.email,
-          phone: clients.phone,
           clerkUserId: clients.clerkUserId,
-          projectCount: sql<number>`coalesce(${projectCountSubquery.projectCount}, 0)`,
-          createdAt: clients.createdAt
+          contractorId: clients.contractorId,
+          createdAt: clients.createdAt,
+          email: clients.email,
+          id: clients.id,
+          name: clients.name,
+          phone: clients.phone,
+          projectCount: sql<number>`coalesce(${projectCountSubquery.projectCount}, 0)`
         })
         .from(clients)
         .leftJoin(projectCountSubquery, eq(clients.id, projectCountSubquery.clientId))
@@ -114,14 +108,14 @@ export async function getClientListByContractorId({
     const totalPages = Math.max(1, Math.ceil(totalCount / perPage));
 
     const items: Array<ClientListItem> = rows.map((row) => ({
-      id: row.id,
-      contractorId: row.contractorId,
-      name: row.name,
-      email: row.email,
-      phone: row.phone,
       clerkUserId: row.clerkUserId,
+      contractorId: row.contractorId,
+      createdAt: row.createdAt,
+      email: row.email,
       hasProjects: row.projectCount > 0,
-      createdAt: row.createdAt
+      id: row.id,
+      name: row.name,
+      phone: row.phone
     }));
 
     return [
@@ -129,12 +123,12 @@ export async function getClientListByContractorId({
       {
         items,
         pagination: {
-          totalCount,
-          totalPages,
           currentPage: page,
-          perPage,
           hasNextPage: page < totalPages,
-          hasPrevPage: page > 1
+          hasPrevPage: page > 1,
+          perPage,
+          totalCount,
+          totalPages
         }
       }
     ];
@@ -186,7 +180,7 @@ export async function getOptionalClientByContractorIdAndEmail({
     return [null, row];
   } catch (error) {
     const serviceError = categorizeSupabaseError(error, "Client");
-    log.error("Failed to get client", { errorCode: serviceError.code, contractorId });
+    log.error("Failed to get client", { contractorId, errorCode: serviceError.code });
     return [serviceError, null];
   }
 }

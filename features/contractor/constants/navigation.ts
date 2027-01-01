@@ -1,10 +1,10 @@
 import {
-  type LucideIcon,
   BuildingIcon,
   CircleHelpIcon,
   FileTextIcon,
   HardHatIcon,
   LayoutDashboardIcon,
+  type LucideIcon,
   MailIcon,
   PaletteIcon,
   SettingsIcon,
@@ -26,24 +26,24 @@ export type NavGroup = {
 };
 
 export const MAIN_NAV_ITEMS: NavItem[] = [
-  { label: "Panel sterowania", href: "/app/dashboard", icon: LayoutDashboardIcon, segment: "dashboard" },
-  { label: "Projekty", href: "/app/projects", icon: HardHatIcon, segment: "projects" },
-  { label: "Klienci", href: "/app/clients", icon: UsersIcon, segment: "clients" },
-  { label: "Szablony", href: "/app/templates", icon: FileTextIcon, segment: "templates" }
+  { href: "/app/dashboard", icon: LayoutDashboardIcon, label: "Panel sterowania", segment: "dashboard" },
+  { href: "/app/projects", icon: HardHatIcon, label: "Projekty", segment: "projects" },
+  { href: "/app/clients", icon: UsersIcon, label: "Klienci", segment: "clients" },
+  { href: "/app/templates", icon: FileTextIcon, label: "Szablony", segment: "templates" }
 ];
 
 export const COMPANY_NAV_GROUP: NavGroup = {
-  label: "Moja firma",
-  segment: "company-group",
   icon: BuildingIcon,
   items: [
-    { label: "Dane firmy", href: "/app/company", icon: BuildingIcon, segment: "company" },
-    { label: "Branding", href: "/app/branding", icon: PaletteIcon, segment: "branding" },
-    { label: "Powiadomienia", href: "/app/email-notifications", icon: MailIcon, segment: "email-notifications" }
-  ]
+    { href: "/app/company", icon: BuildingIcon, label: "Dane firmy", segment: "company" },
+    { href: "/app/branding", icon: PaletteIcon, label: "Branding", segment: "branding" },
+    { href: "/app/email-notifications", icon: MailIcon, label: "Powiadomienia", segment: "email-notifications" }
+  ],
+  label: "Moja firma",
+  segment: "company-group"
 };
 
 export const BOTTOM_NAV_ITEMS: NavItem[] = [
-  { label: "Ustawienia", href: "/app/settings", icon: SettingsIcon, segment: "settings" },
-  { label: "Pomoc", href: "/app/help", icon: CircleHelpIcon, segment: "help" }
+  { href: "/app/settings", icon: SettingsIcon, label: "Ustawienia", segment: "settings" },
+  { href: "/app/help", icon: CircleHelpIcon, label: "Pomoc", segment: "help" }
 ];

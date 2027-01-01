@@ -36,18 +36,18 @@ function TeamMemberCard({ name, role, bio, image, socials }: TeamMemberCardProps
       <p className="text-body-sm text-muted-foreground mb-6">{bio}</p>
       <div className="flex gap-4">
         <a
+          aria-label={`${name} na LinkedIn`}
           className="text-muted-foreground hover:text-primary transition-colors"
           href={socials.linkedin}
-          aria-label={`${name} na LinkedIn`}
         >
-          <LinkedInIcon className="size-6" aria-hidden="true" />
+          <LinkedInIcon aria-hidden="true" className="size-6" />
         </a>
         <a
+          aria-label={`${name} na Twitter`}
           className="text-muted-foreground hover:text-primary transition-colors"
           href={socials.twitter}
-          aria-label={`${name} na Twitter`}
         >
-          <XLogoIcon className="size-6" aria-hidden="true" />
+          <XLogoIcon aria-hidden="true" className="size-6" />
         </a>
       </div>
     </div>

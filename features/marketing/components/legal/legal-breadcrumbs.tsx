@@ -10,12 +10,12 @@ export function LegalBreadcrumbs({ label }: LegalBreadcrumbsProps) {
       <ol className="text-body-sm text-muted-foreground flex items-center gap-2">
         <li>
           <Link href="/">
-            <HomeIcon className="size-4" aria-hidden />
+            <HomeIcon aria-hidden className="size-4" />
             <span className="sr-only">Strona główna</span>
           </Link>
         </li>
         <li>
-          <ChevronRightIcon className="size-4" aria-hidden />
+          <ChevronRightIcon aria-hidden className="size-4" />
         </li>
         <li>
           <span aria-current="page" className="text-foreground font-medium">

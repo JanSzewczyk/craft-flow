@@ -13,7 +13,7 @@ import {
   TimelineItem,
   TimelineTitle
 } from "@szum-tech/design-system";
-import { ProjectStatus, type ClientProjectDetail } from "~/features/projects/types/project";
+import { type ClientProjectDetail, ProjectStatus } from "~/features/projects/types/project";
 import { formatDate } from "~/utils/date";
 
 type StepStatus = "completed" | "active" | "pending";
@@ -29,14 +29,14 @@ function getStepStatus(index: number, activeIndex: number): StepStatus {
 }
 
 const badgeVariantByStatus: Record<StepStatus, "success" | "primary" | "secondary"> = {
-  completed: "success",
   active: "primary",
+  completed: "success",
   pending: "secondary"
 };
 
 const badgeLabelByStatus: Record<StepStatus, string> = {
-  completed: "Ukończono",
   active: "W trakcie",
+  completed: "Ukończono",
   pending: "Oczekuje"
 };
 
@@ -66,7 +66,7 @@ export function ClientProjectTimeline({ project }: ClientProjectTimelineProps) {
         const stepStatus = getStepStatus(index, resolvedActiveIndex);
 
         return (
-          <TimelineItem key={step.id} className="pb-0">
+          <TimelineItem className="pb-0" key={step.id}>
             <TimelineDot />
             <TimelineConnector />
             <TimelineContent>

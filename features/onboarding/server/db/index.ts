@@ -1,3 +1,3 @@
-export { onboardingState, type OnboardingState } from "./schema";
-export { getOnboardingState, getCachedOnboardingState } from "./queries";
-export { createOnboardingState, updateStepData, markOnboardingComplete } from "./mutations";
+export { createOnboardingState, markOnboardingComplete, updateStepData } from "./mutations";
+export { getCachedOnboardingState, getOnboardingState } from "./queries";
+export { type OnboardingState, onboardingState } from "./schema";

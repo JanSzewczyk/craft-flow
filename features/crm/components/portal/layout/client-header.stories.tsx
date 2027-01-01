@@ -6,18 +6,18 @@ import preview from "~/.storybook/preview";
 import { ClientHeader } from "./client-header";
 
 const meta = preview.meta({
-  title: "Features/CRM/Portal/Client Header",
   component: ClientHeader,
-  parameters: {
-    layout: "fullscreen"
-  },
   decorators: [
     (Story) => (
       <SidebarProvider>
         <Story />
       </SidebarProvider>
     )
-  ]
+  ],
+  parameters: {
+    layout: "fullscreen"
+  },
+  title: "Features/CRM/Portal/Client Header"
 });
 
 export const ClientHeaderStory = meta.story({

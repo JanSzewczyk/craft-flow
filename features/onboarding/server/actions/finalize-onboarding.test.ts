@@ -1,13 +1,13 @@
 const mocks = vi.hoisted(() => ({
   auth: vi.fn(),
-  redirect: vi.fn(),
-  getOnboardingPlanConfig: vi.fn(),
-  getCachedOnboardingState: vi.fn(),
-  markOnboardingComplete: vi.fn(),
-  upsertContractorProfile: vi.fn(),
-  upsertEmailTemplate: vi.fn(),
   createTemplate: vi.fn(),
-  setUserMetadata: vi.fn()
+  getCachedOnboardingState: vi.fn(),
+  getOnboardingPlanConfig: vi.fn(),
+  markOnboardingComplete: vi.fn(),
+  redirect: vi.fn(),
+  setUserMetadata: vi.fn(),
+  upsertContractorProfile: vi.fn(),
+  upsertEmailTemplate: vi.fn()
 }));
 
 vi.mock("@clerk/nextjs/server", () => ({ auth: mocks.auth }));
@@ -19,31 +19,32 @@ vi.mock("~/features/onboarding/server/db", () => ({
   markOnboardingComplete: mocks.markOnboardingComplete
 }));
 vi.mock("~/features/contractor/server/db", () => ({
+  EmailTemplateType: { WELCOME: "welcome" },
   upsertContractorProfile: mocks.upsertContractorProfile,
-  upsertEmailTemplate: mocks.upsertEmailTemplate,
-  EmailTemplateType: { WELCOME: "welcome" }
+  upsertEmailTemplate: mocks.upsertEmailTemplate
 }));
 vi.mock("~/features/templates/server/db", () => ({ createTemplate: mocks.createTemplate }));
 vi.mock("~/features/auth/server/api/set-user-metadata", () => ({ setUserMetadata: mocks.setUserMetadata }));
 vi.mock("~/features/auth/constants/roles", () => ({ Role: { CONTRACTOR: "CONTRACTOR" } }));
+
 import { finalizeOnboardingAction } from "~/features/onboarding/server/actions/finalize-onboarding";
 import { onboardingStateBuilder } from "~/features/onboarding/test/builders";
 
 // ─── Fixtures ─────────────────────────────────────────────────────────────────
 
 const validState = onboardingStateBuilder.one({
-  traits: "withAllData",
-  overrides: { currentStep: "/onboarding/summary" }
+  overrides: { currentStep: "/onboarding/summary" },
+  traits: "withAllData"
 });
 
 const premiumConfig = {
-  plan: { id: "premium", name: "Premium" },
-  features: { branding: true, whitelabelEmails: true }
+  features: { branding: true, whitelabelEmails: true },
+  plan: { id: "premium", name: "Premium" }
 };
 
 const basicConfig = {
-  plan: { id: "basic", name: "Basic" },
-  features: { branding: false, whitelabelEmails: false }
+  features: { branding: false, whitelabelEmails: false },
+  plan: { id: "basic", name: "Basic" }
 };
 
 const dbError = { code: "unknown", message: "DB error" };
@@ -51,7 +52,7 @@ const dbError = { code: "unknown", message: "DB error" };
 // ─── Default happy-path setup ─────────────────────────────────────────────────
 
 function setupHappyPath(config = premiumConfig, state = validState) {
-  mocks.auth.mockResolvedValue({ userId: "user-123", isAuthenticated: true });
+  mocks.auth.mockResolvedValue({ isAuthenticated: true, userId: "user-123" });
   mocks.getOnboardingPlanConfig.mockResolvedValue(config);
   mocks.getCachedOnboardingState.mockResolvedValue([null, state]);
   mocks.upsertContractorProfile.mockResolvedValue([null, {}]);
@@ -71,60 +72,60 @@ describe("finalizeOnboardingAction", () => {
   // ── Auth guard ──────────────────────────────────────────────────────────────
 
   test("returns error when unauthenticated", async () => {
-    mocks.auth.mockResolvedValue({ userId: null, isAuthenticated: false });
+    mocks.auth.mockResolvedValue({ isAuthenticated: false, userId: null });
 
     const result = await finalizeOnboardingAction();
 
-    expect(result).toEqual({ success: false, error: "Nie jesteś zalogowany" });
+    expect(result).toEqual({ error: "Nie jesteś zalogowany", success: false });
     expect(mocks.getOnboardingPlanConfig).not.toHaveBeenCalled();
   });
 
   // ── Plan check ──────────────────────────────────────────────────────────────
 
   test("returns error when no active plan", async () => {
-    mocks.auth.mockResolvedValue({ userId: "user-123", isAuthenticated: true });
+    mocks.auth.mockResolvedValue({ isAuthenticated: true, userId: "user-123" });
     mocks.getOnboardingPlanConfig.mockResolvedValue(null);
 
     const result = await finalizeOnboardingAction();
 
-    expect(result).toEqual({ success: false, error: "Nie znaleziono aktywnego planu" });
+    expect(result).toEqual({ error: "Nie znaleziono aktywnego planu", success: false });
     expect(mocks.getCachedOnboardingState).not.toHaveBeenCalled();
   });
 
   // ── State fetch ─────────────────────────────────────────────────────────────
 
   test("returns error when getCachedOnboardingState fails", async () => {
-    mocks.auth.mockResolvedValue({ userId: "user-123", isAuthenticated: true });
+    mocks.auth.mockResolvedValue({ isAuthenticated: true, userId: "user-123" });
     mocks.getOnboardingPlanConfig.mockResolvedValue(premiumConfig);
     mocks.getCachedOnboardingState.mockResolvedValue([dbError, null]);
 
     const result = await finalizeOnboardingAction();
 
-    expect(result).toEqual({ success: false, error: "Nie znaleziono stanu onboardingu" });
+    expect(result).toEqual({ error: "Nie znaleziono stanu onboardingu", success: false });
     expect(mocks.upsertContractorProfile).not.toHaveBeenCalled();
   });
 
   // ── Schema validation ───────────────────────────────────────────────────────
 
   test("returns error when state fails schema validation (companyDetails missing)", async () => {
-    mocks.auth.mockResolvedValue({ userId: "user-123", isAuthenticated: true });
+    mocks.auth.mockResolvedValue({ isAuthenticated: true, userId: "user-123" });
     mocks.getOnboardingPlanConfig.mockResolvedValue(premiumConfig);
     mocks.getCachedOnboardingState.mockResolvedValue([null, { ...validState, companyDetails: null }]);
 
     const result = await finalizeOnboardingAction();
 
-    expect(result).toEqual({ success: false, error: "Niekompletne dane onboardingu" });
+    expect(result).toEqual({ error: "Niekompletne dane onboardingu", success: false });
     expect(mocks.upsertContractorProfile).not.toHaveBeenCalled();
   });
 
   test("returns error when state fails schema validation (templateConfig missing)", async () => {
-    mocks.auth.mockResolvedValue({ userId: "user-123", isAuthenticated: true });
+    mocks.auth.mockResolvedValue({ isAuthenticated: true, userId: "user-123" });
     mocks.getOnboardingPlanConfig.mockResolvedValue(premiumConfig);
     mocks.getCachedOnboardingState.mockResolvedValue([null, { ...validState, templateConfig: null }]);
 
     const result = await finalizeOnboardingAction();
 
-    expect(result).toEqual({ success: false, error: "Niekompletne dane onboardingu" });
+    expect(result).toEqual({ error: "Niekompletne dane onboardingu", success: false });
   });
 
   // ── Contractor profile ──────────────────────────────────────────────────────
@@ -135,7 +136,7 @@ describe("finalizeOnboardingAction", () => {
 
     const result = await finalizeOnboardingAction();
 
-    expect(result).toEqual({ success: false, error: "Nie udało się zapisać profilu firmy" });
+    expect(result).toEqual({ error: "Nie udało się zapisać profilu firmy", success: false });
     expect(mocks.upsertEmailTemplate).not.toHaveBeenCalled();
   });
 
@@ -147,7 +148,7 @@ describe("finalizeOnboardingAction", () => {
 
     const result = await finalizeOnboardingAction();
 
-    expect(result).toEqual({ success: false, error: "Nie udało się zapisać szablonu e-mail" });
+    expect(result).toEqual({ error: "Nie udało się zapisać szablonu e-mail", success: false });
     expect(mocks.createTemplate).not.toHaveBeenCalled();
   });
 
@@ -168,7 +169,7 @@ describe("finalizeOnboardingAction", () => {
 
     const result = await finalizeOnboardingAction();
 
-    expect(result).toEqual({ success: false, error: "Nie udało się zapisać szablonu" });
+    expect(result).toEqual({ error: "Nie udało się zapisać szablonu", success: false });
     expect(mocks.markOnboardingComplete).not.toHaveBeenCalled();
   });
 
@@ -180,7 +181,7 @@ describe("finalizeOnboardingAction", () => {
 
     const result = await finalizeOnboardingAction();
 
-    expect(result).toEqual({ success: false, error: "Nie udało się zakończyć onboardingu" });
+    expect(result).toEqual({ error: "Nie udało się zakończyć onboardingu", success: false });
   });
 
   // ── User metadata ───────────────────────────────────────────────────────────
@@ -191,7 +192,7 @@ describe("finalizeOnboardingAction", () => {
 
     const result = await finalizeOnboardingAction();
 
-    expect(result).toEqual({ success: false, error: "Nie udało się zaktualizować profilu" });
+    expect(result).toEqual({ error: "Nie udało się zaktualizować profilu", success: false });
   });
 
   // ── Happy paths ─────────────────────────────────────────────────────────────
@@ -218,8 +219,8 @@ describe("finalizeOnboardingAction", () => {
       expect.objectContaining({
         contractorId: "user-123",
         data: expect.objectContaining({
-          companyName: validState.companyDetails!.companyName,
           brandColor: validState.branding!.brandColor,
+          companyName: validState.companyDetails!.companyName,
           logoUrl: validState.branding!.logoUrl
         })
       })
@@ -243,8 +244,8 @@ describe("finalizeOnboardingAction", () => {
     await finalizeOnboardingAction();
 
     expect(mocks.setUserMetadata).toHaveBeenCalledWith("user-123", {
-      roles: ["CONTRACTOR"],
-      onboardingComplete: true
+      onboardingComplete: true,
+      roles: ["CONTRACTOR"]
     });
   });
 
@@ -257,12 +258,12 @@ describe("finalizeOnboardingAction", () => {
       expect.objectContaining({
         contractorId: "user-123",
         createTemplateData: expect.objectContaining({
-          name: validState.templateConfig!.name,
           description: validState.templateConfig!.description,
+          name: validState.templateConfig!.name,
           steps: validState.templateConfig!.steps.map((s, i) => ({
-            title: s.title,
             description: s.description ?? null,
-            orderIndex: i
+            orderIndex: i,
+            title: s.title
           }))
         })
       })

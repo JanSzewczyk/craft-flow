@@ -19,9 +19,9 @@ async function loadData() {
     const [error, state] = await getOnboardingState({ contractorId: userId });
     if (error) {
       log.error("Failed to load onboarding data", {
-        userId,
         errorCode: error.code,
-        isRetryable: error.isRetryable
+        isRetryable: error.isRetryable,
+        userId
       });
       throw error;
     }
@@ -32,7 +32,7 @@ async function loadData() {
     const hasBranding = !!(state.branding?.logoUrl || state.branding?.brandColor);
     const hasEmail = !!state.emailConfig;
 
-    return { plan: config.plan, features: config.features, companyName, hasBranding, hasEmail, templateSteps };
+    return { companyName, features: config.features, hasBranding, hasEmail, plan: config.plan, templateSteps };
   });
 }
 
@@ -41,11 +41,11 @@ export default async function SuccessPage() {
 
   return (
     <OnboardingSuccess
-      plan={plan}
-      features={features}
       companyName={companyName}
+      features={features}
       hasBranding={hasBranding}
       hasEmail={hasEmail}
+      plan={plan}
       templateCount={templateSteps.length}
     />
   );

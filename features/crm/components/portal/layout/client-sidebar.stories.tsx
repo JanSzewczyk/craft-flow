@@ -6,18 +6,18 @@ import preview from "~/.storybook/preview";
 import { ClientSidebar } from "./client-sidebar";
 
 const meta = preview.meta({
-  title: "Features/CRM/Portal/Client Sidebar",
   component: ClientSidebar,
-  parameters: {
-    layout: "fullscreen"
-  },
   decorators: [
     (Story) => (
       <SidebarProvider>
         <Story />
       </SidebarProvider>
     )
-  ]
+  ],
+  parameters: {
+    layout: "fullscreen"
+  },
+  title: "Features/CRM/Portal/Client Sidebar"
 });
 
 export const DefaultView = meta.story({

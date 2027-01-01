@@ -1,19 +1,17 @@
 import { expect } from "storybook/test";
-
+import preview from "~/.storybook/preview";
 import { LegalPageHeader } from "./legal-page-header";
 
-import preview from "~/.storybook/preview";
-
 const meta = preview.meta({
-  title: "Marketing/Legal/Legal Page Header",
-  component: LegalPageHeader,
   args: {
-    title: "Regulamin usługi CraftFlow",
-    lastUpdated: "Ostatnia aktualizacja: marzec 2026"
+    lastUpdated: "Ostatnia aktualizacja: marzec 2026",
+    title: "Regulamin usługi CraftFlow"
   },
+  component: LegalPageHeader,
   parameters: {
     layout: "padded"
-  }
+  },
+  title: "Marketing/Legal/Legal Page Header"
 });
 
 export const Default = meta.story({ name: "Default" });
@@ -36,10 +34,10 @@ Default.test("renders h1 and date badge without download button", async ({ canva
 });
 
 export const WithDownload = meta.story({
-  name: "With Download",
   args: {
     downloadHref: "/regulamin.pdf"
-  }
+  },
+  name: "With Download"
 });
 WithDownload.test("renders download button when downloadHref is provided", async ({ canvas, step }) => {
   await step("Verify download link is present", async () => {

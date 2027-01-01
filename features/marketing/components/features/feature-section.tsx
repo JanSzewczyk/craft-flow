@@ -1,9 +1,8 @@
-import * as React from "react";
-
-import { type LucideIcon } from "lucide-react";
-
 import { Badge, type BadgeVariant, Button } from "@szum-tech/design-system";
+
+import type { LucideIcon } from "lucide-react";
 import Link from "next/link";
+import type * as React from "react";
 
 export type FeaturePoint = {
   icon: LucideIcon;
@@ -68,10 +67,10 @@ export function FeatureSection({
             {description ? <p className="text-body-lg text-muted-foreground mb-6">{description}</p> : null}
             {/* Feature points with icons */}
             {featurePoints && (
-              <ul className="mb-6 flex flex-col gap-4" aria-label="Szczegóły funkcji">
+              <ul aria-label="Szczegóły funkcji" className="mb-6 flex flex-col gap-4">
                 {featurePoints.map((point) => (
-                  <li key={point.title} className="flex items-start gap-3">
-                    <point.icon className="text-primary mt-0.5 size-5 shrink-0" aria-hidden="true" />
+                  <li className="flex items-start gap-3" key={point.title}>
+                    <point.icon aria-hidden="true" className="text-primary mt-0.5 size-5 shrink-0" />
                     <div>
                       <p className="text-body-default text-foreground font-bold">{point.title}</p>
                       <p className="text-body-sm text-muted-foreground">{point.description}</p>
@@ -84,7 +83,7 @@ export function FeatureSection({
             {stats ? (
               <div className="mb-6 grid grid-cols-2 gap-6">
                 {stats.map((stat) => (
-                  <div key={stat.label} className="bg-card text-card-foreground rounded border p-4">
+                  <div className="bg-card text-card-foreground rounded border p-4" key={stat.label}>
                     <div className="text-primary text-heading-h4 mb-1">{stat.value}</div>
                     <p className="text-body-sm text-foreground font-bold">{stat.label}</p>
                   </div>
@@ -94,7 +93,7 @@ export function FeatureSection({
             {/* CTA Button */}
             {ctaLabel && (
               <div className="flex items-center gap-4 pt-4">
-                <Button size="lg" asChild startIcon={ctaIcon}>
+                <Button asChild size="lg" startIcon={ctaIcon}>
                   <Link href={ctaHref}>{ctaLabel}</Link>
                 </Button>
               </div>

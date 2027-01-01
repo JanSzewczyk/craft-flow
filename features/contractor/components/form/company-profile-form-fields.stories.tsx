@@ -1,19 +1,15 @@
-import * as React from "react";
-
-import { useForm } from "react-hook-form";
-
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button } from "@szum-tech/design-system";
+import * as React from "react";
+import { useForm } from "react-hook-form";
 import { expect, waitFor } from "storybook/test";
+import preview from "~/.storybook/preview";
 import {
-  companyDetailsSchema,
-  type CompanyDetailsFormData
+  type CompanyDetailsFormData,
+  companyDetailsSchema
 } from "~/features/contractor/schemas/company-details-schema";
 import { companyDetailsFormBuilder } from "~/features/contractor/test/builders";
-
 import { CompanyProfileFormFields } from "./company-profile-form-fields";
-
-import preview from "~/.storybook/preview";
 
 /*
  * Test plan:
@@ -37,23 +33,23 @@ function FormWrapper({
   onSubmit?: (data: CompanyDetailsFormData) => void;
 }) {
   const form = useForm<CompanyDetailsFormData>({
-    resolver: zodResolver(companyDetailsSchema),
     defaultValues: {
-      companyName: "",
-      industry: "",
-      phone: null,
-      email: "",
-      nip: null,
-      regon: null,
       address: null,
+      companyName: "",
+      email: "",
+      industry: "",
+      nip: null,
+      phone: null,
+      regon: null,
       ...defaultValues
-    }
+    },
+    resolver: zodResolver(companyDetailsSchema)
   });
 
   return (
-    <form onSubmit={form.handleSubmit((data) => onSubmit?.(data))} noValidate>
+    <form noValidate onSubmit={form.handleSubmit((data) => onSubmit?.(data))}>
       <CompanyProfileFormFields form={form} />
-      <Button type="submit" className="mt-4">
+      <Button className="mt-4" type="submit">
         Zapisz
       </Button>
     </form>
@@ -61,11 +57,11 @@ function FormWrapper({
 }
 
 const meta = preview.meta({
-  title: "Features/Contractor/Company/Edit/Company Profile Form Fields",
   component: CompanyProfileFormFields,
   parameters: {
     layout: "padded"
-  }
+  },
+  title: "Features/Contractor/Company/Edit/Company Profile Form Fields"
 });
 
 // ---------------------------------------------------------------------------
@@ -131,8 +127,8 @@ EmptyForm.test("Shows validation errors on empty submit", async ({ canvas, userE
 const filledData = companyDetailsFormBuilder.one({
   overrides: {
     companyName: "Stolarnia u Jana",
-    industry: "stolarstwo",
     email: "kontakt@stolarnia.pl",
+    industry: "stolarstwo",
     phone: "+48 123 456 789"
   }
 });

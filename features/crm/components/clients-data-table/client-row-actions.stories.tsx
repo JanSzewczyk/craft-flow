@@ -1,26 +1,24 @@
 import { expect, fn, screen, waitFor, within } from "storybook/test";
+import preview from "~/.storybook/preview";
 import { clientListItemBuilder } from "~/features/crm/test/builders";
-import { type ActionResponse } from "~/lib/action-types";
-
+import type { ActionResponse } from "~/lib/action-types";
 import { ClientRowActions } from "./client-row-actions";
 
-import preview from "~/.storybook/preview";
-
 const meta = preview.meta({
-  title: "Features/CRM/Client Row Actions",
-  component: ClientRowActions,
-  parameters: {
-    layout: "centered"
-  },
   args: {
     client: clientListItemBuilder.one(),
     onDeleteAction: fn(
       async () =>
-        ({ success: true, data: { id: "1" }, message: "Klient został usunięty" }) as unknown as ActionResponse<{
+        ({ data: { id: "1" }, message: "Klient został usunięty", success: true }) as unknown as ActionResponse<{
           id: string;
         }>
     )
-  }
+  },
+  component: ClientRowActions,
+  parameters: {
+    layout: "centered"
+  },
+  title: "Features/CRM/Client Row Actions"
 });
 
 export const NoProjects = meta.story({});
@@ -119,7 +117,7 @@ WithProjects.test("'Rozumiem' closes warning dialog", async ({ canvas, userEvent
 
 export const DeleteSuccess = meta.story({
   args: {
-    onDeleteAction: fn(async () => ({ success: true as const, data: { id: "1" }, message: "Klient został usunięty" }))
+    onDeleteAction: fn(async () => ({ data: { id: "1" }, message: "Klient został usunięty", success: true as const }))
   }
 });
 
@@ -150,7 +148,7 @@ DeleteSuccess.test("Calls onDeleteAction and shows success toast", async ({ canv
 
 export const DeleteError = meta.story({
   args: {
-    onDeleteAction: fn(async () => ({ success: false as const, error: "Nie udało się usunąć klienta" }))
+    onDeleteAction: fn(async () => ({ error: "Nie udało się usunąć klienta", success: false as const }))
   }
 });
 

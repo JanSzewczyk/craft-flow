@@ -1,6 +1,3 @@
-import { HardHatIcon } from "lucide-react";
-import { type Metadata } from "next";
-
 import { auth } from "@clerk/nextjs/server";
 import { getLogger } from "@logtape/logtape";
 import {
@@ -12,6 +9,8 @@ import {
   BreadcrumbSeparator,
   Button
 } from "@szum-tech/design-system";
+import { HardHatIcon } from "lucide-react";
+import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { KpiCard, PlanLimitWidget, RecentActivityList } from "~/features/contractor/components";
@@ -42,26 +41,26 @@ async function loadData() {
 
     if (dataError) {
       log.error("Failed to load dashboard data", {
-        userId,
         errorCode: dataError.code,
-        isRetryable: dataError.isRetryable
+        isRetryable: dataError.isRetryable,
+        userId
       });
       throw dataError;
     }
 
     if (kpiError) {
       log.error("Failed to load dashboard KPI cards", {
-        userId,
         errorCode: kpiError.code,
-        isRetryable: kpiError.isRetryable
+        isRetryable: kpiError.isRetryable,
+        userId
       });
       throw kpiError;
     }
 
     log.info("Successfully loaded dashboard page data", {
-      userId,
+      activeProjectsCount: data.planLimit.activeProjectsCount,
       planId: data.planLimit.planId,
-      activeProjectsCount: data.planLimit.activeProjectsCount
+      userId
     });
 
     return { data, kpiCards };
@@ -94,25 +93,25 @@ export default async function DashboardPage() {
           <h1 className="text-heading-h1">Panel sterowania</h1>
           <p className="text-lead">Witaj, {header.contractor.companyName}</p>
         </div>
-        <Button startIcon={<HardHatIcon />} asChild>
+        <Button asChild startIcon={<HardHatIcon />}>
           <Link href="/app/projects/new">Nowy projekt</Link>
         </Button>
       </div>
 
       <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
         {kpiCards.map((card) => (
-          <KpiCard key={card.id} title={card.title} value={card.value} icon={card.icon} variant={card.variant} />
+          <KpiCard icon={card.icon} key={card.id} title={card.title} value={card.value} variant={card.variant} />
         ))}
       </div>
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1fr_360px]">
         <RecentActivityList items={recentActivity} />
         <PlanLimitWidget
+          activeProjectsCount={planLimit.activeProjectsCount}
+          periodResetDate={planLimit.periodResetDate}
           planId={planLimit.planId}
           planName={planLimit.planName}
-          activeProjectsCount={planLimit.activeProjectsCount}
           projectLimit={planLimit.projectLimit}
-          periodResetDate={planLimit.periodResetDate}
         />
       </div>
     </div>

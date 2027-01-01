@@ -1,4 +1,4 @@
-export { ContactForm } from "./forms/contact-form";
+export { ContactFAQ } from "./contact-faq";
 export { ContactHeader } from "./contact-header";
 export { ContactSection } from "./contact-section";
-export { ContactFAQ } from "./contact-faq";
+export { ContactForm } from "./forms/contact-form";

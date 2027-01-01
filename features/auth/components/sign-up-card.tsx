@@ -1,18 +1,16 @@
 "use client";
 
-import * as React from "react";
-
-import { AwardIcon, ShieldCheckIcon, ShieldIcon } from "lucide-react";
-
 import { useAuth, useSignUp } from "@clerk/nextjs";
 import { Alert, AlertTitle, Card, CardContent, CardDescription, CardHeader, CardTitle } from "@szum-tech/design-system";
+import { AwardIcon, ShieldCheckIcon, ShieldIcon } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import * as React from "react";
 import { EmailVerificationForm } from "~/features/auth/components/forms/email-verification-form";
 import { SignUpForm } from "~/features/auth/components/forms/sign-up-form";
-import { type EmailVerificationFormData } from "~/features/auth/schemas/email-verification-schema";
-import { type SignUpFormData } from "~/features/auth/schemas/sign-up-schema";
-import { type ActionResponse } from "~/lib/action-types";
+import type { EmailVerificationFormData } from "~/features/auth/schemas/email-verification-schema";
+import type { SignUpFormData } from "~/features/auth/schemas/sign-up-schema";
+import type { ActionResponse } from "~/lib/action-types";
 
 type SignUpCardProps = {
   onCompleteSignUpAction(userId: string): ActionResponse<true>;
@@ -36,9 +34,9 @@ export function SignUpCard({
   async function handleEmailSignUp(data: SignUpFormData): Promise<{ error?: string }> {
     const { error } = await signUp.password({
       emailAddress: data.email,
-      password: data.password,
       firstName: data.firstName,
-      lastName: data.lastName
+      lastName: data.lastName,
+      password: data.password
     });
 
     if (error) return { error: error.message };
@@ -92,9 +90,9 @@ export function SignUpCard({
 
   function handleGoogleSignUp() {
     void signUp.sso({
-      strategy: "oauth_google",
+      redirectCallbackUrl: "",
       redirectUrl: "/sso-callback",
-      redirectCallbackUrl: ""
+      strategy: "oauth_google"
     });
   }
 
@@ -108,7 +106,7 @@ export function SignUpCard({
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <EmailVerificationForm onVerify={handleVerify} onResend={handleResend} />
+          <EmailVerificationForm onResend={handleResend} onVerify={handleVerify} />
         </CardContent>
       </Card>
     );
@@ -132,7 +130,7 @@ export function SignUpCard({
                 Dołącz do grona profesjonalistów i stwórz swój portal w kilka chwil.
                 <span className="mt-2 block">
                   Chcesz pominąć okres próbny?{" "}
-                  <Link href="/pricing" className="text-primary font-medium hover:underline">
+                  <Link className="text-primary font-medium hover:underline" href="/pricing">
                     Wybierz plan i zarejestruj się teraz
                   </Link>
                 </span>
@@ -150,15 +148,15 @@ export function SignUpCard({
         </CardHeader>
         <CardContent>
           <SignUpForm
+            defaultEmail={defaultEmail}
             onEmailSignUp={handleEmailSignUp}
             onGoogleSignUp={handleGoogleSignUp}
             variant={variant}
-            defaultEmail={defaultEmail}
           />
 
           <div className="text-body-sm mt-8 text-center">
             <span className="text-muted-foreground">Masz już konto?</span>
-            <Link href="/sign-in" className="text-primary ml-1 hover:underline">
+            <Link className="text-primary ml-1 hover:underline" href="/sign-in">
               Zaloguj się
             </Link>
           </div>

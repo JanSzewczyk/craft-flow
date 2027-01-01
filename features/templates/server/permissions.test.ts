@@ -1,6 +1,6 @@
 const mocks = vi.hoisted(() => ({
-  getTemplateCountByContractor: vi.fn(),
-  getPlanFeatures: vi.fn()
+  getPlanFeatures: vi.fn(),
+  getTemplateCountByContractor: vi.fn()
 }));
 
 vi.mock("~/features/templates/server/db/queries", () => ({
@@ -18,11 +18,11 @@ function buildCapabilities(templateLimit: number | null) {
   return {
     features: { branding: false, whitelabelEmails: false },
     limitations: {
-      templates: templateLimit,
-      projectsPerMonth: null,
-      photosPerProject: null,
       photoResolution: "standard" as const,
-      supportResponseHours: null
+      photosPerProject: null,
+      projectsPerMonth: null,
+      supportResponseHours: null,
+      templates: templateLimit
     }
   };
 }

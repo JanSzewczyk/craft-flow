@@ -1,9 +1,8 @@
 "use client";
 
-import { type UseFormReturn } from "react-hook-form";
-
 import { Badge, Field, FieldError, FieldGroup, FieldLabel, Input, Textarea } from "@szum-tech/design-system";
-import { type EmailFormData } from "~/features/contractor/schemas/email-schema";
+import type { UseFormReturn } from "react-hook-form";
+import type { EmailFormData } from "~/features/contractor/schemas/email-schema";
 import { DEFAULT_EMAIL_PLACEHOLDERS } from "~/features/onboarding/constants";
 
 type EmailTemplateFormFieldsProps = {
@@ -21,7 +20,7 @@ export function EmailTemplateFormFields({
         <span className="text-body-sm text-muted-foreground">Dostępne zmienne:</span>
         <div className="flex flex-wrap gap-2">
           {placeholders.map((p) => (
-            <Badge key={p} variant="outline" className="font-code">
+            <Badge className="font-code" key={p} variant="outline">
               {p}
             </Badge>
           ))}
@@ -36,7 +35,7 @@ export function EmailTemplateFormFields({
 
       <Field data-invalid={!!form.formState.errors.emailBody}>
         <FieldLabel htmlFor="emailBody">Treść wiadomości</FieldLabel>
-        <Textarea id="emailBody" rows={8} placeholder="Treść e-maila..." {...form.register("emailBody")} />
+        <Textarea id="emailBody" placeholder="Treść e-maila..." rows={8} {...form.register("emailBody")} />
         <FieldError errors={[form.formState.errors.emailBody]} />
       </Field>
     </FieldGroup>

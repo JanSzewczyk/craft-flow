@@ -1,34 +1,32 @@
 import { expect, fn, screen, waitFor } from "storybook/test";
-import { templateListItemBuilder } from "~/features/templates/test/builders";
-import { type ActionResponse } from "~/lib/action-types";
-
-import { TemplateCard } from "./template-card";
-
 import preview from "~/.storybook/preview";
+import { templateListItemBuilder } from "~/features/templates/test/builders";
+import type { ActionResponse } from "~/lib/action-types";
+import { TemplateCard } from "./template-card";
 
 const baseItem = templateListItemBuilder.one({ overrides: { stepsCount: 4 } });
 
 const meta = preview.meta({
-  title: "Features/Templates/Template Card",
+  args: {
+    isLastTemplate: false,
+    item: baseItem,
+    onDeleteAction: fn(
+      async () =>
+        ({
+          message: "Usunięto",
+          success: true
+        }) as unknown as ActionResponse
+    ),
+    onDuplicateAction: fn(
+      async () => ({ data: baseItem, message: "Zduplikowano", success: true }) as unknown as ActionResponse
+    )
+  },
   component: TemplateCard,
   parameters: {
     layout: "padded",
     nextjs: { appDirectory: true }
   },
-  args: {
-    item: baseItem,
-    isLastTemplate: false,
-    onDeleteAction: fn(
-      async () =>
-        ({
-          success: true,
-          message: "Usunięto"
-        }) as unknown as ActionResponse
-    ),
-    onDuplicateAction: fn(
-      async () => ({ success: true, data: baseItem, message: "Zduplikowano" }) as unknown as ActionResponse
-    )
-  }
+  title: "Features/Templates/Template Card"
 });
 
 export const WithSteps = meta.story({});
@@ -153,7 +151,7 @@ WithSteps.test("Calls onDeleteAction after confirming delete", async ({ canvas, 
 
 export const DuplicateError = meta.story({
   args: {
-    onDuplicateAction: fn(async () => ({ success: false as const, error: "Limit szablonów osiągnięty" }))
+    onDuplicateAction: fn(async () => ({ error: "Limit szablonów osiągnięty", success: false as const }))
   }
 });
 
@@ -172,7 +170,7 @@ DuplicateError.test("Shows error toast when duplicate fails", async ({ canvas, u
 
 export const DeleteError = meta.story({
   args: {
-    onDeleteAction: fn(async () => ({ success: false as const, error: "Nie można usunąć szablonu" }))
+    onDeleteAction: fn(async () => ({ error: "Nie można usunąć szablonu", success: false as const }))
   }
 });
 

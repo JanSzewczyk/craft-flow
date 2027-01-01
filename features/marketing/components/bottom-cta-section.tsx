@@ -1,6 +1,5 @@
-import { Clock, Users } from "lucide-react";
-
 import { Button } from "@szum-tech/design-system";
+import { Clock, Users } from "lucide-react";
 import Link from "next/link";
 
 type BottomCtaSectionProps = {
@@ -47,11 +46,11 @@ export function BottomCtaSection({
         {/* CTA Buttons with Urgency */}
         <div className="relative">
           <div className="mt-8 flex flex-col items-center gap-4 sm:flex-row sm:justify-center">
-            <Button asChild variant="secondary" size="lg">
+            <Button asChild size="lg" variant="secondary">
               <Link href={ctaHref}>{ctaLabel}</Link>
             </Button>
             {secondaryCtaLabel && secondaryCtaHref && (
-              <Button asChild variant="link" size="lg" className="text-primary-foreground/90">
+              <Button asChild className="text-primary-foreground/90" size="lg" variant="link">
                 <Link href={secondaryCtaHref}>{secondaryCtaLabel}</Link>
               </Button>
             )}

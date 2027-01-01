@@ -1,16 +1,14 @@
 import { expect } from "storybook/test";
-
+import preview from "~/.storybook/preview";
 import { CreateTemplateCard } from "./create-template-card";
 
-import preview from "~/.storybook/preview";
-
 const meta = preview.meta({
-  title: "Features/Templates/Create Template Card",
   component: CreateTemplateCard,
   parameters: {
     layout: "centered",
     nextjs: { appDirectory: true }
-  }
+  },
+  title: "Features/Templates/Create Template Card"
 });
 
 export const CreateTemplateCardStory = meta.story({ name: "Create Template Card" });

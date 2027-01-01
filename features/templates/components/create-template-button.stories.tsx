@@ -1,21 +1,19 @@
 import { expect } from "storybook/test";
-
+import preview from "~/.storybook/preview";
 import { CreateTemplateButton } from "./create-template-button";
 
-import preview from "~/.storybook/preview";
-
 const meta = preview.meta({
-  title: "Features/Templates/Create Template Button",
   component: CreateTemplateButton,
   parameters: {
     layout: "centered",
     nextjs: { appDirectory: true }
-  }
+  },
+  title: "Features/Templates/Create Template Button"
 });
 
 export const BelowLimit = meta.story({
   args: {
-    limits: { used: 2, max: 5 }
+    limits: { max: 5, used: 2 }
   }
 });
 
@@ -26,7 +24,7 @@ BelowLimit.test("Renders an active link button below the limit", async ({ canvas
 
 export const NoLimit = meta.story({
   args: {
-    limits: { used: 10, max: null }
+    limits: { max: null, used: 10 }
   }
 });
 
@@ -37,7 +35,7 @@ NoLimit.test("Renders active button when plan has no template limit", async ({ c
 
 export const AtLimit = meta.story({
   args: {
-    limits: { used: 5, max: 5 }
+    limits: { max: 5, used: 5 }
   }
 });
 

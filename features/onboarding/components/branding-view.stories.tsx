@@ -1,23 +1,21 @@
 import { expect, fn } from "storybook/test";
+import preview from "~/.storybook/preview";
 import { brandingFormBuilder } from "~/features/contractor/test/builders";
-import { type RedirectAction } from "~/lib/action-types";
-
+import type { RedirectAction } from "~/lib/action-types";
 import { BrandingView } from "./branding-view";
 
-import preview from "~/.storybook/preview";
-
 const meta = preview.meta({
-  title: "Features/Onboarding/Branding View",
+  args: {
+    deleteLogoAction: fn(async () => ({ data: undefined, success: true as const })),
+    onBackAction: fn(),
+    onContinueAction: fn(async () => ({ data: null, success: true as const }) as unknown as RedirectAction),
+    uploadLogoAction: fn(async () => ({ data: { url: "https://placehold.co/64x64" }, success: true as const }))
+  },
   component: BrandingView,
   parameters: {
     layout: "padded"
   },
-  args: {
-    onContinueAction: fn(async () => ({ success: true as const, data: null }) as unknown as RedirectAction),
-    uploadLogoAction: fn(async () => ({ success: true as const, data: { url: "https://placehold.co/64x64" } })),
-    deleteLogoAction: fn(async () => ({ success: true as const, data: undefined })),
-    onBackAction: fn()
-  }
+  title: "Features/Onboarding/Branding View"
 });
 
 export const Default = meta.story({});

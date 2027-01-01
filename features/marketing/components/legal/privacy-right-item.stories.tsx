@@ -1,23 +1,21 @@
 import { EyeIcon } from "lucide-react";
 
 import { expect } from "storybook/test";
-
+import preview from "~/.storybook/preview";
 import { PrivacyRightItem } from "./privacy-right-item";
 
-import preview from "~/.storybook/preview";
-
 const meta = preview.meta({
-  title: "Marketing/Legal/Privacy Right Item",
-  component: PrivacyRightItem,
   args: {
-    icon: <EyeIcon className="size-4" />,
-    title: "Prawo dostępu",
     description:
-      "Masz prawo uzyskać informację, czy przetwarzamy Twoje dane osobowe, a jeśli tak – uzyskać do nich dostęp."
+      "Masz prawo uzyskać informację, czy przetwarzamy Twoje dane osobowe, a jeśli tak – uzyskać do nich dostęp.",
+    icon: <EyeIcon className="size-4" />,
+    title: "Prawo dostępu"
   },
+  component: PrivacyRightItem,
   parameters: {
     layout: "padded"
-  }
+  },
+  title: "Marketing/Legal/Privacy Right Item"
 });
 
 export const PrivacyRightItemStory = meta.story({ name: "Privacy Right Item" });

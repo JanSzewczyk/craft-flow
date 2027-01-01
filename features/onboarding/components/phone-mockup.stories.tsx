@@ -1,19 +1,16 @@
 import { expect } from "storybook/test";
-
+import preview from "~/.storybook/preview";
 import { PhoneMockup } from "./phone-mockup";
 
-import preview from "~/.storybook/preview";
-
 const meta = preview.meta({
-  title: "Features/Onboarding/Phone Mockup",
   component: PhoneMockup,
   parameters: {
     layout: "centered"
-  }
+  },
+  title: "Features/Onboarding/Phone Mockup"
 });
 
 export const Default = meta.story({
-  name: "Default",
   args: {
     children: (
       <div className="flex h-full flex-col items-center justify-center gap-2 p-6">
@@ -21,7 +18,8 @@ export const Default = meta.story({
         <p className="text-muted-foreground text-center text-xs">Witaj w aplikacji dla profesjonalistów</p>
       </div>
     )
-  }
+  },
+  name: "Default"
 });
 
 Default.test("Renders children content inside the screen", async ({ canvas }) => {
@@ -33,10 +31,10 @@ Default.test("Renders children content inside the screen", async ({ canvas }) =>
 });
 
 export const Empty = meta.story({
-  name: "Empty",
   args: {
     children: <span data-testid="empty-screen" />
-  }
+  },
+  name: "Empty"
 });
 
 Empty.test("Renders empty screen without content", async ({ canvas }) => {
@@ -46,11 +44,11 @@ Empty.test("Renders empty screen without content", async ({ canvas }) => {
 });
 
 export const WithCustomClassName = meta.story({
-  name: "With Custom Class Name",
   args: {
-    className: "border-blue-500",
-    children: <p className="p-4 text-xs">Custom border color</p>
-  }
+    children: <p className="p-4 text-xs">Custom border color</p>,
+    className: "border-blue-500"
+  },
+  name: "With Custom Class Name"
 });
 
 WithCustomClassName.test("Renders children when custom className is applied", async ({ canvas }) => {

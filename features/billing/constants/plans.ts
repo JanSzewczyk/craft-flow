@@ -1,7 +1,7 @@
 export const PlanId = {
   BASIC: "basic",
-  STANDARD: "standard",
-  PREMIUM: "premium"
+  PREMIUM: "premium",
+  STANDARD: "standard"
 } as const;
 
 export type PlanId = (typeof PlanId)[keyof typeof PlanId];
@@ -33,12 +33,9 @@ export type Plan = {
 
 export const PLANS: readonly Plan[] = [
   {
-    id: PlanId.BASIC,
-    name: "Basic",
-    price: 79,
+    clerkSlug: "basic",
     currency: "PLN",
     description: "Idealne na start – kontroluj projekty i buduj zaufanie klientów.",
-    trial: true,
     featured: false,
     features: [
       "Do 5 nowych projektów miesięcznie",
@@ -49,25 +46,25 @@ export const PLANS: readonly Plan[] = [
       "Standardowa jakość zdjęć",
       "Wsparcie e-mail (do 48h)"
     ],
+    id: PlanId.BASIC,
     limits: {
-      projectsPerMonth: 5,
-      templates: 2,
-      photosPerProject: 10,
-      photoResolution: "standard",
       branding: false,
-      whitelabelEmails: false,
-      supportResponseHours: 48
+      photoResolution: "standard",
+      photosPerProject: 10,
+      projectsPerMonth: 5,
+      supportResponseHours: 48,
+      templates: 2,
+      whitelabelEmails: false
     },
-    clerkSlug: "basic"
+    name: "Basic",
+    price: 79,
+    trial: true
   },
   {
-    id: PlanId.STANDARD,
-    name: "Standard",
-    price: 149,
+    clerkSlug: "standard",
     currency: "PLN",
     description: "Dla rozwijających się warsztatów – własny branding i bez limitów zdjęć.",
     featured: true,
-    trial: false,
     features: [
       "Do 20 nowych projektów miesięcznie",
       "Do 10 szablonów etapów",
@@ -78,24 +75,24 @@ export const PLANS: readonly Plan[] = [
       "Maile systemowe z Twoim wyglądem",
       "Wsparcie e-mail (do 24h)"
     ],
+    id: PlanId.STANDARD,
     limits: {
-      projectsPerMonth: 20,
-      templates: 10,
-      photosPerProject: null,
-      photoResolution: "hd",
       branding: true,
-      whitelabelEmails: true,
-      supportResponseHours: 24
+      photoResolution: "hd",
+      photosPerProject: null,
+      projectsPerMonth: 20,
+      supportResponseHours: 24,
+      templates: 10,
+      whitelabelEmails: true
     },
-    clerkSlug: "standard"
+    name: "Standard",
+    price: 149,
+    trial: false
   },
   {
-    id: PlanId.PREMIUM,
-    name: "Premium",
-    price: 299,
+    clerkSlug: "premium",
     currency: "PLN",
     description: "Bez kompromisów – nieograniczone możliwości i priorytetowe wsparcie.",
-    trial: false,
     featured: false,
     features: [
       "Nieograniczona liczba projektów",
@@ -107,15 +104,18 @@ export const PLANS: readonly Plan[] = [
       "Maile systemowe z Twoim wyglądem",
       "Priorytetowe wsparcie (czat)"
     ],
+    id: PlanId.PREMIUM,
     limits: {
-      projectsPerMonth: null,
-      templates: null,
-      photosPerProject: null,
-      photoResolution: "4k",
       branding: true,
-      whitelabelEmails: true,
-      supportResponseHours: null
+      photoResolution: "4k",
+      photosPerProject: null,
+      projectsPerMonth: null,
+      supportResponseHours: null,
+      templates: null,
+      whitelabelEmails: true
     },
-    clerkSlug: "premium"
+    name: "Premium",
+    price: 299,
+    trial: false
   }
 ];

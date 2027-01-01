@@ -25,11 +25,11 @@ function buildCapabilities(branding: boolean, whitelabelEmails: boolean) {
   return {
     features: { branding, whitelabelEmails },
     limitations: {
-      projectsPerMonth: null,
-      templates: null,
-      photosPerProject: null,
       photoResolution: "standard" as const,
-      supportResponseHours: null
+      photosPerProject: null,
+      projectsPerMonth: null,
+      supportResponseHours: null,
+      templates: null
     }
   };
 }

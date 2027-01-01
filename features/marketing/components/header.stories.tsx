@@ -1,22 +1,20 @@
 import { expect, screen, waitFor, within } from "storybook/test";
-
+import preview from "~/.storybook/preview";
 import { MarketingHeader } from "./header";
 
-import preview from "~/.storybook/preview";
-
 const meta = preview.meta({
-  title: "Marketing/Header",
   component: MarketingHeader,
   parameters: {
-    layout: "fullscreen",
     docs: {
       description: {
         component:
           "Main navigation header for the marketing site. Features responsive design, theme toggle, and auth state detection."
       }
-    }
+    },
+    layout: "fullscreen"
   },
-  tags: ["autodocs"]
+  tags: ["autodocs"],
+  title: "Marketing/Header"
 });
 
 /**
@@ -34,10 +32,10 @@ DesktopNav.test("Renders all expected navigation content", async ({ canvas, step
 
   await step("Renders all navigation links with correct hrefs", async () => {
     const navLinks = [
-      { name: "Funkcje", href: "/features" },
-      { name: "Cennik", href: "/pricing" },
-      { name: "O nas", href: "/about-us" },
-      { name: "Kontakt", href: "/contact" }
+      { href: "/features", name: "Funkcje" },
+      { href: "/pricing", name: "Cennik" },
+      { href: "/about-us", name: "O nas" },
+      { href: "/contact", name: "Kontakt" }
     ];
 
     for (const { name, href } of navLinks) {
@@ -85,7 +83,7 @@ ActiveLink.test("Cennik link is active, other nav links are not", async ({ canva
  */
 export const Mobile = meta.story({
   globals: {
-    viewport: { value: "mobile2", isRotated: false }
+    viewport: { isRotated: false, value: "mobile2" }
   }
 });
 

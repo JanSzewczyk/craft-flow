@@ -1,28 +1,26 @@
 import { expect, fn, screen, waitFor, within } from "storybook/test";
-import { type Template } from "~/features/templates/server/db";
-import { type ActionResponse } from "~/lib/action-types";
-
+import preview from "~/.storybook/preview";
+import type { Template } from "~/features/templates/server/db";
+import type { ActionResponse } from "~/lib/action-types";
 import { CreateTemplateSheet } from "./create-template-sheet";
 
-import preview from "~/.storybook/preview";
-
 const meta = preview.meta({
-  title: "Features/Templates/Forms/Create Template Sheet",
+  args: {
+    onCreateAction: fn(
+      async () =>
+        ({
+          data: {},
+          message: "Szablon został utworzony",
+          success: true
+        }) as unknown as ActionResponse<Template>
+    )
+  },
   component: CreateTemplateSheet,
   parameters: {
     layout: "fullscreen",
     nextjs: { appDirectory: true }
   },
-  args: {
-    onCreateAction: fn(
-      async () =>
-        ({
-          success: true,
-          data: {},
-          message: "Szablon został utworzony"
-        }) as unknown as ActionResponse<Template>
-    )
-  }
+  title: "Features/Templates/Forms/Create Template Sheet"
 });
 
 export const Default = meta.story({});
@@ -65,7 +63,7 @@ Default.test("Shows validation errors when submitting empty name", async ({ user
 
 export const SubmitSuccess = meta.story({
   args: {
-    onCreateAction: fn(async () => ({ success: true as const, data: {} as never, message: "Szablon został utworzony" }))
+    onCreateAction: fn(async () => ({ data: {} as never, message: "Szablon został utworzony", success: true as const }))
   }
 });
 
@@ -104,7 +102,7 @@ SubmitSuccess.test("Calls onCreateAction and shows success toast on valid submit
 
 export const SubmitError = meta.story({
   args: {
-    onCreateAction: fn(async () => ({ success: false as const, error: "Nie udało się utworzyć szablonu" }))
+    onCreateAction: fn(async () => ({ error: "Nie udało się utworzyć szablonu", success: false as const }))
   }
 });
 

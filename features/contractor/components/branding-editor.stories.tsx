@@ -1,9 +1,7 @@
 import { expect, fn } from "storybook/test";
-import { brandingFormBuilder } from "~/features/contractor/test/builders";
-
-import { BrandingEditor } from "./branding-editor";
-
 import preview from "~/.storybook/preview";
+import { brandingFormBuilder } from "~/features/contractor/test/builders";
+import { BrandingEditor } from "./branding-editor";
 
 /*
  * Test plan:
@@ -17,16 +15,16 @@ import preview from "~/.storybook/preview";
  */
 
 const meta = preview.meta({
-  title: "Features/Contractor/Branding Editor",
+  args: {
+    deleteLogoAction: fn(async () => ({ data: undefined, message: "Logo usunięte", success: true as const })),
+    onSaveAction: fn(async () => ({ error: "Nie udało się zapisać", success: false as const })),
+    uploadLogoAction: fn(async () => ({ error: "Nie udało się przesłać logo", success: false as const }))
+  },
   component: BrandingEditor,
   parameters: {
     layout: "padded"
   },
-  args: {
-    onSaveAction: fn(async () => ({ success: false as const, error: "Nie udało się zapisać" })),
-    uploadLogoAction: fn(async () => ({ success: false as const, error: "Nie udało się przesłać logo" })),
-    deleteLogoAction: fn(async () => ({ success: true as const, data: undefined, message: "Logo usunięte" }))
-  }
+  title: "Features/Contractor/Branding Editor"
 });
 
 // ---------------------------------------------------------------------------
@@ -64,10 +62,10 @@ EmptyEditor.test("Save and cancel buttons are visible", async ({ canvas }) => {
 const preFilledData = brandingFormBuilder.one({ traits: "noLogo" });
 
 export const WithDefaults = meta.story({
-  name: "With Defaults",
   args: {
     defaultValues: preFilledData
-  }
+  },
+  name: "With Defaults"
 });
 
 WithDefaults.test("Renders brand color input with pre-filled value", async ({ canvas }) => {

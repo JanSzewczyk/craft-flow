@@ -1,16 +1,14 @@
 import { expect } from "storybook/test";
-
+import preview from "~/.storybook/preview";
 import { ClientsEmptyState } from "./clients-empty-state";
 
-import preview from "~/.storybook/preview";
-
 const meta = preview.meta({
-  title: "Features/CRM/Clients Empty State",
   component: ClientsEmptyState,
   parameters: {
     layout: "padded",
     nextjs: { appDirectory: true }
-  }
+  },
+  title: "Features/CRM/Clients Empty State"
 });
 
 export const ClientsEmptyStateStory = meta.story({ name: "Clients Empty State" });

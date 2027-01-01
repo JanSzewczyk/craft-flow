@@ -4,7 +4,7 @@ import { StepperContent } from "@szum-tech/design-system";
 import { notFound, redirect } from "next/navigation";
 import { CompanyDetailsForm } from "~/features/onboarding/components/forms/company-details-form";
 import { OnboardingStep } from "~/features/onboarding/constants/onboarding-steps";
-import { type CompanyDetailsFormData } from "~/features/onboarding/schemas";
+import type { CompanyDetailsFormData } from "~/features/onboarding/schemas";
 import { submitCompanyDetailsAction } from "~/features/onboarding/server/actions/submit-company-details";
 import { createOnboardingState, getCachedOnboardingState } from "~/features/onboarding/server/db";
 import { withRequestContext } from "~/lib/request-context";
@@ -23,9 +23,9 @@ async function loadData() {
     const [onboardingError, onboarding] = await getCachedOnboardingState({ contractorId: userId });
     if (onboardingError && !onboardingError.isNotFound) {
       log.error("Failed to load onboarding data", {
-        userId,
         errorCode: onboardingError.code,
-        isRetryable: onboardingError.isRetryable
+        isRetryable: onboardingError.isRetryable,
+        userId
       });
       throw onboardingError;
     }
@@ -39,9 +39,9 @@ async function loadData() {
       });
       if (error) {
         log.error("Failed to create onboarding state for new user", {
-          userId,
           errorCode: error.code,
-          isRetryable: error.isRetryable
+          isRetryable: error.isRetryable,
+          userId
         });
         throw error;
       }

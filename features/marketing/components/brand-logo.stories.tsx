@@ -1,16 +1,14 @@
 import { expect } from "storybook/test";
-
+import preview from "~/.storybook/preview";
 import { BrandLogo } from "./brand-logo";
 
-import preview from "~/.storybook/preview";
-
 const meta = preview.meta({
-  title: "Marketing/Brand Logo",
   component: BrandLogo,
-  tags: ["autodocs"],
   parameters: {
     layout: "centered"
-  }
+  },
+  tags: ["autodocs"],
+  title: "Marketing/Brand Logo"
 });
 
 export const BrandLogoStory = meta.story({ name: "Brand Logo" });

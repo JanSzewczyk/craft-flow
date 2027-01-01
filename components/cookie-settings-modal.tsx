@@ -1,7 +1,3 @@
-import { useState } from "react";
-
-import { BarChart3Icon, MailIcon, ShieldIcon } from "lucide-react";
-
 import {
   Button,
   Dialog,
@@ -20,6 +16,9 @@ import {
   ItemTitle,
   Switch
 } from "@szum-tech/design-system";
+
+import { BarChart3Icon, MailIcon, ShieldIcon } from "lucide-react";
+import { useState } from "react";
 import { BrandLogo } from "~/components/ui/brand-logo";
 
 export type CookiePreferences = { analytics: boolean; marketing: boolean };
@@ -34,25 +33,25 @@ type CookieSettingsModalProps = {
 
 const COOKIE_CATEGORIES = [
   {
-    id: "essential" as const,
-    name: "Niezbędne",
+    alwaysOn: true,
     description: "Wymagane do działania Clerka, Stripe i Firebase",
     icon: ShieldIcon,
-    alwaysOn: true
+    id: "essential" as const,
+    name: "Niezbędne"
   },
   {
-    id: "analytics" as const,
-    name: "Analityczne",
+    alwaysOn: false,
     description: "Pomóż nam ulepszać wydajność dashboardu",
     icon: BarChart3Icon,
-    alwaysOn: false
+    id: "analytics" as const,
+    name: "Analityczne"
   },
   {
-    id: "marketing" as const,
-    name: "Marketingowe",
+    alwaysOn: false,
     description: "Pozwól nam przesyłać personalizowane porady przez Resend",
     icon: MailIcon,
-    alwaysOn: false
+    id: "marketing" as const,
+    name: "Marketingowe"
   }
 ] as const;
 
@@ -76,8 +75,8 @@ export function CookieSettingsModal({
   };
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent width="md" showCloseButton>
+    <Dialog onOpenChange={onOpenChange} open={open}>
+      <DialogContent showCloseButton width="md">
         <DialogHeader>
           <BrandLogo />
           <DialogTitle className="mt-4">Ustawienia prywatności</DialogTitle>
@@ -100,10 +99,10 @@ export function CookieSettingsModal({
                 </ItemContent>
                 <ItemActions>
                   <Switch
-                    checked={getChecked(category.id)}
-                    onCheckedChange={(value) => handleToggle(category.id, value)}
-                    disabled={category.alwaysOn}
                     aria-label={category.name}
+                    checked={getChecked(category.id)}
+                    disabled={category.alwaysOn}
+                    onCheckedChange={(value) => handleToggle(category.id, value)}
                   />
                 </ItemActions>
               </Item>
@@ -113,7 +112,7 @@ export function CookieSettingsModal({
 
         <DialogFooter className="mt-2 flex-col gap-3 sm:flex-row">
           <DialogClose asChild>
-            <Button variant="outline" className="flex-1" onClick={onRejectOptional}>
+            <Button className="flex-1" onClick={onRejectOptional} variant="outline">
               Odrzuć opcjonalne
             </Button>
           </DialogClose>

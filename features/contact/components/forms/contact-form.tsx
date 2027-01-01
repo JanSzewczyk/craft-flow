@@ -1,9 +1,5 @@
 "use client";
 
-import * as React from "react";
-
-import { Controller, useForm } from "react-hook-form";
-
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
   Button,
@@ -18,8 +14,10 @@ import {
   Textarea,
   toast
 } from "@szum-tech/design-system";
-import { contactFormSchema, type ContactFormData } from "~/features/contact/schemas/contact-schema";
-import { type ActionResponse } from "~/lib/action-types";
+import * as React from "react";
+import { Controller, useForm } from "react-hook-form";
+import { type ContactFormData, contactFormSchema } from "~/features/contact/schemas/contact-schema";
+import type { ActionResponse } from "~/lib/action-types";
 
 type ContactFormProps = {
   onSubmitAction: (data: ContactFormData) => ActionResponse;
@@ -27,13 +25,13 @@ type ContactFormProps = {
 
 export function ContactForm({ onSubmitAction }: ContactFormProps) {
   const form = useForm<ContactFormData>({
-    resolver: zodResolver(contactFormSchema),
     defaultValues: {
-      name: "",
       email: "",
-      subject: "other",
-      message: ""
-    }
+      message: "",
+      name: "",
+      subject: "other"
+    },
+    resolver: zodResolver(contactFormSchema)
   });
 
   async function handleSubmit(data: ContactFormData) {
@@ -51,16 +49,16 @@ export function ContactForm({ onSubmitAction }: ContactFormProps) {
   }
 
   return (
-    <form onSubmit={form.handleSubmit(handleSubmit)} noValidate className="flex flex-col gap-6">
+    <form className="flex flex-col gap-6" noValidate onSubmit={form.handleSubmit(handleSubmit)}>
       <FieldGroup>
         <Field data-invalid={!!form.formState.errors.name}>
           <FieldLabel htmlFor="name">Imię i nazwisko</FieldLabel>
           <Input
+            aria-describedby={form.formState.errors.name ? "name-error" : undefined}
+            aria-invalid={!!form.formState.errors.name}
+            autoComplete="name"
             id="name"
             placeholder="np. Jan Kowalski"
-            autoComplete="name"
-            aria-invalid={!!form.formState.errors.name}
-            aria-describedby={form.formState.errors.name ? "name-error" : undefined}
             {...form.register("name")}
           />
           <FieldError errors={[form.formState.errors.name]} />
@@ -69,12 +67,12 @@ export function ContactForm({ onSubmitAction }: ContactFormProps) {
         <Field data-invalid={!!form.formState.errors.email}>
           <FieldLabel htmlFor="email">Adres e-mail</FieldLabel>
           <Input
-            id="email"
-            type="email"
-            placeholder="np. jan@firma.pl"
-            autoComplete="email"
-            aria-invalid={!!form.formState.errors.email}
             aria-describedby={form.formState.errors.email ? "email-error" : undefined}
+            aria-invalid={!!form.formState.errors.email}
+            autoComplete="email"
+            id="email"
+            placeholder="np. jan@firma.pl"
+            type="email"
             {...form.register("email")}
           />
           <FieldError errors={[form.formState.errors.email]} />
@@ -87,10 +85,10 @@ export function ContactForm({ onSubmitAction }: ContactFormProps) {
             <Field data-invalid={fieldState.invalid}>
               <FieldLabel htmlFor="subject">Temat</FieldLabel>
               <Select
-                placeholder="Wybierz temat"
-                invalid={fieldState.invalid}
                 aria-describedby={fieldState.invalid ? "subject-error" : undefined}
+                invalid={fieldState.invalid}
                 onValueChange={onChange}
+                placeholder="Wybierz temat"
                 {...fieldProps}
               >
                 <SelectContent>
@@ -109,18 +107,18 @@ export function ContactForm({ onSubmitAction }: ContactFormProps) {
         <Field data-invalid={!!form.formState.errors.message}>
           <FieldLabel htmlFor="message">Wiadomość</FieldLabel>
           <Textarea
+            aria-describedby={form.formState.errors.message ? "message-error" : undefined}
+            aria-invalid={!!form.formState.errors.message}
             id="message"
             placeholder="Opisz swoje pytanie lub problem..."
             rows={5}
-            aria-invalid={!!form.formState.errors.message}
-            aria-describedby={form.formState.errors.message ? "message-error" : undefined}
             {...form.register("message")}
           />
           <FieldError errors={[form.formState.errors.message]} />
         </Field>
       </FieldGroup>
 
-      <Button type="submit" fullWidth loading={form.formState.isSubmitting}>
+      <Button fullWidth loading={form.formState.isSubmitting} type="submit">
         {form.formState.isSubmitting ? "Wysyłanie..." : "Wyślij wiadomość"}
       </Button>
     </form>

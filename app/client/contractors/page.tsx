@@ -1,7 +1,3 @@
-import * as React from "react";
-
-import { type Metadata } from "next";
-
 import { auth } from "@clerk/nextjs/server";
 import { getLogger } from "@logtape/logtape";
 import {
@@ -11,7 +7,9 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator
 } from "@szum-tech/design-system";
+import type { Metadata } from "next";
 import { redirect } from "next/navigation";
+import * as React from "react";
 import { PaginationNav } from "~/components/ui/pagination-nav";
 import { SearchInput } from "~/components/ui/search-input";
 import { ContractorsDataTable, ContractorsEmptyState } from "~/features/crm/components";
@@ -35,14 +33,14 @@ async function loadData(searchParams: PageProps<"/client/contractors">["searchPa
     const params = await searchParams;
     const { search, page } = parseSearchParams(params);
 
-    const [err, listResult] = await getClientContractorsList({ userId, options: { search, page, perPage: 10 } });
+    const [err, listResult] = await getClientContractorsList({ options: { page, perPage: 10, search }, userId });
     if (err) {
-      log.error("Failed to load contractors", { userId, errorCode: err.code });
+      log.error("Failed to load contractors", { errorCode: err.code, userId });
       throw err;
     }
 
-    log.info("Successfully loaded contractors page data", { userId, contractorCount: listResult.items.length });
-    return { search, listResult };
+    log.info("Successfully loaded contractors page data", { contractorCount: listResult.items.length, userId });
+    return { listResult, search };
   });
 }
 

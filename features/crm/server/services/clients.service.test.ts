@@ -1,11 +1,11 @@
 const mocks = vi.hoisted(() => ({
-  requireRole: vi.fn(),
+  createClientByContractorId: vi.fn(),
+  deleteClient: vi.fn(),
   findOptionalUserByEmail: vi.fn(),
   getClientById: vi.fn(),
   getClientListByContractorId: vi.fn(),
-  createClientByContractorId: vi.fn(),
-  updateClient: vi.fn(),
-  deleteClient: vi.fn()
+  requireRole: vi.fn(),
+  updateClient: vi.fn()
 }));
 
 vi.mock("~/features/auth/server/api/require-role", () => ({ requireRole: mocks.requireRole }));
@@ -18,15 +18,15 @@ vi.mock("~/features/crm/server/db/queries", () => ({
 }));
 vi.mock("~/features/crm/server/db/mutations", () => ({
   createClientByContractorId: mocks.createClientByContractorId,
-  updateClient: mocks.updateClient,
-  deleteClient: mocks.deleteClient
+  deleteClient: mocks.deleteClient,
+  updateClient: mocks.updateClient
 }));
 
 import {
   createClient,
   deleteClient,
-  getContractorClient,
   getClientList,
+  getContractorClient,
   updateClient
 } from "~/features/crm/server/services/clients.service";
 import { clientBuilder, clientFormBuilder } from "~/features/crm/test/builders";
@@ -82,7 +82,7 @@ describe("clients.service", () => {
       const notFoundError = { code: "not_found", message: "Client not found" };
       mocks.getClientById.mockResolvedValue([notFoundError, null]);
 
-      const [err, result] = await getContractorClient({ contractorId, clientId });
+      const [err, result] = await getContractorClient({ clientId, contractorId });
 
       expect(err).toBe(notFoundError);
       expect(result).toBeNull();
@@ -94,7 +94,7 @@ describe("clients.service", () => {
       });
       mocks.getClientById.mockResolvedValue([null, otherContractorClient]);
 
-      const [err, result] = await getContractorClient({ contractorId, clientId });
+      const [err, result] = await getContractorClient({ clientId, contractorId });
 
       expect(err).not.toBeNull();
       expect(err?.code).toBe("unauthorized");
@@ -105,7 +105,7 @@ describe("clients.service", () => {
       const client = clientBuilder.one({ overrides: { contractorId, id: clientId } });
       mocks.getClientById.mockResolvedValue([null, client]);
 
-      const [err, result] = await getContractorClient({ contractorId, clientId });
+      const [err, result] = await getContractorClient({ clientId, contractorId });
 
       expect(err).toBeNull();
       expect(result).toBe(client);
@@ -174,7 +174,7 @@ describe("clients.service", () => {
     test("returns error when requireRole fails", async () => {
       mocks.requireRole.mockResolvedValue([roleError, null]);
 
-      const [err, result] = await updateClient({ contractorId, clientId, data: formData });
+      const [err, result] = await updateClient({ clientId, contractorId, data: formData });
 
       expect(err).toBe(roleError);
       expect(result).toBeNull();
@@ -185,7 +185,7 @@ describe("clients.service", () => {
       const notFoundError = { code: "not_found", message: "Client not found" };
       mocks.getClientById.mockResolvedValue([notFoundError, null]);
 
-      const [err, result] = await updateClient({ contractorId, clientId, data: formData });
+      const [err, result] = await updateClient({ clientId, contractorId, data: formData });
 
       expect(err).toBe(notFoundError);
       expect(result).toBeNull();
@@ -199,7 +199,7 @@ describe("clients.service", () => {
       });
       mocks.getClientById.mockResolvedValue([null, otherContractorClient]);
 
-      const [err, result] = await updateClient({ contractorId, clientId, data: formData });
+      const [err, result] = await updateClient({ clientId, contractorId, data: formData });
 
       expect(err).not.toBeNull();
       expect(err?.code).toBe("unauthorized");
@@ -210,10 +210,10 @@ describe("clients.service", () => {
       setupRole();
       const registeredClient = clientBuilder.one({
         overrides: {
+          clerkUserId: "clerk-user-abc123",
           contractorId,
-          id: clientId,
           email: "original@example.com",
-          clerkUserId: "clerk-user-abc123"
+          id: clientId
         }
       });
       mocks.getClientById.mockResolvedValue([null, registeredClient]);
@@ -221,7 +221,7 @@ describe("clients.service", () => {
         overrides: { email: "new@example.com" }
       });
 
-      const [err, result] = await updateClient({ contractorId, clientId, data: dataWithNewEmail });
+      const [err, result] = await updateClient({ clientId, contractorId, data: dataWithNewEmail });
 
       expect(err).not.toBeNull();
       expect(err?.code).toBe("validation");
@@ -233,10 +233,10 @@ describe("clients.service", () => {
       setupRole();
       const registeredClient = clientBuilder.one({
         overrides: {
+          clerkUserId: "clerk-user-abc123",
           contractorId,
-          id: clientId,
           email: "same@example.com",
-          clerkUserId: "clerk-user-abc123"
+          id: clientId
         }
       });
       const updatedClient = clientBuilder.one({ overrides: { contractorId, id: clientId } });
@@ -246,7 +246,7 @@ describe("clients.service", () => {
         overrides: { email: "same@example.com" }
       });
 
-      const [err, result] = await updateClient({ contractorId, clientId, data: dataWithSameEmail });
+      const [err, result] = await updateClient({ clientId, contractorId, data: dataWithSameEmail });
 
       expect(err).toBeNull();
       expect(result).toBe(updatedClient);
@@ -255,12 +255,12 @@ describe("clients.service", () => {
     test("returns error when updateClient DB call fails", async () => {
       setupRole();
       const ownedClient = clientBuilder.one({
-        overrides: { contractorId, id: clientId, clerkUserId: null }
+        overrides: { clerkUserId: null, contractorId, id: clientId }
       });
       mocks.getClientById.mockResolvedValue([null, ownedClient]);
       mocks.updateClient.mockResolvedValue([dbError, null]);
 
-      const [err, result] = await updateClient({ contractorId, clientId, data: formData });
+      const [err, result] = await updateClient({ clientId, contractorId, data: formData });
 
       expect(err).toBe(dbError);
       expect(result).toBeNull();
@@ -269,13 +269,13 @@ describe("clients.service", () => {
     test("returns the updated client on success", async () => {
       setupRole();
       const ownedClient = clientBuilder.one({
-        overrides: { contractorId, id: clientId, clerkUserId: null }
+        overrides: { clerkUserId: null, contractorId, id: clientId }
       });
       const updatedClient = clientBuilder.one({ overrides: { contractorId, id: clientId } });
       mocks.getClientById.mockResolvedValue([null, ownedClient]);
       mocks.updateClient.mockResolvedValue([null, updatedClient]);
 
-      const [err, result] = await updateClient({ contractorId, clientId, data: formData });
+      const [err, result] = await updateClient({ clientId, contractorId, data: formData });
 
       expect(err).toBeNull();
       expect(result).toBe(updatedClient);
@@ -290,7 +290,7 @@ describe("clients.service", () => {
     test("returns error when requireRole fails", async () => {
       mocks.requireRole.mockResolvedValue([roleError, null]);
 
-      const [err, result] = await deleteClient({ contractorId, clientId });
+      const [err, result] = await deleteClient({ clientId, contractorId });
 
       expect(err).toBe(roleError);
       expect(result).toBeNull();
@@ -301,7 +301,7 @@ describe("clients.service", () => {
       const notFoundError = { code: "not_found", message: "Client not found" };
       mocks.getClientById.mockResolvedValue([notFoundError, null]);
 
-      const [err, result] = await deleteClient({ contractorId, clientId });
+      const [err, result] = await deleteClient({ clientId, contractorId });
 
       expect(err).toBe(notFoundError);
       expect(result).toBeNull();
@@ -314,7 +314,7 @@ describe("clients.service", () => {
       mocks.getClientById.mockResolvedValue([null, ownedClient]);
       mocks.deleteClient.mockResolvedValue([dbError, null]);
 
-      const [err, result] = await deleteClient({ contractorId, clientId });
+      const [err, result] = await deleteClient({ clientId, contractorId });
 
       expect(err).toBe(dbError);
       expect(result).toBeNull();
@@ -326,7 +326,7 @@ describe("clients.service", () => {
       mocks.getClientById.mockResolvedValue([null, ownedClient]);
       mocks.deleteClient.mockResolvedValue([null, ownedClient]);
 
-      const [err, result] = await deleteClient({ contractorId, clientId });
+      const [err, result] = await deleteClient({ clientId, contractorId });
 
       expect(err).toBeNull();
       expect(result).toEqual({ id: clientId });

@@ -7,20 +7,7 @@ process.env.SKIP_ENV_VALIDATION = "true";
 
 export default defineConfig({
   test: {
-    globals: true,
-    reporters: process.env.CI ? ["dot", "github-actions", "blob"] : ["tree"],
     coverage: {
-      provider: "v8",
-      reporter: ["text", "html", "json-summary", "json"],
-      reportsDirectory: "coverage",
-      reportOnFailure: true,
-      include: [
-        "app/**/*.{js,jsx,ts,tsx}",
-        "components/**/*.{js,jsx,ts,tsx}",
-        "features/**/*.{js,jsx,ts,tsx}",
-        "lib/**/*.{js,ts}",
-        "utils/**/*.{js,ts}"
-      ],
       exclude: [
         "**/{node_modules,coverage,storybook-static}/**",
         "**/.next/**",
@@ -66,8 +53,20 @@ export default defineConfig({
         // Storybook support
         ".storybook/**",
         "stories/**"
-      ]
+      ],
+      include: [
+        "app/**/*.{js,jsx,ts,tsx}",
+        "components/**/*.{js,jsx,ts,tsx}",
+        "features/**/*.{js,jsx,ts,tsx}",
+        "lib/**/*.{js,ts}",
+        "utils/**/*.{js,ts}"
+      ],
+      provider: "v8",
+      reporter: ["text", "html", "json-summary", "json"],
+      reportOnFailure: true,
+      reportsDirectory: "coverage"
     },
+    globals: true,
     projects: [
       {
         plugins: [],
@@ -75,18 +74,14 @@ export default defineConfig({
           tsconfigPaths: true
         },
         test: {
-          name: "unit",
+          environment: "node",
           globals: true,
           include: ["**/*.{test,spec}.{ts,tsx}"],
-          environment: "node",
+          name: "unit",
           setupFiles: ["tests/unit/vitest.setup.ts"]
         }
       },
       {
-        plugins: [storybookTest()],
-        resolve: {
-          tsconfigPaths: true
-        },
         optimizeDeps: {
           include: [
             "sb-original/default-loader",
@@ -105,21 +100,26 @@ export default defineConfig({
             "resend"
           ]
         },
+        plugins: [storybookTest()],
+        resolve: {
+          tsconfigPaths: true
+        },
         test: {
-          name: "storybook",
-          exclude: ["**/node_modules/**", "**/dist/**", "**/.next/**"],
           browser: {
             enabled: true,
-            provider: playwright(),
             instances: [
               {
                 browser: "chromium",
                 headless: true
               }
-            ]
-          }
+            ],
+            provider: playwright()
+          },
+          exclude: ["**/node_modules/**", "**/dist/**", "**/.next/**"],
+          name: "storybook"
         }
       }
-    ]
+    ],
+    reporters: process.env.CI ? ["dot", "github-actions", "blob"] : ["tree"]
   }
 });

@@ -1,9 +1,8 @@
 "use client";
 
-import * as React from "react";
-
 import { Input } from "@szum-tech/design-system";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import * as React from "react";
 
 type SearchInputProps = {
   defaultValue: string;
@@ -63,11 +62,11 @@ export function SearchInput({ defaultValue, placeholder, className }: SearchInpu
 
   return (
     <Input
-      type="search"
-      placeholder={placeholder}
-      value={value}
-      onChange={handleChange}
       className={className ?? "max-w-60 min-w-40"}
+      onChange={handleChange}
+      placeholder={placeholder}
+      type="search"
+      value={value}
     />
   );
 }

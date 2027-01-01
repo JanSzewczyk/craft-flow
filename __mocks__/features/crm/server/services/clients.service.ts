@@ -1,27 +1,26 @@
 import { fn } from "storybook/test";
-import { type ClientListResult } from "~/features/crm/server/db/queries";
+import type { ClientListResult } from "~/features/crm/server/db/queries";
 import { clientListItemBuilder } from "~/features/crm/test/builders";
-import { type SupabaseServiceResult } from "~/lib/supabase/errors";
+import type { SupabaseServiceResult } from "~/lib/supabase/errors";
 
 const defaultResult: ClientListResult = {
   items: [
-    clientListItemBuilder.one({ traits: "registered", overrides: { name: "Anna Kowalska" } }),
-    clientListItemBuilder.one({ traits: "noPhone", overrides: { name: "Jan Nowak" } }),
-    clientListItemBuilder.one({ traits: "withProjects", overrides: { name: "Maria Wiśniewska" } }),
+    clientListItemBuilder.one({ overrides: { name: "Anna Kowalska" }, traits: "registered" }),
+    clientListItemBuilder.one({ overrides: { name: "Jan Nowak" }, traits: "noPhone" }),
+    clientListItemBuilder.one({ overrides: { name: "Maria Wiśniewska" }, traits: "withProjects" }),
     clientListItemBuilder.one({ overrides: { name: "Piotr Zieliński" } }),
-    clientListItemBuilder.one({ traits: "registered", overrides: { name: "Katarzyna Wójcik" } })
+    clientListItemBuilder.one({ overrides: { name: "Katarzyna Wójcik" }, traits: "registered" })
   ],
   pagination: {
-    totalCount: 25,
-    totalPages: 3,
     currentPage: 1,
-    perPage: 10,
     hasNextPage: true,
-    hasPrevPage: false
+    hasPrevPage: false,
+    perPage: 10,
+    totalCount: 25,
+    totalPages: 3
   }
 };
 
-export const getClientList = fn(async (): Promise<SupabaseServiceResult<ClientListResult>> => [
-  null,
-  defaultResult
-]).mockName("getClientList");
+export const getClientList = fn(
+  async (): Promise<SupabaseServiceResult<ClientListResult>> => [null, defaultResult]
+).mockName("getClientList");

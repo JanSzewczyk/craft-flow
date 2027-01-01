@@ -1,21 +1,19 @@
 import { expect } from "storybook/test";
-
+import preview from "~/.storybook/preview";
 import { LegalBreadcrumbs } from "./legal-breadcrumbs";
 
-import preview from "~/.storybook/preview";
-
 const meta = preview.meta({
-  title: "Marketing/Legal/LegalBreadcrumbs",
-  component: LegalBreadcrumbs,
   args: {
     label: "Regulamin"
   },
+  component: LegalBreadcrumbs,
   parameters: {
     layout: "padded",
     nextjs: {
       appDirectory: true
     }
-  }
+  },
+  title: "Marketing/Legal/LegalBreadcrumbs"
 });
 
 export const Default = meta.story({ name: "Default" });

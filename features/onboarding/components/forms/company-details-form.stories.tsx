@@ -1,20 +1,18 @@
 import { expect, fn, waitFor } from "storybook/test";
+import preview from "~/.storybook/preview";
 import { companyDetailsFormBuilder } from "~/features/contractor/test/builders";
-import { type RedirectAction } from "~/lib/action-types";
-
+import type { RedirectAction } from "~/lib/action-types";
 import { CompanyDetailsForm } from "./company-details-form";
 
-import preview from "~/.storybook/preview";
-
 const meta = preview.meta({
-  title: "Features/Onboarding/Forms/Company Details Form",
-  component: CompanyDetailsForm,
   args: {
-    onContinueAction: fn(async () => ({ success: true as const, data: null }) as unknown as RedirectAction)
+    onContinueAction: fn(async () => ({ data: null, success: true as const }) as unknown as RedirectAction)
   },
+  component: CompanyDetailsForm,
   parameters: {
     layout: "padded"
-  }
+  },
+  title: "Features/Onboarding/Forms/Company Details Form"
 });
 
 export const Empty = meta.story({});

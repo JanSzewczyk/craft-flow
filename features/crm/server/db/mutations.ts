@@ -1,8 +1,7 @@
-import { and, eq, isNull } from "drizzle-orm";
-
 import { getLogger } from "@logtape/logtape";
-import { type Client } from "~/features/crm/types/client";
-import { db, type DbClient } from "~/lib/supabase/db";
+import { and, eq, isNull } from "drizzle-orm";
+import type { Client } from "~/features/crm/types/client";
+import { type DbClient, db } from "~/lib/supabase/db";
 import { categorizeSupabaseError, SupabaseServiceError, type SupabaseServiceResult } from "~/lib/supabase/errors";
 
 import { clients } from "./schema";
@@ -34,7 +33,7 @@ export async function createClientByContractorId({
       return [error, null];
     }
 
-    log.info("Created client", { contractorId, clientId: row.id });
+    log.info("Created client", { clientId: row.id, contractorId });
     return [null, row];
   } catch (error) {
     const serviceError = categorizeSupabaseError(error, RESOURCE_NAME);
@@ -61,7 +60,7 @@ export async function updateClient({
 
     if (!row) {
       const error = SupabaseServiceError.notFound(RESOURCE_NAME);
-      log.error("Update returned no rows", { id, errorCode: error.code });
+      log.error("Update returned no rows", { errorCode: error.code, id });
       return [error, null];
     }
 
@@ -69,7 +68,7 @@ export async function updateClient({
     return [null, row];
   } catch (error) {
     const serviceError = categorizeSupabaseError(error, RESOURCE_NAME);
-    log.error("Failed to update client", { id, errorCode: serviceError.code });
+    log.error("Failed to update client", { errorCode: serviceError.code, id });
     return [serviceError, null];
   }
 }
@@ -112,7 +111,7 @@ export async function deleteClient({
 
     if (!row) {
       const error = SupabaseServiceError.notFound(RESOURCE_NAME);
-      log.error("Delete returned no rows", { id, errorCode: error.code });
+      log.error("Delete returned no rows", { errorCode: error.code, id });
       return [error, null];
     }
 
@@ -122,15 +121,15 @@ export async function deleteClient({
     if (error && typeof error === "object" && "code" in error && (error as { code: string }).code === "23503") {
       const fkError = new SupabaseServiceError({
         code: "fk_constraint",
-        message: "Client has associated projects",
         isFkConstraint: true,
-        isRetryable: false
+        isRetryable: false,
+        message: "Client has associated projects"
       });
-      log.warn("Cannot delete client with associated projects", { id, errorCode: fkError.code });
+      log.warn("Cannot delete client with associated projects", { errorCode: fkError.code, id });
       return [fkError, null];
     }
     const serviceError = categorizeSupabaseError(error, RESOURCE_NAME);
-    log.error("Failed to delete client", { id, errorCode: serviceError.code });
+    log.error("Failed to delete client", { errorCode: serviceError.code, id });
     return [serviceError, null];
   }
 }

@@ -1,19 +1,17 @@
 import { expect, fn, waitFor, within } from "storybook/test";
-
+import preview from "~/.storybook/preview";
 import { TemplateStepFormDialog } from "./template-step-form-dialog";
 
-import preview from "~/.storybook/preview";
-
 const meta = preview.meta({
-  title: "Features/Templates/Forms/Template Step Form Dialog",
+  args: {
+    onOpenChange: fn(),
+    onSubmit: fn()
+  },
   component: TemplateStepFormDialog,
   parameters: {
     layout: "padded"
   },
-  args: {
-    onOpenChange: fn(),
-    onSubmit: fn()
-  }
+  title: "Features/Templates/Forms/Template Step Form Dialog"
 });
 
 export const CreateMode = meta.story({
@@ -40,11 +38,11 @@ CreateMode.test("Renders empty title input in create mode", async () => {
 
 export const EditMode = meta.story({
   args: {
-    mode: "edit",
     defaultValues: {
-      title: "Realizacja",
-      description: "Główna faza wykonania"
-    }
+      description: "Główna faza wykonania",
+      title: "Realizacja"
+    },
+    mode: "edit"
   }
 });
 

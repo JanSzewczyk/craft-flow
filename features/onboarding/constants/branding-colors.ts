@@ -1,9 +1,9 @@
 export const BRAND_COLOR_PRESETS = [
-  { value: "#2563EB", label: "Niebieski" },
-  { value: "#7C3AED", label: "Fioletowy" },
-  { value: "#F59E0B", label: "Bursztynowy" },
-  { value: "#10B981", label: "Zielony" },
-  { value: "#EF4444", label: "Czerwony" }
+  { label: "Niebieski", value: "#2563EB" },
+  { label: "Fioletowy", value: "#7C3AED" },
+  { label: "Bursztynowy", value: "#F59E0B" },
+  { label: "Zielony", value: "#10B981" },
+  { label: "Czerwony", value: "#EF4444" }
 ] as const;
 
 export const DEFAULT_BRAND_COLOR = BRAND_COLOR_PRESETS[0].value;

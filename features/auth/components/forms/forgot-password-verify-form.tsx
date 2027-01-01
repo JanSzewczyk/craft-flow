@@ -1,14 +1,12 @@
 "use client";
 
-import * as React from "react";
-
-import { useForm } from "react-hook-form";
-
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button, Field, FieldError, FieldGroup, FieldLabel, Input, toast } from "@szum-tech/design-system";
+import * as React from "react";
+import { useForm } from "react-hook-form";
 import {
-  forgotPasswordVerifySchema,
-  type ForgotPasswordVerifyFormData
+  type ForgotPasswordVerifyFormData,
+  forgotPasswordVerifySchema
 } from "~/features/auth/schemas/forgot-password-schema";
 
 type ForgotPasswordVerifyFormProps = {
@@ -17,12 +15,12 @@ type ForgotPasswordVerifyFormProps = {
 
 export function ForgotPasswordVerifyForm({ onSubmit }: ForgotPasswordVerifyFormProps) {
   const form = useForm<ForgotPasswordVerifyFormData>({
-    resolver: zodResolver(forgotPasswordVerifySchema),
     defaultValues: {
       code: "",
-      password: "",
-      confirmPassword: ""
-    }
+      confirmPassword: "",
+      password: ""
+    },
+    resolver: zodResolver(forgotPasswordVerifySchema)
   });
 
   async function handleSubmit(data: ForgotPasswordVerifyFormData) {
@@ -39,18 +37,18 @@ export function ForgotPasswordVerifyForm({ onSubmit }: ForgotPasswordVerifyFormP
         <p className="text-muted-foreground text-sm">Wprowadź kod z e-maila i ustaw nowe hasło.</p>
       </div>
 
-      <form onSubmit={form.handleSubmit(handleSubmit)} noValidate className="flex flex-col gap-4">
+      <form className="flex flex-col gap-4" noValidate onSubmit={form.handleSubmit(handleSubmit)}>
         <FieldGroup>
           <Field data-invalid={!!form.formState.errors.code}>
             <FieldLabel htmlFor="code">Kod weryfikacyjny</FieldLabel>
             <Input
-              id="code"
-              placeholder="123456"
+              aria-describedby={form.formState.errors.code ? "code-error" : undefined}
+              aria-invalid={!!form.formState.errors.code}
               autoComplete="one-time-code"
+              id="code"
               inputMode="numeric"
               maxLength={6}
-              aria-invalid={!!form.formState.errors.code}
-              aria-describedby={form.formState.errors.code ? "code-error" : undefined}
+              placeholder="123456"
               {...form.register("code")}
             />
             <FieldError errors={[form.formState.errors.code]} />
@@ -59,12 +57,12 @@ export function ForgotPasswordVerifyForm({ onSubmit }: ForgotPasswordVerifyFormP
           <Field data-invalid={!!form.formState.errors.password}>
             <FieldLabel htmlFor="password">Nowe hasło</FieldLabel>
             <Input
-              id="password"
-              type="password"
-              placeholder="••••••••"
-              autoComplete="new-password"
-              aria-invalid={!!form.formState.errors.password}
               aria-describedby={form.formState.errors.password ? "password-error" : undefined}
+              aria-invalid={!!form.formState.errors.password}
+              autoComplete="new-password"
+              id="password"
+              placeholder="••••••••"
+              type="password"
               {...form.register("password")}
             />
             <FieldError errors={[form.formState.errors.password]} />
@@ -73,19 +71,19 @@ export function ForgotPasswordVerifyForm({ onSubmit }: ForgotPasswordVerifyFormP
           <Field data-invalid={!!form.formState.errors.confirmPassword}>
             <FieldLabel htmlFor="confirmPassword">Potwierdź nowe hasło</FieldLabel>
             <Input
-              id="confirmPassword"
-              type="password"
-              placeholder="••••••••"
-              autoComplete="new-password"
-              aria-invalid={!!form.formState.errors.confirmPassword}
               aria-describedby={form.formState.errors.confirmPassword ? "confirmPassword-error" : undefined}
+              aria-invalid={!!form.formState.errors.confirmPassword}
+              autoComplete="new-password"
+              id="confirmPassword"
+              placeholder="••••••••"
+              type="password"
               {...form.register("confirmPassword")}
             />
             <FieldError errors={[form.formState.errors.confirmPassword]} />
           </Field>
         </FieldGroup>
 
-        <Button type="submit" fullWidth loading={form.formState.isSubmitting}>
+        <Button fullWidth loading={form.formState.isSubmitting} type="submit">
           {form.formState.isSubmitting ? "Resetowanie..." : "Resetuj hasło"}
         </Button>
       </form>

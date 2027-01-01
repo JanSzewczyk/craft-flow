@@ -1,9 +1,7 @@
 import { expect, fn, screen, waitFor } from "storybook/test";
-import { companyDetailsFormBuilder } from "~/features/contractor/test/builders";
-
-import { CompanyProfileForm } from "./company-profile-form";
-
 import preview from "~/.storybook/preview";
+import { companyDetailsFormBuilder } from "~/features/contractor/test/builders";
+import { CompanyProfileForm } from "./company-profile-form";
 
 /*
  * Test plan:
@@ -22,16 +20,16 @@ import preview from "~/.storybook/preview";
  */
 
 const meta = preview.meta({
-  title: "Features/Contractor/Form/Company Profile Form",
+  args: {
+    onSaveAction: fn(
+      async () => ({ error: "Nie udało się zapisać zmian", success: false as const }) as unknown as never
+    )
+  },
   component: CompanyProfileForm,
   parameters: {
     layout: "padded"
   },
-  args: {
-    onSaveAction: fn(
-      async () => ({ success: false as const, error: "Nie udało się zapisać zmian" }) as unknown as never
-    )
-  }
+  title: "Features/Contractor/Form/Company Profile Form"
 });
 
 // ---------------------------------------------------------------------------
@@ -98,10 +96,10 @@ const preFilledData = companyDetailsFormBuilder.one({
 });
 
 export const PreFilled = meta.story({
-  name: "Pre Filled",
   args: {
     defaultValues: preFilledData
-  }
+  },
+  name: "Pre Filled"
 });
 
 PreFilled.test("Renders pre-filled form values", async ({ canvas, args, step }) => {
@@ -136,13 +134,13 @@ PreFilled.test("Calls onSaveAction with form data when valid and dirty", async (
 // ---------------------------------------------------------------------------
 
 export const SubmitError = meta.story({
-  name: "Submit Error",
   args: {
     defaultValues: companyDetailsFormBuilder.one(),
     onSaveAction: fn(
-      async () => ({ success: false as const, error: "Nie udało się zapisać zmian" }) as unknown as never
+      async () => ({ error: "Nie udało się zapisać zmian", success: false as const }) as unknown as never
     )
-  }
+  },
+  name: "Submit Error"
 });
 
 SubmitError.test("Shows error toast when onSaveAction returns failure", async ({ canvas, userEvent, args }) => {

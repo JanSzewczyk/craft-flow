@@ -1,13 +1,11 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import { mkdirSync } from "node:fs";
 import path from "node:path";
-
-import { serializeError } from "serialize-error";
-
 import { getRotatingFileSink } from "@logtape/file";
 import { configureSync, getConsoleSink, getJsonLinesFormatter, type LogRecord, type Sink } from "@logtape/logtape";
 import { getPrettyFormatter } from "@logtape/pretty";
 import { redactByField } from "@logtape/redaction";
+import { serializeError } from "serialize-error";
 import { env } from "~/data/env/server";
 
 /**

@@ -1,25 +1,23 @@
 import { expect, fn } from "storybook/test";
+import preview from "~/.storybook/preview";
 import { clientListItemBuilder } from "~/features/crm/test/builders";
-import { type ActionResponse } from "~/lib/action-types";
-
+import type { ActionResponse } from "~/lib/action-types";
 import { ClientsDataTable } from "./clients-data-table";
 
-import preview from "~/.storybook/preview";
-
 const meta = preview.meta({
-  title: "Features/CRM/Clients Data Table",
+  args: {
+    onDeleteAction: fn(
+      async () =>
+        ({ data: { id: "1" }, message: "Klient został usunięty", success: true }) as unknown as ActionResponse<{
+          id: string;
+        }>
+    )
+  },
   component: ClientsDataTable,
   parameters: {
     layout: "padded"
   },
-  args: {
-    onDeleteAction: fn(
-      async () =>
-        ({ success: true, data: { id: "1" }, message: "Klient został usunięty" }) as unknown as ActionResponse<{
-          id: string;
-        }>
-    )
-  }
+  title: "Features/CRM/Clients Data Table"
 });
 
 export const WithClients = meta.story({

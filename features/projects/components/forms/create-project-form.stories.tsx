@@ -1,24 +1,22 @@
 import { expect, fn, waitFor } from "storybook/test";
+import preview from "~/.storybook/preview";
 import { clientBuilder } from "~/features/crm/test/builders";
 import { templateBuilder } from "~/features/templates/test/builders/template.builder";
-import { type RedirectAction } from "~/lib/action-types";
-
+import type { RedirectAction } from "~/lib/action-types";
 import { CreateProjectForm } from "./create-project-form";
 
-import preview from "~/.storybook/preview";
-
 const meta = preview.meta({
-  title: "Features/Projects/Forms/Create Project Form",
+  args: {
+    clients: clientBuilder.many(3),
+    onCreateAction: fn(async () => ({ success: true }) as never as RedirectAction),
+    templates: templateBuilder.many(3)
+  },
   component: CreateProjectForm,
   parameters: {
     layout: "padded",
     nextjs: { appDirectory: true }
   },
-  args: {
-    clients: clientBuilder.many(3),
-    templates: templateBuilder.many(3),
-    onCreateAction: fn(async () => ({ success: true }) as never as RedirectAction)
-  }
+  title: "Features/Projects/Forms/Create Project Form"
 });
 
 export const Default = meta.story({});
